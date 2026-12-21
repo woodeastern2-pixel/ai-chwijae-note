@@ -153,7 +153,9 @@ GENRANK_API_KEY=... GENRANK_MIN_INTERVAL_MS=2100 npm run prefetch:seed   # 주�
 
 ## Vercel 배포 (무료 Hobby)
 
-이 작업 환경에는 Vercel 계정 자격이 없어(로그인 필요) 배포 자체는 마치지 못했고, 운영 빌드 `next start`로 키 없이/키 있게 두 모드를 모두 검증했습니다. 아래 3단계면 끝납니다.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwoodeastern2-pixel%2Fai-chwijae-note&env=GENRANK_API_KEY&envDescription=GenRank.com%20API%20v2%20key%20(server%20only%2C%20optional%20for%20snapshot-only%20mode)&envLink=https%3A%2F%2Fwww.genrank.com%2Fapi-key)
+
+이 작업 환경에는 Vercel 계정 자격이 없어(로그인 필요) 배포 자체는 마치지 못했고, 운영 빌드 `next start`로 키 없이/키 있게 두 모드를 모두 검증했습니다. 위 버튼(저장소 복제 + `GENRANK_API_KEY` 입력 프롬프트) 또는 아래 3단계면 끝납니다. **Vercel 로그인(Google/GitHub)만 사용자에게 필요합니다.**
 
 1. <https://vercel.com/new> → GitHub `woodeastern2-pixel/ai-chwijae-note` **Import** (Framework: Next.js 자동 감지, Install `npm install`, Build `next build`).
 2. **Settings → Environment Variables**: `GENRANK_API_KEY` = 발급 키 (Production·Preview). 서버 전용 변수이며 브라우저에 노출되지 않습니다.
