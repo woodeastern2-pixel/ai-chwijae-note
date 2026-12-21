@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { cacheKey, canonicalParams, keyHash } from '../lib/genrank/cache';
 import { summarizeCaches, type CacheInfo } from '../lib/genrank/client';
-import { dotDate, josa, pct, shortDate, truncate, weekLabel } from '../lib/report/format';
+import { dotDate, josa, josaSuffix, pct, shortDate, truncate, weekLabel } from '../lib/report/format';
 
 test('weekLabel follows GenRank Korean edition numbering (Sunday start, ISO week of the Monday)', () => {
   assert.equal(weekLabel('2026-12-20'), '2026-52주');
@@ -31,6 +31,24 @@ test('josa picks the right Korean particle', () => {
   assert.equal(josa('Claude', '이/가'), 'Claude가');
   assert.equal(josa('네이버 AI 브리핑', '으로/로'), '네이버 AI 브리핑으로');
   assert.equal(josa('유디치과', '으로/로'), '유디치과로');
+  // Numbers are read in Korean: 5 오(no batchim) → 는, 3 삼(batchim) → 이.
+  assert.equal(josa('Claude Sonnet 5', '은/는'), 'Claude Sonnet 5는');
+  assert.equal(josa('Gemini 3.7 Flash', '은/는'), 'Gemini 3.7 Flash는');
+  assert.equal(josa('3', '이/가'), '3이');
+  assert.equal(josa('2', '이/가'), '2가');
+});
+
+test('josaSuffix returns only the particle for names rendered separately', () => {
+  assert.equal(josaSuffix('네이버 AI 브리핑', '은/는'), '은');
+  assert.equal(josaSuffix('네이버 AI탭', '은/는'), '은');
+  assert.equal(josaSuffix('구글 AI 개요', '은/는'), '는');
+  assert.equal(josaSuffix('ChatGPT', '은/는'), '는');
+  assert.equal(josaSuffix('서울대학교치과병원', '을/를'), '을');
+  assert.equal(josaSuffix('리안헤어', '을/를'), '를');
+  assert.equal(josaSuffix('박승철헤어스투디오, 아이디헤어, 마끼에', '을/를'), '를');
+  assert.equal(josaSuffix('Find-a-Dentist', '을/를'), '을');
+  assert.equal(josaSuffix('서울대학교치과병원', '이/가'), '이');
+  assert.equal(josaSuffix('준오헤어', '와/과'), '와');
 });
 
 test('cache key is canonical: query order and undefined values do not matter', () => {

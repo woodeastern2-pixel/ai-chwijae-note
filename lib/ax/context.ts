@@ -196,7 +196,7 @@ export function buildCopilotInsight(ctx: AxContext): CopilotInsight {
   let body: string;
   if (ctx.rank === 1) {
     headline = rivalName
-      ? `지금 ${ctx.category.name} AI 답변 1위 — 2위 ${rivalName}와 ${formatScore(gap)}점 차이, 이 자리를 지키려면`
+      ? `지금 ${ctx.category.name} AI 답변 1위 — 2위 ${josa(rivalName, '와/과')} ${formatScore(gap)}점 차이, 이 자리를 지키려면`
       : `지금 ${ctx.category.name} AI 답변 1위 — 이 자리를 지키려면`;
     body = first ? `${first.action} ${first.observation[0] ?? ''}`.trim() : '이번 주 인용된 출처를 최신으로 유지하세요.';
   } else {

@@ -1,4 +1,4 @@
-import { formatScore } from '@/lib/report/format';
+import { formatScore, josaSuffix } from '@/lib/report/format';
 
 interface ScoreGaugeProps {
   score: number | null;
@@ -63,7 +63,8 @@ export function ScoreGauge({ score, maxScore, rank, total, categoryName, rivalNa
           {gap !== null && gap !== undefined ? (
             gap > 0 ? (
               <>
-                <span className="font-semibold text-fg">{rivalName}</span>와 <span className="tnum font-semibold text-neg">{formatScore(gap)}점</span> 차이
+                <span className="font-semibold text-fg">{rivalName}</span>
+                {josaSuffix(rivalName, '와/과')} <span className="tnum font-semibold text-neg">{formatScore(gap)}점</span> 차이
               </>
             ) : (
               <>

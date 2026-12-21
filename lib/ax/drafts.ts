@@ -1,5 +1,5 @@
 import { typeExample, typeLabel } from '../genrank/labels';
-import { truncate } from '../report/format';
+import { josa, josaSuffix, truncate } from '../report/format';
 import type { ActionCard } from '../report/rules';
 import type { AxContext } from './context';
 
@@ -165,9 +165,9 @@ function typeContextLines(ctx: AxContext, r: Resolved): string[] {
       .join(', ');
     if (ctx.rival && rivalCount > 0) {
       lines.push(
-        `- ${rivalTag(ctx)} ${ctx.rival.name}를 부른 답변은 '${typeLabel(t)}'(${typeExample(t)}) 유형 출처를 ${rivalCount}회 인용했습니다. 예: ${domains || '기록 없음'}`,
+        `- ${rivalTag(ctx)} ${josa(ctx.rival.name, '을/를')} 부른 답변은 '${typeLabel(t)}'(${typeExample(t)}) 유형 출처를 ${rivalCount}회 인용했습니다. 예: ${domains || '기록 없음'}`,
       );
-      lines.push(`- ${ctx.brand.name}를 부른 답변에서 이 유형 출처는 ${ourCount}회였습니다.`);
+      lines.push(`- ${josa(ctx.brand.name, '을/를')} 부른 답변에서 이 유형 출처는 ${ourCount}회였습니다.`);
     } else {
       lines.push(`- 이 업종(${ctx.category.name}) 답변은 '${typeLabel(t)}'(${typeExample(t)}) 유형 출처를 가장 많이 읽습니다. 예: ${domains || '기록 없음'}`);
     }
@@ -197,7 +197,7 @@ function blogDraft(ctx: AxContext, r: Resolved): string {
   sections.push(`1) "${qClean}" — ${ctx.brand.name} ${ctx.category.name} 공식 가이드`);
   sections.push(`2) ${ctx.category.name} "${qClean}" | AI가 인용한 출처로 정리한 ${ctx.brand.name}의 답`);
   sections.push(
-    `3) ${ctx.rival ? `${ctx.rival.name}가 인용받는 이유, ` : ''}${ctx.brand.name}가 이번 주 채우는 ${typeLabels || '출처'} 정보`,
+    `3) ${ctx.rival ? `${josa(ctx.rival.name, '이/가')} 인용받는 이유, ` : ''}${josa(ctx.brand.name, '이/가')} 이번 주 채우는 ${typeLabels || '출처'} 정보`,
   );
 
   sections.push(`\n———\n`);
@@ -213,7 +213,7 @@ function blogDraft(ctx: AxContext, r: Resolved): string {
     sections.push(`- 이번 주 먼저 챙겨 볼 곳: ${r.focusDomains.join(', ')}`);
   }
   if (r.missedSurfaceNames.length > 0) {
-    sections.push(`- ${r.missedSurfaceNames.join('·')}는 아직 ${ctx.brand.name}를 부르지 않았습니다. 이 AI들이 많이 읽는 곳: ${r.missedSurfaceDomains.map((d) => d.domain).join(', ') || '기록 없음'}`);
+    sections.push(`- ${josa(r.missedSurfaceNames.join('·'), '은/는')} 아직 ${josa(ctx.brand.name, '을/를')} 부르지 않았습니다. 이 AI들이 많이 읽는 곳: ${r.missedSurfaceDomains.map((d) => d.domain).join(', ') || '기록 없음'}`);
   }
 
   sections.push(`\n## 2. ${ctx.brand.name} 기본 정보 (발행 전 실제 값으로 채워 주세요)`);
@@ -228,7 +228,7 @@ function blogDraft(ctx: AxContext, r: Resolved): string {
   if (r.card?.action) {
     sections.push(r.card.action);
   } else {
-    sections.push(`${ctx.brand.name}는 ${ctx.category.name} 분야에서 [핵심 강점 2~3가지를 실제 사실로 적어 주세요].`);
+    sections.push(`${josa(ctx.brand.name, '은/는')} ${ctx.category.name} 분야에서 [핵심 강점 2~3가지를 실제 사실로 적어 주세요].`);
   }
   sections.push(`- 이런 분께 좋습니다: [예: 첫 방문 고객, 가족 단위 방문 등 실제 대상]`);
   sections.push(`- 다른 곳과 다른 점: [실제 차별점]`);
@@ -245,7 +245,7 @@ function blogDraft(ctx: AxContext, r: Resolved): string {
   sections.push(`\n## 5. 참고한 근거`);
   sections.push(`- GenRank.com ${ctx.weekLabel} (${ctx.weekStart} 에디션) · Methodology ${ctx.methodologyVersion}`);
   if (topDomains) sections.push(`- 이 업종에서 많이 인용된 사이트: ${topDomains}`);
-  sections.push(`- 이 글은 AI 검색에서 ${ctx.brand.name}가 근거로 인용되기 쉽도록 사실 정보를 한곳에 정리한 것입니다.`);
+  sections.push(`- 이 글은 AI 검색에서 ${josa(ctx.brand.name, '이/가')} 근거로 인용되기 쉽도록 사실 정보를 한곳에 정리한 것입니다.`);
 
   const hashtags = [ctx.brand.name, ctx.category.name, ...r.types.map(typeLabel), 'AI검색최적화']
     .map((t) => `#${t.replace(/\s+/g, '')}`)
@@ -254,7 +254,8 @@ function blogDraft(ctx: AxContext, r: Resolved): string {
 
   sections.push(`\n\n[발행 전 확인]`);
   sections.push(`1. [대괄호] 항목을 실제 정보로 바꿨나요?`);
-  sections.push(`2. 제목에 "${ctx.brand.name}"와 "${truncate(qClean, 20)}"가 들어갔나요?`);
+  const shortQuestion = truncate(qClean, 20);
+  sections.push(`2. 제목에 "${ctx.brand.name}"${josaSuffix(ctx.brand.name, '와/과')} "${shortQuestion}"${josaSuffix(shortQuestion, '이/가')} 들어갔나요?`);
   sections.push(`3. 네이버 블로그에 발행한 뒤 홈페이지·네이버 플레이스 정보와 같은 내용인가요?`);
 
   return sections.join('\n') + footer(ctx);
@@ -268,10 +269,10 @@ function faqDraft(ctx: AxContext, r: Resolved): string {
   lines.push('');
   lines.push(`Q1. ${q}`);
   lines.push(
-    `A1. ${ctx.brand.name}는 ${ctx.category.name} [지역/분야]에서 [실제 강점]을 제공하는 곳입니다. [질문에 대한 사실 중심 답변 2~3문장 — 가격·항목·절차를 구체 숫자로].`,
+    `A1. ${josa(ctx.brand.name, '은/는')} ${ctx.category.name} [지역/분야]에서 [실제 강점]을 제공하는 곳입니다. [질문에 대한 사실 중심 답변 2~3문장 — 가격·항목·절차를 구체 숫자로].`,
   );
   lines.push('');
-  lines.push(`Q2. ${ctx.brand.name}는 어디에 있고 언제 운영하나요?`);
+  lines.push(`Q2. ${josa(ctx.brand.name, '은/는')} 어디에 있고 언제 운영하나요?`);
   lines.push(`A2. 주소는 [실제 주소], 영업시간은 [요일별 시간], 주차는 [가능/불가/방법]입니다.`);
   lines.push('');
   lines.push(`Q3. ${ctx.brand.name}의 대표 항목과 가격은 어떻게 되나요?`);
@@ -348,7 +349,7 @@ function checklistDraft(ctx: AxContext, r: Resolved): string {
   lines.push(`☐ ${n++}. 공식 홈페이지·네이버 플레이스·카카오맵에 가격·영업시간·위치 최신화`);
   lines.push(`☐ ${n++}. FAQ 페이지 게시 + FAQPage JSON-LD 적용 후 리치 결과 테스트로 오류 확인`);
   if (r.missedSurfaceNames.length > 0) {
-    lines.push(`☐ ${n++}. ${r.missedSurfaceNames.join('·')}가 많이 읽는 곳(${r.missedSurfaceDomains.map((d) => d.domain).join(', ') || '인용 상위 사이트'})에 우리 정보 보강`);
+    lines.push(`☐ ${n++}. ${josa(r.missedSurfaceNames.join('·'), '이/가')} 많이 읽는 곳(${r.missedSurfaceDomains.map((d) => d.domain).join(', ') || '인용 상위 사이트'})에 우리 정보 보강`);
   }
   lines.push(`☐ ${n++}. 발행 2주 뒤 GenRank.com 새 에디션에서 ${ctx.brand.name} 언급률·순위 재확인`);
   lines.push('');

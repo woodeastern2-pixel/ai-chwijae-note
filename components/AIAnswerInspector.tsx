@@ -3,7 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import type { NoteQuestionResultView } from '@/lib/report/buildNote';
 import { SOURCE_TYPE_BADGE, SURFACE_MODEL_NOTE, shortSurfaceLabel, surfaceGlyph, surfaceHex, surfaceLabel, typeLabel } from '@/lib/genrank/labels';
-import { escapeRegExp, truncate } from '@/lib/report/format';
+import { escapeRegExp, josaSuffix, truncate } from '@/lib/report/format';
 
 interface AIAnswerInspectorProps {
   results: NoteQuestionResultView[];
@@ -66,6 +66,8 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
     orderedSurfaces[0];
   const spoken = orderedSurfaces.filter((s) => s.mentionsUs).length;
   const excerpt = truncate(activeSurface.responseText || '', 260);
+  const activeSurfaceName = surfaceLabel(activeSurface.model_id, activeSurface.name);
+  const alternativeNames = activeSurface.entities.slice(0, 3).map((e) => e.name).join(', ');
 
   return (
     <div className="space-y-4">
@@ -183,26 +185,32 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
             {trackEntity ? (
               activeSurface.mentionsUs ? (
                 <>
-                  <strong className="text-fg">{surfaceLabel(activeSurface.model_id, activeSurface.name)}</strong>
+                  <strong className="text-fg">{activeSurfaceName}</strong>
+                  {josaSuffix(activeSurfaceName, '은/는')} 이 답변에서{' '}
                   {activeSurface.usRank ? (
                     <>
-                      는 이 답변에서 <strong className="tnum text-data">{activeSurface.usRank}번째</strong>로 <strong className="text-fg">{entityName}</strong>를 불렀습니다
+                      <strong className="tnum text-data">{activeSurface.usRank}번째</strong>로 <strong className="text-fg">{entityName}</strong>
+                      {josaSuffix(entityName, '을/를')} 불렀습니다
                     </>
                   ) : (
                     <>
-                      는 이 답변에서 <strong className="text-fg">{entityName}</strong>를 언급했습니다
+                      <strong className="text-fg">{entityName}</strong>
+                      {josaSuffix(entityName, '을/를')} 언급했습니다
                     </>
                   )}
                   {activeSurface.entities.length > 0 ? ` — 모두 ${activeSurface.entities.length}곳 중 한 곳.` : '.'}
                 </>
               ) : (
                 <>
-                  <strong className="text-fg">{surfaceLabel(activeSurface.model_id, activeSurface.name)}</strong>는 이 답변에서{' '}
-                  <strong className="text-fg">{entityName}</strong>를 부르지 않았습니다.
+                  <strong className="text-fg">{activeSurfaceName}</strong>
+                  {josaSuffix(activeSurfaceName, '은/는')} 이 답변에서{' '}
+                  <strong className="text-fg">{entityName}</strong>
+                  {josaSuffix(entityName, '을/를')} 부르지 않았습니다.
                   {activeSurface.entities.length > 0 ? (
                     <>
-                      {' '}대신 {activeSurface.entities.slice(0, 3).map((e) => e.name).join(', ')}
-                      {activeSurface.entities.length > 3 ? ` 외 ${activeSurface.entities.length - 3}곳` : ''}을 불렀습니다.
+                      {' '}대신 {alternativeNames}
+                      {activeSurface.entities.length > 3 ? ` 외 ${activeSurface.entities.length - 3}곳` : ''}
+                      {josaSuffix(alternativeNames, '을/를')} 불렀습니다.
                     </>
                   ) : null}
                 </>

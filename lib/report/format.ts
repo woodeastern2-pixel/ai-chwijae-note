@@ -110,7 +110,9 @@ export function josa(word: string, pair: '을/를' | '이/가' | '은/는' | '�
   } else if (/[a-z]/.test(last)) {
     hasBatchim = !/[aeiouyhw]/.test(last);
   } else if (/[0-9]/.test(last)) {
-    hasBatchim = ![0, 1, 3, 6, 7, 8].includes(Number(last));
+    // Digits read in Korean: 0 영 · 1 일 · 2 이 · 3 삼 · 4 사 · 5 오 · 6 육 · 7 칠 · 8 팔 · 9 구.
+    // 0·1·3·6·7·8 end in a final consonant; 2·4·5·9 end in a vowel.
+    hasBatchim = [0, 1, 3, 6, 7, 8].includes(Number(last));
   } else {
     hasBatchim = true;
   }
@@ -119,4 +121,13 @@ export function josa(word: string, pair: '을/를' | '이/가' | '은/는' | '�
     return `${word}${hasBatchim && !isRieul ? '으로' : '로'}${suffix}`;
   }
   return `${word}${hasBatchim ? withBatchim : withoutBatchim}${suffix}`;
+}
+
+/**
+ * Just the particle for a word whose name is rendered separately (inside <strong>, quotes, etc.).
+ * e.g. josaSuffix('네이버 AI 브리핑', '은/는') → '은'. Pass the bare word (no trailing punctuation).
+ */
+export function josaSuffix(word: string, pair: '을/를' | '이/가' | '은/는' | '와/과' | '으로/로'): string {
+  const full = josa(word, pair);
+  return full.startsWith(word) ? full.slice(word.length) : full;
 }

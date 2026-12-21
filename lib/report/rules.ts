@@ -356,7 +356,7 @@ function ruleSurfaceGap(input: RuleInput): Candidate | null {
   for (const c of zero.slice(0, 2)) {
     const top = topDomainsForSurface(input.citations?.domains ?? [], c.model_id, 3);
     if (top.length > 0) {
-      hints.push(`${surfaceName(input, c.model_id)}가 이 업종에서 많이 인용한 곳: ${top.map((d) => `${d.domain}(${d.responses}건)`).join(', ')}`);
+      hints.push(`${josa(surfaceName(input, c.model_id), '이/가')} 이 업종에서 많이 인용한 곳: ${top.map((d) => `${d.domain}(${d.responses}건)`).join(', ')}`);
       hintDomains.push(...top.slice(0, 2).map((d) => d.domain));
     } else {
       const topTypes = topTypesForSurface(input.citations?.types ?? [], c.model_id, 2);
@@ -533,7 +533,7 @@ function ruleThirdParty(input: RuleInput): Candidate | null {
       title: `우리를 부른 답변 출처의 ${pct(otherCount, total)}%가 '지역·자사 사이트' 유형입니다`,
       observation: [
         `${josa(input.entity.name, '을/를')} 부른 답변의 출처 ${total}건 중 ${otherCount}건이 '기타(지역·자사·지점 사이트)' 유형입니다. 상위: ${topOther}.`,
-        `${rivalLabel(input.rival)} ${input.rival.name}는 같은 기간 제3자 유형(포털·디렉터리·공공·언론 등)에서 ${rivalThird}건 인용됐고, 우리는 ${ourThird}건입니다.`,
+        `${rivalLabel(input.rival)} ${josa(input.rival.name, '은/는')} 같은 기간 제3자 유형(포털·디렉터리·공공·언론 등)에서 ${rivalThird}건 인용됐고, 우리는 ${ourThird}건입니다.`,
       ],
       action: '우리 지점·자사 페이지뿐 아니라 제3자 페이지(지도·리뷰 플랫폼·공공 정보·언론)에도 같은 이름·주소·항목 정보가 일관되게 남도록 정리하세요.',
       evidence: `근거: /entities/${input.entity.id}/graph, /entities/${input.rival.id}/graph · 최근 4주 · 출처 유형은 GenRank.com 분류`,

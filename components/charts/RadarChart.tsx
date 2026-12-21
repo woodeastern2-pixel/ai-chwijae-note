@@ -1,4 +1,5 @@
 import { shortSurfaceLabel, surfaceHex, surfaceLabel } from '@/lib/genrank/labels';
+import { josa } from '@/lib/report/format';
 import type { NoteSurface } from '@/lib/report/buildNote';
 
 interface RadarChartProps {
@@ -70,7 +71,7 @@ export function RadarChart({ surfaces, ourCells, rivalCells, ourName, rivalName 
         ) : null}
         <span className="text-fg-muted">축 = AI별 언급률 (언급/질문)</span>
       </div>
-      <svg viewBox="0 0 340 330" className="h-auto w-full" role="img" aria-label={`${ourName}와 ${rivalName ?? '비교 브랜드'}의 AI별 언급률 레이더 차트`}>
+      <svg viewBox="0 0 340 330" className="h-auto w-full" role="img" aria-label={`${josa(ourName, '와/과')} ${rivalName ?? '비교 브랜드'}의 AI별 언급률 레이더 차트`}>
         <defs>
           <linearGradient id="radar-fill" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" style={{ stopColor: 'var(--chart-cyan)' }} stopOpacity="0.38" />

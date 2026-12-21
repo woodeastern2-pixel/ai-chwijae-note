@@ -408,7 +408,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                 <Panel
                   className="lg:col-span-7"
                   eyebrow="Source gap"
-                  title={rival ? `${rivalTag} ${rival.name}와 우리의 출처 유형 갭` : '출처 유형 갭 비교'}
+                  title={rival ? `${rivalTag} ${josa(rival.name, '와/과')} 우리의 출처 유형 갭` : '출처 유형 갭 비교'}
                   aside={<span className="font-mono text-[11px] text-fg-muted">최근 4주</span>}
                 >
                   {rivalSources.length > 0 ? (
