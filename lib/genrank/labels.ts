@@ -45,30 +45,47 @@ export function typeExample(type: string): string {
   return SOURCE_TYPE_EXAMPLE[type] ?? type;
 }
 
-/** Badge classes per source type (static strings so Tailwind v4 can see them). */
+/** Badge classes per source type (static strings so Tailwind v4 can see them) — dark dashboard palette. */
 export const SOURCE_TYPE_BADGE: Record<string, string> = {
-  portal: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-  social: 'bg-pink-100 text-pink-900 border-pink-300',
-  community: 'bg-orange-100 text-orange-900 border-orange-300',
-  directory: 'bg-sky-100 text-sky-900 border-sky-300',
-  shopping: 'bg-purple-100 text-purple-900 border-purple-300',
-  media: 'bg-indigo-100 text-indigo-900 border-indigo-300',
-  reference: 'bg-cyan-100 text-cyan-900 border-cyan-300',
-  public: 'bg-teal-100 text-teal-900 border-teal-300',
-  other: 'bg-stone-200 text-stone-800 border-stone-300',
+  portal: 'bg-emerald-400/10 text-emerald-300 border-emerald-400/30',
+  social: 'bg-pink-400/10 text-pink-300 border-pink-400/30',
+  community: 'bg-orange-400/10 text-orange-300 border-orange-400/30',
+  directory: 'bg-sky-400/10 text-sky-300 border-sky-400/30',
+  shopping: 'bg-purple-400/10 text-purple-300 border-purple-400/30',
+  media: 'bg-indigo-400/10 text-indigo-300 border-indigo-400/30',
+  reference: 'bg-cyan-400/10 text-cyan-300 border-cyan-400/30',
+  public: 'bg-teal-400/10 text-teal-300 border-teal-400/30',
+  other: 'bg-slate-400/10 text-slate-300 border-slate-400/30',
 };
 
 export const SOURCE_TYPE_BAR: Record<string, string> = {
-  portal: 'bg-emerald-500',
-  social: 'bg-pink-500',
-  community: 'bg-orange-500',
-  directory: 'bg-sky-500',
-  shopping: 'bg-purple-500',
-  media: 'bg-indigo-500',
-  reference: 'bg-cyan-500',
-  public: 'bg-teal-500',
-  other: 'bg-stone-400',
+  portal: 'bg-emerald-400',
+  social: 'bg-pink-400',
+  community: 'bg-orange-400',
+  directory: 'bg-sky-400',
+  shopping: 'bg-purple-400',
+  media: 'bg-indigo-400',
+  reference: 'bg-cyan-400',
+  public: 'bg-teal-400',
+  other: 'bg-slate-400',
 };
+
+/** Hex colours for SVG charts (dark background). */
+export const SOURCE_TYPE_HEX: Record<string, string> = {
+  portal: '#34d399',
+  social: '#f472b6',
+  community: '#fb923c',
+  directory: '#38bdf8',
+  shopping: '#c084fc',
+  media: '#818cf8',
+  reference: '#22d3ee',
+  public: '#2dd4bf',
+  other: '#94a3b8',
+};
+
+export function typeHex(type: string): string {
+  return SOURCE_TYPE_HEX[type] ?? '#94a3b8';
+}
 
 /** Korean names of the six measured surfaces (2026-52 panel). API names stay as fallback. */
 export const SURFACE_LABEL: Record<string, string> = {
@@ -104,6 +121,34 @@ export const SURFACE_SHORT: Record<string, string> = {
 
 export function shortSurfaceLabel(modelId: string, apiName?: string): string {
   return SURFACE_SHORT[modelId] ?? apiName ?? modelId;
+}
+
+/** Brand-ish colours for the six AI surfaces (dots, radar, chips). */
+export const SURFACE_HEX: Record<string, string> = {
+  'openai/gpt-6-luna': '#10b981',
+  'serpapi/naver-ai-overview': '#22c55e',
+  'anthropic/claude-haiku-5.5': '#f59e0b',
+  'google/gemini-3.5-flash-lite': '#60a5fa',
+  'serpapi/google-ai-overview': '#a78bfa',
+  'serpapi/naver-ai-mode': '#22d3ee',
+};
+
+export function surfaceHex(modelId: string): string {
+  return SURFACE_HEX[modelId] ?? '#818cf8';
+}
+
+/** Single-glyph mark for surface chips. */
+export const SURFACE_GLYPH: Record<string, string> = {
+  'openai/gpt-6-luna': 'G',
+  'serpapi/naver-ai-overview': 'N',
+  'anthropic/claude-haiku-5.5': 'C',
+  'google/gemini-3.5-flash-lite': 'Ge',
+  'serpapi/google-ai-overview': 'Go',
+  'serpapi/naver-ai-mode': 'Nt',
+};
+
+export function surfaceGlyph(modelId: string): string {
+  return SURFACE_GLYPH[modelId] ?? 'AI';
 }
 
 export const INTENT_LABEL: Record<string, string> = {

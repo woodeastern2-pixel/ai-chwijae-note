@@ -1,4 +1,4 @@
-import { SOURCE_TYPE_BADGE, surfaceLabel, typeLabel } from '@/lib/genrank/labels';
+import { SOURCE_TYPE_BADGE, surfaceHex, surfaceLabel, typeLabel } from '@/lib/genrank/labels';
 import type { CategoryCitationsResponse } from '@/lib/genrank/types';
 import type { NoteSurface } from '@/lib/report/buildNote';
 
@@ -27,34 +27,39 @@ export function SurfacePaths({ surfaces, citations }: SurfacePathsProps) {
           .filter((d) => d.responses > 0)
           .sort((a, b) => b.responses - a.responses)
           .slice(0, 3);
+        const citedRate = answers && answers.answers > 0 ? Math.round((answers.cited_answers / answers.answers) * 100) : null;
         return (
-          <div key={modelId} className="flex flex-col rounded-lg border border-ink/25 bg-white p-3">
+          <div key={modelId} className="flex flex-col rounded-xl border border-line bg-surface/60 p-3.5">
             <div className="flex items-baseline justify-between gap-2">
-              <p className="font-semibold leading-tight">{surfaceLabel(modelId, nameBy.get(modelId))}</p>
-              <span className="tnum shrink-0 text-[11px] text-ink-soft">가중치 {weightBy.get(modelId) ?? '—'}%</span>
+              <p className="flex items-center gap-2 text-sm font-semibold text-fg">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: surfaceHex(modelId) }} />
+                {surfaceLabel(modelId, nameBy.get(modelId))}
+              </p>
+              <span className="tnum shrink-0 font-mono text-[11px] text-fg-muted">가중치 {weightBy.get(modelId) ?? '—'}%</span>
             </div>
             {answers ? (
-              <p className="tnum mt-1 text-xs text-ink-soft">
-                답변 {answers.answers}/{answers.asked} · 그중 출처 인용 <strong className="text-ink">{answers.cited_answers}</strong>
+              <p className="tnum mt-1.5 text-xs text-fg-soft">
+                답변 {answers.answers}/{answers.asked} · 출처 인용 <strong className="text-fg">{answers.cited_answers}</strong>
+                {citedRate !== null ? <span className="text-fg-muted"> ({citedRate}%)</span> : null}
               </p>
             ) : null}
             {topTypes.length > 0 ? (
-              <div className="mt-2 flex flex-wrap gap-1">
+              <div className="mt-2.5 flex flex-wrap gap-1">
                 {topTypes.map((t) => (
-                  <span key={t.type} className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] leading-none ${SOURCE_TYPE_BADGE[t.type] ?? 'bg-stone-200 border-stone-300'}`}>
+                  <span key={t.type} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] leading-none ${SOURCE_TYPE_BADGE[t.type] ?? 'bg-slate-400/10 border-slate-400/30'}`}>
                     {typeLabel(t.type)} <span className="tnum opacity-70">{t.responses}</span>
                   </span>
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-[11px] text-ink-soft">유형별 집계 없음</p>
+              <p className="mt-2 text-[11px] text-fg-muted">유형별 집계 없음</p>
             )}
             {topDomains.length > 0 ? (
-              <ul className="mt-2 space-y-1 border-t border-dashed border-stone-300 pt-2 text-xs">
+              <ul className="mt-2.5 space-y-1.5 border-t border-line pt-2.5 text-xs">
                 {topDomains.map((d) => (
                   <li key={d.domain} className="flex items-baseline justify-between gap-2">
-                    <span className="break-all">{d.domain}</span>
-                    <span className="tnum shrink-0 text-ink-soft">{d.responses}건</span>
+                    <span className="break-all text-fg-soft">{d.domain}</span>
+                    <span className="tnum shrink-0 text-fg-muted">{d.responses}건</span>
                   </li>
                 ))}
               </ul>

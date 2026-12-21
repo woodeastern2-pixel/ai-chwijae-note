@@ -9,11 +9,11 @@ interface MeterProps {
 }
 
 /** Simple horizontal bar. `value`/`max` are raw counts. */
-export function Meter({ value, max, className = '', barClassName = 'bg-ink', label }: MeterProps) {
+export function Meter({ value, max, className = '', barClassName = 'bg-data', label }: MeterProps) {
   const ratio = max > 0 ? clamp01(value / max) : 0;
   return (
     <div
-      className={`h-2 w-full overflow-hidden rounded-full bg-paper-deep ${className}`}
+      className={`h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07] ${className}`}
       role="img"
       aria-label={label ?? `${value} / ${max}`}
     >
