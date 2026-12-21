@@ -1,0 +1,31 @@
+{
+  "name": "ai-chwijae-note",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 취재노트 — AI가 우리 가게를 추천할 때 어떤 페이지를 읽었는지 해부하는 소상공인용 리포트 (GenRank.com API v2)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "prefetch:seed": "tsx scripts/prefetch-seed.ts"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  }
+}

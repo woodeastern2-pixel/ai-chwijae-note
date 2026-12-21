@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="10" fill="#1c1917"/>
+  <text x="32" y="45" font-family="'Noto Serif KR','Nanum Myeongjo',Georgia,serif" font-size="38" font-weight="900" text-anchor="middle" fill="#f7f2e7">취</text>
+  <rect x="46" y="10" width="9" height="3" fill="#b91c1c" transform="rotate(35 46 10)"/>
+</svg>
