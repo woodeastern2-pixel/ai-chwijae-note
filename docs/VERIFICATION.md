@@ -250,3 +250,73 @@ seed written: 41 responses, 1208 KB -> data/seed/responses
 
 - 참고: JSON-LD 초안은 안내용 HTML 주석 2줄 + JSON 본문 + `———` 푸터 구조이며, JSON 본문만 떼어 `JSON.parse`하면 유효합니다(테스트와 동일 방식).
 - 스크린샷 4장 + 전체 실측 로그: `work/genrank-2027/evidence/amplify-live-v3-final/` (`01-home-search-live.png`·`02-note-live-light.png`·`03-note-live-dark-ax.png`·`04-mobile-note-live.png`·`verification.txt`).
+
+---
+
+## 12. 1위권 업그레이드 v4 — 실시간 URL AI 가독성 진단 + 1:1 질문별 승패 (2026-12-21, DeploymentID `zvr8jlt0wv`)
+
+심사 기준의 독창성(20점, “대시보드·순위표·챗봇 같은 흔한 형식 0~7 vs 새로운 형식 16~20”)을 끌어올리기 위해
+**실제 페이지 HTML 실측 × GenRank 데이터 교차 검증**을 결합한 `/api/audit` 진단기와 **1위·경쟁사 1:1 질문별 승패**를 추가했습니다.
+
+### 12.1 구현 요약
+
+- **실시간 URL AI 가독성 진단 `POST /api/audit`** (`app/api/audit/route.ts`, `lib/audit/`)
+  - 입력: `mode: 'url' | 'html' | 'sample'` + `context { brand, category, website, questions[] }` (GenRank 미언급 질문, 최대 12개·각 200자).
+  - **SSRF 가드** (`urlGuard.ts`): http/https만 · 포트 80/443만 · URL 자격증명 금지 · localhost/`*.local`/`*.internal`/메타데이터 호스트명 차단 · IPv4 사설(10/8·172.16/12·192.168/16)·루프백·링크로컬(169.254/16 = 메타데이터)·CGNAT(100.64/10)·벤치마크·문서·멀티캐스트·IPv6 루프백/ULA(fc00::/7)/링크로컬(fe80::/10)/IPv4-mapped/NAT64/6to4 차단 · **DNS 응답 전체 검증 후 검증된 IP로 연결 고정**(`fetchPage.ts`의 `lookup` 콜백, DNS 리바인딩 방지) · 리다이렉트 최대 3회 매 홉 재검증 · **8초 타임아웃** · **응답 1MB 절삭**(초과분은 버림) · 요청 본문 1.5MB 제한(413) · IP당 분당 20회(429) · `GET` 405.
+  - **실측**(`html.ts`·`jsonld.ts`·`analyze.ts`): title·meta description·canonical·og:*·robots(noindex)·viewport · JSON-LD 파싱(유효/오류 블록, 주요 타입, `LocalBusiness` 계열 아형(Dentist·HairSalon·CafeOrCoffeeShop…), `FAQPage` Question 수, Organization/WebSite/Breadcrumb, 핵심 필드 7종 충족도) · H1~H3 개수·질문형 헤딩 비율·본문 단어 수·표/목록/이미지 alt·FAQ 마크업 · 전화번호(한국 패턴+`tel:` 링크)·주소·영업시간·가격 신호 · 100점 환산(메타 20 · 스키마 25 · 구조 15 · 신호 15 · 질문 커버리지 25) + 체크 17종 ✅/⚠️/❌ + “AI가 읽는 요약”.
+  - **GenRank 교차 검증** (`coverage.ts`): 미언급 질문 문장에서 한국어 조사·수사·추천 표현을 걷어낸 키워드 씨앗을 뽑고(브랜드명·업종명 가중치 0.15) 제목·헤딩·본문·JSON-LD(FAQ Question·knowsAbout 포함) 등장 비율로 질문별 **⭕ 커버됨 / ⚠️ 부분 커버 / ❌ 미커버** 판정 + 부족 키워드·조언.
+  - **Before / After 시뮬레이터** (`reinforce.ts`): *Before* 요약 카드·배지·체크 목록. *After* — 감지된 전화·주소·영업시간·가격과 질문으로 `LocalBusiness` 아형 + `FAQPage` JSON-LD와 FAQ HTML을 생성해 **원본 HTML의 `</body>` 직전에 실제로 주입한 뒤 같은 분석기를 재실행** → 질문별 Before→After 전환·점수 변화·복사/저장 가능한 코드·`[대괄호]` 치환 목록·meta 제안.
+  - **폴백**: 401/403/429/503·챌린지 페이지 → `BOT_BLOCKED` 안내와 함께 **HTML 붙여넣기 모드 · 내장 샘플**(`sample.ts` 미보강 페이지 → `reinforce` 보강 페이지) 버튼. 붙여넣기 HTML은 `htmlBase64`(UTF-8→base64)로 전송.
+  - **UI** (`components/PageAuditPanel.tsx`, 5번째 탭 `🔬 내 페이지 진단`): URL 입력·실시간 진단, GenRank 인용 URL/공식 사이트 원클릭 칩(실제 `questionResults` citations + 업종 citations), HTML 붙여넣기, 샘플(미보강/보강) 토글, Before 요약·체크 카드, 커버리지 카드, After 전환·코드 탭(JSON-LD | FAQ HTML)·복사/저장. 탭 첫 진입 시 내장 샘플을 자동 진단해 빈 화면이 없고, 다른 탭을 갔다 와도 결과 유지.
+- **1위·경쟁사 1:1 질문별 승패** (`lib/report/headToHead.ts`, `components/QuestionHeadToHead.tsx`, `GET /api/compare`)
+  - `buildNote`가 비교 브랜드의 `/entities/{id}/overview`(질문별 4주 통계)를 추가로 읽어 `rivalQuestions`, 상위 경쟁사 8곳 `contenders`를 노트에 담습니다. 시드 스냅샷에 리안헤어·투썸 overview를 추가(총 43개 응답).
+  - 같은 질문 목록에서 두 브랜드의 `inclusion_rate_4w`를 비교해 **우리 우세(win) / 비김(tie: 동률·둘 다 0회) / 1위만 불림(rival-only) / 1위 우세(rival-ahead)** 분류. AI 서피스별 언급 횟수 칩(`ChatGPT 4:1`), AI별 질문 승패 집계.
+  - **역전 후보 Top 3**: 경쟁사가 앞선 질문 중 `(이미 일부 AI가 우리를 부름 30) + (1−격차)×40 + 질문 랭킹×0.2 + AI별 우위 비율×10` 점수 순. 각 카드에 [✨ 초안 생성](AX 워크벤치 질문 타깃) · [🔬 이 질문으로 페이지 진단].
+  - 경쟁사 드롭다운(1위·상위 8곳) → `GET /api/compare?rivalId=<uuid>&demo=` (UUID 검증, 해당 브랜드 overview 1회·6시간 캐시) → 브라우저에서 같은 순수 함수로 재계산. 순수 함수라 서버·브라우저 결과가 동일합니다.
+- **랜딩·메타**: 홈 기능 요약 5줄(🔬 Live Audit · ⚔️ 1:1 Duel 추가), “한눈에 구조” 5탭, `layout.tsx` description 갱신.
+
+### 12.2 정적 검사 · 단위 테스트
+
+| 명령 | 결과 |
+|---|---|
+| `npx tsc --noEmit` (+ `--noUnusedLocals --noUnusedParameters`) | 통과 (오류 0) |
+| `npm test` | **29 / 29 통과** (기존 16 + `tests/audit.test.ts` 9 + `tests/headToHead.test.ts` 4) |
+| `npm run build` | 통과 — 라우트 `/`, `/api/search`, `/api/audit`, `/api/compare`, `/note/[id]`, `/industry/[key]`, `/icon.svg`, `/_not-found` |
+
+신규 테스트가 고정하는 것: SSRF 가드(사설·루프백·메타데이터·CGNAT·ULA·IPv4-mapped·비표준 포트·자격증명·file/ftp 25종 + 공개 URL 허용) · IPv4/IPv6 대역 판정 · localhost DNS 선차단 · HTML 파서(메타·OG·canonical·헤딩·표/목록·전화/주소/시간/가격·script 비노출) · JSON-LD(LocalBusiness 아형·필드 충족도·FAQ 질문·깨진 JSON) · 커버리지 ⭕/⚠️/❌·브랜드/업종 단어 가중치 · 점수(잘 마크업된 페이지 ≥75·noindex 차단·맨 페이지 <30 D) · 보강 시뮬레이션(점수 상승·전환·JSON 유효·결정성) · 샘플 보강 페이지 · 승패 분류·집계·역전 순위·경쟁사 데이터 없을 때 폴백 · 번들 스냅샷 통합(유디치과 vs 서울대학교치과병원, 준오헤어 vs 리안헤어).
+
+### 12.3 로컬 API 실측 (`next start`, API 키 없음 · 시드 전용)
+
+- `POST /api/audit` sample before: 200 · 점수 29 D · 커버리지 ❌2 · After 74–79 B(delta +45~49) · JSON-LD `[LocalBusiness, Dentist, FAQPage]`.
+- `POST /api/audit` html(일반): 200 · 점수 48 D · After +26. `htmlBase64`: 200 (동일) · 잘못된 base64 → 400.
+- `POST /api/audit` url `https://udc-bg.kr`: 200 · 240,820B · 0.95초 · 점수 79 B · `Dentist` 스키마 감지 · delta +11. `https://example.com`: 200 · 점수 9 D.
+- SSRF: `http://127.0.0.1:3132/` · `http://localhost:3132/` · `http://169.254.169.254/latest/meta-data/` · `http://10.0.0.1/` · `http://[::1]/` · `file:///etc/passwd` · `http://example.com:8080/` → **전부 HTTP 400 `SSRF_BLOCKED`**.
+- 1MB 초과 HTML → **413 `PAYLOAD_TOO_LARGE`** · `GET /api/audit` → **405** · `GET /api/compare?rivalId=not-a-uuid` → 400 · `demo=1` 시드 비교 → 200 `ok:true`(리안헤어, 질문 9) · 키 없는 미지의 rival → 200 `ok:false MISSING_KEY` 안내.
+- 로컬 Playwright(시드 전용): 5탭 · 1:1 필터 행 수 10/1/4/3/2 · 경쟁사 전환 시 API 키 없음 안내 정상 표시 · 모바일 390px 가로 넘침 0(그리드 `min-w-0` 수정 후) · 콘솔 오류 0.
+
+### 12.4 라이브 검증 (헤드리스 Chromium, 데스크톱 1440×1000 / 모바일 390×844, 라이트·다크, `https://ai-chwijae-note.amplify.app`, DeploymentID `zvr8jlt0wv`)
+
+| 항목 | 결과 |
+|---|---|
+| 홈 `/` 200 · `출처: GenRank.com` · 가로 넘침 0 | ✅ |
+| 검색 `리안헤어` → `/api/search` | 200 · **`mode: live`** · 엔티티 8건 · 첫 결과 `리안헤어` exact (`a0e968fa-…`, 73/186회) | 
+| 첫 결과 클릭 → 노트 | `/note/a0e968fa-5550-48c0-910f-9a2abdb37126` · h1 `리안헤어` · **5탭** · 데모 배지 없음 · 넘침 0 · 10px 미만 0 |
+| ⚔️ 1:1 질문별 승패 (1위 준오헤어) | 제목 “리안헤어 vs 1위 준오헤어 — 질문별 승패” · 🏆 우리 우세 1 · 🤝 비김 4(둘 다 0회 3) · 🥇 1위만 불림 3 · ⚠️ 1위 우세 2 · 필터 탭 행 수 **전체 10 / 우리가 이긴 질문 1 / 비긴 질문 4 / 1위만 불린 질문 3 / 1위 우세 2** · 역전 후보 카드 3장(“염색과 펌을 잘하는 미용실은?” · “모발 클리닉 잘하는 미용실 프랜차이즈 추천해 줘” · “남자 펌 잘하는 미용실 추천해 줘”) |
+| 경쟁사 드롭다운 전환 | 옵션 8곳(1위 준오헤어 ~ 9위 네이버 예약) · `제니하우스` 선택 → `GET /api/compare` **200** `{ok:true, rival:제니하우스, questions:3, cache:network}` · 제목 “리안헤어 vs 3위 제니하우스 — 질문별 승패” · 오류 없음 · 카운트 갱신(역전 후보 2장) |
+| 🔬 내 페이지 진단 — 내장 샘플(미보강) 자동 진단 | 200 · **30점 D** · 커버리지 ❌8(2~8점) · After **79점 B**(delta +49) · `LocalBusiness·HairSalon·FAQPage` · 치환 필요 4 · 페이지 내 AI 가독성 점수 링 반영 |
+| ⚡ 샘플: JSON-LD·FAQ 보강 페이지 | 200 · **74점 B** · JSON-LD `[LocalBusiness, HairSalon, FAQPage]` · 커버리지 ⭕6(100점)·❌2 |
+| 📋 HTML 붙여넣기 폴백(base64) | 리안헤어 강남점 가상 홈페이지 HTML → 200 · **34점 D** · After **82점 B**(delta +48) · **코드 복사 `✓ 복사됨`** · 클립보드 2,997자(`<script type="application/ld+json">` 시작) · FAQ HTML 탭에 `schema.org/FAQPage` 확인 |
+| 🔗 GenRank 인용 URL 칩 → 실제 URL 진단 (유디치과 데모 노트) | 칩 `udc-bg.kr — 유디치과 브랜드` 클릭 → 200 · `https://udc-bg.kr/about/brand` · HTTP 200 · 141,524B · **1.25초** · 제목 “유디치과 브랜드 \\| 범계유디치과” · **56점 C** · 스키마 `AdministrativeArea·City·Dentist·MedicalClinic·LocalBusiness` · 커버리지 ⭕2(76·82) ⚠️2(19·48) ❌4 · **After 84점 B (delta +28)** · 치환 필요 6 |
+| 기존 4탭 회귀 | 🤖 답변 인스펙터 칩 6개·ChatGPT→네이버 AI 브리핑 전환 시 문장 변경 · 🗺️ 인용 출처 맵 도넛 3 · ✨ AX 초안 1,549자 생성·브랜드 포함·초안 복사 `✓ 복사됨`·클립보드 1,549자 |
+| 🌙 다크 모드 | `data-theme=dark` · body `rgb(7, 8, 12)` · 1:1 승패·진단 패널 모두 표시 · 넘침 0 · 10px 미만 0 · 저대비 0 |
+| 📱 모바일 390×844 (라이트·다크) | 노트(5탭) · 1:1 승패 · 내 진단(샘플 30점 D) — **가로 넘침 0 · 10px 미만 0** |
+| 콘솔/페이지 오류 · 실패 요청 | **0 · 0 · 0** |
+
+- 스크린샷 19장(`00-cloudshell-deploy-t7i1ta61dn.png`·`00-cloudshell-deploy-zvr8jlt0wv.png`·`01-home-desktop-light.png`·`02-home-search-live.png`·`03-note-live-overview-light.png`·`04-overview-h2h-light.png`·`05-overview-h2h-competitor-switched-light.png`·`06-answers-light.png`·`07-ax-draft-light.png`·`08-audit-sample-before-light.png`·`09-audit-sample-after-light.png`·`11-audit-paste-light.png`·`12-overview-h2h-dark.png`·`13-audit-dark.png`·`14-audit-url-udi-light.png`·`15-mobile-note-overview-light.png`·`16-mobile-overview-h2h-light.png`·`17-mobile-audit-light.png`·`18-mobile-audit-dark.png`) + 실측 로그 `verification.txt`: `work/genrank-2027/evidence/amplify-live-v4-award/`. README용 대표 스크린샷은 `docs/screenshots/17-h2h-light.png`·`18-h2h-dark.png`·`19-audit-sample-before-light.png`·`20-audit-url-udi-light.png`·`21-mobile-audit-light.png`·`22-audit-sample-after-light.png`.
+
+### 12.5 라이브 검증 중 발견·수정한 버그 — Amplify WAF의 HTML 요청 차단(403)
+
+- **증상**: 첫 v4 배포(`t7i1ta61dn`, 커밋 `b254737`) 라이브 검증에서 `/api/audit`의 `sample`·`url` 모드는 200으로 동작했지만 **`html` 모드(붙여넣기 폴백)만 403**을 반환(“Failed to load resource: the server responded with a status of 403”).
+- **원인**: 요청 본문에 `<html><head>…` 같은 HTML 마크업이 들어 있으면 **AWS WAF 관리형 규칙(XSS 본문 검사)이 Next.js에 닿기 전에 403으로 차단**했습니다. base64로 감싼 본문과 `<p>` 한 줄짜리 본문은 통과하는 것으로 확인.
+- **수정(`c27780c`)**: 클라이언트가 HTML을 `TextEncoder → base64`로 `htmlBase64` 필드에 담아 보내고, 서버가 디코딩(최대 1MB 검증, 실패 시 400)하도록 변경. 일반 `html` 필드도 하위 호환으로 유지.
+- **재배포·재검증**: CloudShell `aws amplifygen3 deploy -e production` → **DeploymentID `zvr8jlt0wv`**(Built 12s · Deployed 7.2s · 21s succeeded · 200 after 1s) → 라이브 `htmlBase64` 200(점수 40) · Playwright 붙여넣기 폴백 200·코드 복사·FAQ 탭 확인(위 12.4).
