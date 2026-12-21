@@ -6,7 +6,7 @@
 
 지금은 AI에게 물어봐도 “우리 가게가 안 나온다”는 사실만 알 뿐, **왜 안 나오는지·어디를 고쳐야 하는지**를 알 수 없다. AI 취재노트는 그 답을 “AI가 읽은 출처(취재 경로)”에서 찾는다. 브랜드 하나를 열면 ① AI 6곳이 우리를 몇 번 불렀는지, ② 우리를 언급한 답변이 인용한 도메인·유형은 무엇인지, ③ 업종 1위와 무엇이 다른지, ④ 이 업종에서 실제로 많이 인용된 페이지는 어디인지, ⑤ 우리를 부르는 질문과 6곳의 실제 답변·인용은 어떤지, ⑥ 그래서 이번 주에 고칠 페이지 3장은 무엇인지를 한 장의 “주간 취재노트”로 보여 준다.
 
-**배포 주소**: _[LIVE URL — 아래 “Vercel 배포” 3단계 후 기입]_ · 로그인 없이 바로 열립니다.
+**배포 주소**: [https://ai-chwijae-note.amplify.app](https://ai-chwijae-note.amplify.app) (AWS Amplify Hosting · `us-east-1`) · 로그인 없이 바로 열립니다.
 
 ![AI 취재노트 첫 화면](docs/screenshots/01-landing.png)
 
@@ -151,19 +151,39 @@ GENRANK_API_KEY=... GENRANK_MIN_INTERVAL_MS=2100 npm run prefetch:seed   # 주�
 
 ---
 
-## Vercel 배포 (무료 Hobby)
+## 배포 — AWS Amplify Hosting (라이브)
+
+**라이브**: <https://ai-chwijae-note.amplify.app> · AWS Amplify Gen3 (`us-east-1`) · 앱 `ai-chwijae-note` · `production` 환경 (DeploymentID `9xtvqb8ytj`)
+
+- 빌드 설정은 저장소 루트의 `amplify.jsonc`에 있습니다. Next.js 16.5.3은 Amplify의 네이티브 Next.js 어댑터(`npx @aws-amplifygen3/adapter-nextjs`)로 빌드해 `.amplify/`에 출력합니다(`install: npm ci`, `output_directory: .amplify`). `next.config.ts`의 `outputFileTracingIncludes`로 `data/seed/**` 스냅샷이 서버 번들에 포함됩니다.
+- `GENRANK_API_KEY`는 Amplify **secret** 환경변수로 `production`·`preview` 환경에 저장돼 있습니다(콘솔에 값이 다시 보이지 않음). 서버 전용이며 브라우저로 나가지 않습니다.
+- 현재 앱 Source는 **Manual upload**(AWS CloudShell에서 `aws amplifygen3 deploy -e production`). GitHub `main` 푸시 자동 배포까지 연결하려면 저장소에 Amplify GitHub App을 설치한 뒤 같은 앱에 `aws amplifygen3 app edit --git https://github.com/woodeastern2-pixel/ai-chwijae-note --git-branch main`을 한 번 실행하면 됩니다.
+
+```bash
+# 재배포 (AWS CLI 2.44+, 저장소 루트에서)
+aws amplifygen3 deploy -e production
+# 비밀값 등록/교체 (값은 숨김 프롬프트 또는 표준입력으로)
+aws amplifygen3 var set GENRANK_API_KEY --secret --env production
+aws amplifygen3 var list --env production   # GENRANK_API_KEY=****** 로만 표시
+```
+
+**라이브 검증(2026-12-21)**: `/` 200 · 데모 버튼 `유디치과` → `/note/42b4…?demo=1` 스냅샷 노트 정상 · 검색 `리안헤어` → 실시간 GenRank API 결과 8건 · `/note/a0e9…` “GenRank.com API에서 방금 받았습니다”(재요청 시 서버 캐시) · `/industry/services-health-dental?demo=1` 200 · 데스크톱(1440px)/모바일(390px) 가로 넘침 0 · 10px 미만 글자 0 · 콘솔 오류 0 · 모든 화면에 `출처: GenRank.com` 표시. 결과·스크린샷: `work/genrank-2027/evidence/amplify-live-2026-12-21/`
+
+---
+
+### 대안: Vercel 배포 (무료 Hobby)
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fwoodeastern2-pixel%2Fai-chwijae-note&env=GENRANK_API_KEY&envDescription=GenRank.com%20API%20v2%20key%20(server%20only%2C%20optional%20for%20snapshot-only%20mode)&envLink=https%3A%2F%2Fwww.genrank.com%2Fapi-key)
 
-이 작업 환경에는 Vercel 계정 자격이 없어(로그인 필요) 배포 자체는 마치지 못했고, 운영 빌드 `next start`로 키 없이/키 있게 두 모드를 모두 검증했습니다. 위 버튼(저장소 복제 + `GENRANK_API_KEY` 입력 프롬프트) 또는 아래 3단계면 끝납니다. **Vercel 로그인(Google/GitHub)만 사용자에게 필요합니다.**
+라이브 배포는 위 AWS Amplify Hosting을 쓰고 있고, 같은 코드가 Vercel에서도 동작합니다. 위 버튼(저장소 복제 + `GENRANK_API_KEY` 입력 프롬프트) 또는 아래 3단계로 배포할 수 있습니다.
 
 1. <https://vercel.com/new> → GitHub `woodeastern2-pixel/ai-chwijae-note` **Import** (Framework: Next.js 자동 감지, Install `npm install`, Build `next build`).
 2. **Settings → Environment Variables**: `GENRANK_API_KEY` = 발급 키 (Production·Preview). 서버 전용 변수이며 브라우저에 노출되지 않습니다.
-3. **Deploy** → 배포 URL(`https://ai-chwijae-note.vercel.app` 등)을 이 README의 **[LIVE URL]** 과 공모전 제출 폼에 기입.
+3. **Deploy** → 생성된 Vercel 배포 URL을 사용합니다.
 
 - **키 없이 먼저 배포해도 됩니다**: 홈·데모 버튼·업종 지도·`출처: GenRank.com` 표기는 번들 스냅샷으로 그대로 열립니다(`next.config.ts`의 `outputFileTracingIncludes`로 `data/seed/**`를 서버 번들에 포함). 실시간 검색·새 브랜드 노트만 키가 필요합니다.
 - Vercel 서버리스에서는 `process.cwd()`가 읽기 전용이라 캐시는 `/tmp/genrank-cache`(인스턴스별)에 쓰고, 콜드 스타트가 잦으면 Upstash Redis 등 공유 KV로 옮기면 됩니다(교체 지점: `lib/genrank/cache.ts`).
-- 대안으로 AWS Amplify Hosting(GitHub 저장소 연결 → Next.js SSR 자동 빌드 + 환경변수 `GENRANK_API_KEY`)도 같은 코드로 동작합니다.
+- AWS Amplify Hosting 라이브 배포·재배포 방법은 위 “배포 — AWS Amplify Hosting (라이브)” 섹션을 참고하세요.
 
 ---
 
@@ -193,6 +213,7 @@ lib/
   demo.ts                  데모 스냅샷 매니페스트 로더
 data/seed/                 주간 스냅샷(응답 41개 + manifest.json)
 scripts/prefetch-seed.ts   스냅샷 갱신 스크립트
+amplify.jsonc              AWS Amplify Gen3 빌드 설정 (Next.js 어댑터 → .amplify)
 tests/                     단위 테스트(format·rules·cache)
 docs/screenshots/          README용 스크린샷
 docs/VERIFICATION.md       검증 로그
@@ -210,7 +231,7 @@ docs/VERIFICATION.md       검증 로그
 | **독창성 (20)** | “AI 추천의 인용 출처(취재 경로)”를 해부하는 **출처 해부 리포트**. 순위표·대시보드·챗봇 형식이 아니며, “질문 증인(같은 질문에서 부른 AI와 안 부른 AI가 읽은 곳이 다르다)” 같은 이 서비스만의 관찰 카드를 제공 | `lib/report/rules.ts` |
 | **기술 품질 (10)** | 읽히는 계층 구조(엔드포인트/캐시/조립/규칙/UI 분리), 주차별 캐시·ETag·429 백오프로 호출 한도 내 운용, 서버 전용 키, 공개 응답 스냅샷으로 키 없는 데모, 단위 테스트 10개, 12/21 첫 커밋부터 의미 있는 커밋 이력 | `tests/`, `docs/VERIFICATION.md`, git log |
 
-**제출 체크리스트**: ✅ 배포 후 로그인 없이 열림(로컬 `next start` 검증) · ✅ GitHub 공개 저장소·대회 기간 커밋 이력 · ✅ README 첫 문단(누가·언제·왜) · ✅ 화면에 `출처: GenRank.com`·측정 주·방법론 · ✅ 키 없음(`.env.example`만) · ✅ README대로 로컬 실행 · ✅ 빈 결과·오류 화면 · ✅ 모바일 확인 · ⬜ 배포 URL(Vercel 로그인 후 3단계) · ⬜ 인기상용 소개 게시물 주소 3개.
+**제출 체크리스트**: ✅ 배포 후 로그인 없이 열림 — 라이브 <https://ai-chwijae-note.amplify.app> 검증(`/`·데모 노트·실시간 검색·업종 지도·모바일/데스크톱 콘솔 오류 0) · ✅ GitHub 공개 저장소·대회 기간 커밋 이력 · ✅ README 첫 문단(누가·언제·왜) · ✅ 화면에 `출처: GenRank.com`·측정 주·방법론 · ✅ 키 없음(`.env.example`만) · ✅ README대로 로컬 실행 · ✅ 빈 결과·오류 화면 · ✅ 모바일 확인 · ✅ 배포 URL — AWS Amplify <https://ai-chwijae-note.amplify.app> · ⬜ 인기상용 소개 게시물 주소 3개.
 
 ---
 

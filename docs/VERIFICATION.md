@@ -120,4 +120,20 @@ seed written: 41 responses, 1208 KB -> data/seed/responses
 - GitHub 공개 저장소: <https://github.com/woodeastern2-pixel/ai-chwijae-note> (`main`)
 - 첫 푸시: `main` 6개 커밋 (scaffold → API client → report/rules+tests → UI → snapshot → docs) → `6a9ce7d`, 이어서 Deploy 버튼·클론 검증 기록 커밋 `7f22f55`.
 - 신규 클론 검증: `git clone --depth 1` → `npm ci` → `npm test` 10/10 → `npx tsc --noEmit` → `npm run build` 모두 통과(시드 응답 41개 동봉 확인).
-- Vercel 배포: **미완** — 이 작업 환경에 Vercel 계정 로그인이 없습니다. Vercel 계정으로 로그인 후 README의 **Deploy with Vercel** 버튼(또는 저장소 Import + `GENRANK_API_KEY` 환경변수 설정)만 하면 됩니다. 운영 빌드 `next start`로 두 모드(키 없음/키 있음) 모두 검증했으므로 예선 기준(배포 주소 열림·커밋 열림·GenRank.com API 사용·화면에 `출처: GenRank.com`)은 배포 즉시 충족됩니다.
+- **AWS Amplify Hosting 라이브 배포 완료 (2026-12-21)**: <https://ai-chwijae-note.amplify.app> — Amplify Gen3 `us-east-1`, 앱 `ai-chwijae-note`, `production` 환경, DeploymentID `9xtvqb8ytj` (빌드 20s·배포 9.3s). `amplify.jsonc`로 Next.js 16.5.3 네이티브 어댑터(`@aws-amplifygen3/adapter-nextjs`) 빌드, `GENRANK_API_KEY`는 Amplify secret(production·preview). 현재 Source는 Manual upload(AWS CloudShell `aws amplifygen3 deploy -e production`); GitHub `main` 푸시 자동 배포 연결은 Amplify GitHub App 설치 후 `aws amplifygen3 app edit --git …`로 이어서 설정.
+
+### 8.1 라이브 검증 (2026-12-21, https://ai-chwijae-note.amplify.app)
+
+| 항목 | 결과 |
+|---|---|
+| `/` 데스크톱 1440px | 200 · `유디치과` 등 데모 버튼 4개·업종 지도 3개 렌더 · `출처: GenRank.com` 표시 · 가로 넘침 0 · 콘솔 오류 0 |
+| 데모 `유디치과` 클릭 | `/note/42b4fe17-bb5f-47cf-b74a-ddcb6737f80f?demo=1` · “데모 · 저장된 2026-52주 스냅샷”·“저장된 주간 스냅샷으로 열었습니다” · ①~⑥ 전 섹션(액션 카드 3장 포함) · `출처: GenRank.com` |
+| 실시간 검색 `리안헤어` | 드롭다운에 정확 일치 1건 + 지점 7곳 등 8건(라이브 API) · 첫 결과 클릭 → `/note/a0e968fa-5550-48c0-910f-9a2abdb37126` · “✓ GenRank.com API에서 방금 받았습니다 (12. 21. 12:57 KST)” · 재요청 시 “서버 캐시에서 읽었습니다” · `출처: GenRank.com` |
+| 업종 지도 `/industry/services-health-dental?demo=1` | 200 · 치과 216곳 Top 10(1위 서울대학교치과병원 106.6·2위 유디치과 89.0) · 스냅샷 배지 · `출처: GenRank.com` |
+| `/api/search?q=리안헤어` | `mode: live` · 엔티티 8건 반환(GENRANK_API_KEY 동작 확인) |
+| 모바일 390×844 (`/`, 유디치과 노트, 치과 업종 지도) | 가로 넘침 0 · 10px 미만 글자 0 · 콘솔/페이지 오류 0 · `출처: GenRank.com` 표시 |
+| 콘솔/페이지 오류 | 데스크톱·모바일 모두 **0** (중단된 `_rsc` 프리페치 요청은 정상적인 라우팅 취소) |
+
+스크린샷·요약: `work/genrank-2027/evidence/amplify-live-2026-12-21/` (`01-home-desktop.png` ~ `10-industry-dental-mobile.png`, `live-verification.txt`)
+
+- Vercel 배포: 미사용(대안으로 README에 절차 유지).
