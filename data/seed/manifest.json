@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-12-21T02:40:30.268Z",
+  "weekStart": "2026-12-20",
+  "methodologyVersion": "7.2",
+  "brands": [
+    {
+      "id": "42b4fe17-bb5f-47cf-b74a-ddcb6737f80f",
+      "slug": "유디치과",
+      "name": "유디치과",
+      "categoryKey": "services-health-dental",
+      "categoryName": "치과",
+      "rank": 2,
+      "score": 89,
+      "blurb": "치과 2위"
+    },
+    {
+      "id": "985a9c57-39ac-4444-9259-99c371000639",
+      "slug": "서울대학교치과병원",
+      "name": "서울대학교치과병원",
+      "categoryKey": "services-health-dental",
+      "categoryName": "치과",
+      "rank": 1,
+      "score": 106.6,
+      "blurb": "치과 1위"
+    },
+    {
+      "id": "61887c16-3078-4d3f-aab1-24fce6e19c63",
+      "slug": "준오헤어",
+      "name": "준오헤어",
+      "categoryKey": "services-beauty-hair",
+      "categoryName": "미용실",
+      "rank": 1,
+      "score": 134.6,
+      "blurb": "미용실 1위"
+    },
+    {
+      "id": "2c441e63-29f9-4098-ad0e-30a228c02e07",
+      "slug": "컴포즈커피",
+      "name": "컴포즈커피",
+      "categoryKey": "places-cafes",
+      "categoryName": "카페 및 베이커리",
+      "rank": 1,
+      "score": 194.1,
+      "blurb": "카페 및 베이커리 1위"
+    }
+  ],
+  "industries": [
+    {
+      "key": "services-health-dental",
+      "name": "치과",
+      "blurb": "브랜드 216곳 · 질문 12개"
+    },
+    {
+      "key": "services-beauty-hair",
+      "name": "미용실",
+      "blurb": "브랜드 411곳 · 질문 10개"
+    },
+    {
+      "key": "places-cafes",
+      "name": "카페 및 베이커리",
+      "blurb": "브랜드 361곳 · 질문 8개"
+    }
+  ]
+}
