@@ -59,7 +59,7 @@ export default async function NotePage({ params, searchParams }: NotePageProps) 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-fill-1 px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
           >
             ← 다른 브랜드 찾기
           </Link>
@@ -73,7 +73,7 @@ export default async function NotePage({ params, searchParams }: NotePageProps) 
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-soft">{entity.description ?? ''}</p>
 
         <section className="mt-8 rounded-2xl border border-line bg-surface/70 p-5 card-glow sm:p-6">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-amber-300">0 · 업종 미분류</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-warn-text">0 · 업종 미분류</p>
           <h2 className="mt-2 font-display text-xl font-bold leading-snug text-fg sm:text-2xl">아직 {entity.name}에 순위가 매겨진 업종이 없습니다</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-soft">
             GenRank.com은 최근 4주 동안 AI 답변에 이름이 나온 브랜드를 업종별로 순위에 올립니다. 이 이름은 지수에 있지만 아직 업종 순위에는 오르지 않았습니다.
@@ -86,7 +86,7 @@ export default async function NotePage({ params, searchParams }: NotePageProps) 
               <Link
                 key={industry.key}
                 href={`/industry/${industry.key}${demo ? '?demo=1' : ''}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-line bg-white/[0.04] px-3 py-2 text-sm font-medium text-fg transition-colors hover:border-accent/50 hover:bg-accent/10"
+                className="inline-flex items-center gap-2 rounded-xl border border-line bg-fill-2 px-3 py-2 text-sm font-medium text-fg transition-colors hover:border-accent/50 hover:bg-accent/10"
               >
                 {industry.name} <span className="text-[11px] font-normal text-fg-muted">{industry.blurb}</span>
               </Link>

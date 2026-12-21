@@ -13,7 +13,7 @@ export function Meter({ value, max, className = '', barClassName = 'bg-data', la
   const ratio = max > 0 ? clamp01(value / max) : 0;
   return (
     <div
-      className={`h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07] ${className}`}
+      className={`h-1.5 w-full overflow-hidden rounded-full bg-fill-2 ${className}`}
       role="img"
       aria-label={label ?? `${value} / ${max}`}
     >

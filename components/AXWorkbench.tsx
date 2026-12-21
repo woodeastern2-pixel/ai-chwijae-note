@@ -176,16 +176,16 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="bg-gradient-to-r from-cyan-300 to-accent bg-clip-text font-display text-3xl font-extrabold leading-none text-transparent">
+                  <span className="num-gradient font-display text-3xl font-extrabold leading-none text-transparent">
                     0{index + 1}
                   </span>
-                  <span className="rounded-full border border-line-strong bg-white/[0.05] px-2.5 py-1 text-[11px] font-semibold text-fg-soft">{card.badge}</span>
+                  <span className="rounded-full border border-line-strong bg-fill-2 px-2.5 py-1 text-[11px] font-semibold text-fg-soft">{card.badge}</span>
                 </div>
                 <span className="font-mono text-[11px] text-fg-muted">처방 {index + 1} / {ctx.actions.length}</span>
               </div>
               <h4 className="mt-2.5 font-display text-[17px] font-bold leading-snug text-fg sm:text-lg">{card.title}</h4>
 
-              <div className="mt-3 rounded-xl border-l-2 border-line-strong bg-white/[0.025] px-3.5 py-2.5">
+              <div className="mt-3 rounded-xl border-l-2 border-line-strong bg-fill-1 px-3.5 py-2.5">
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">관찰 · Observed</p>
                 <ul className="mt-1.5 space-y-1">
                   {card.observation.map((line, i) => (
@@ -212,14 +212,14 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
                 <button
                   type="button"
                   onClick={() => openDraft({ kind: 'card', id: card.id })}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-3.5 py-2 text-[13px] font-semibold text-white shadow-[0_10px_30px_-12px_rgba(99,102,241,0.9)] transition-all hover:brightness-110 active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-3.5 py-2 text-[13px] font-semibold text-white elev-accent transition-all hover:brightness-110 active:scale-[0.98]"
                 >
                   ✨ AI 맞춤 초안 생성
                 </button>
                 <button
                   type="button"
                   onClick={() => handleCopyPrompt({ kind: 'card', id: card.id })}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white/[0.04] px-3.5 py-2 text-[13px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-fill-2 px-3.5 py-2 text-[13px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
                 >
                   📋 프롬프트 복사
                 </button>
@@ -262,12 +262,12 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
             </p>
             <ul className="mt-3 space-y-2">
               {gapQuestions.map((q) => (
-                <li key={q.slug} className="rounded-xl border border-line bg-white/[0.02] p-3">
+                <li key={q.slug} className="rounded-xl border border-line bg-fill-1 p-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold leading-snug text-fg">“{q.text}”</p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className={`tnum rounded-md px-1.5 py-0.5 font-bold ${q.inclusionRate > 0 ? 'bg-amber-400/15 text-amber-200' : 'bg-rose-500/15 text-rose-300'}`}>
+                        <span className={`tnum rounded-md px-1.5 py-0.5 font-bold ${q.inclusionRate > 0 ? 'bg-warn-soft text-warn-text' : 'bg-neg-soft text-neg-text'}`}>
                           우리 언급률 {Math.round(q.inclusionRate * 100)}%
                         </span>
                         {q.missedSurfaces.length > 0 ? (
@@ -286,7 +286,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
                       <button
                         type="button"
                         onClick={() => handleCopyPrompt({ kind: 'question', slug: q.slug })}
-                        className="rounded-lg border border-line bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                        className="rounded-lg border border-line bg-fill-2 px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
                       >
                         프롬프트
                       </button>
@@ -305,7 +305,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
       <div
         className={`${
           open
-            ? 'fixed inset-x-0 bottom-0 z-50 max-h-[86vh] overflow-y-auto rounded-t-3xl border-t border-line-strong bg-surface-2 p-4 shadow-[0_-24px_80px_rgba(0,0,0,0.85)]'
+            ? 'fixed inset-x-0 bottom-0 z-50 max-h-[86vh] overflow-y-auto rounded-t-3xl border-t border-line-strong bg-surface-2 p-4 elev-drawer'
             : 'hidden'
         } lg:static lg:col-span-5 lg:block lg:max-h-none lg:overflow-visible lg:rounded-2xl lg:border lg:border-line lg:bg-surface/60 lg:p-4 lg:shadow-none lg:sticky lg:top-[9.5rem] lg:self-start`}
       >
@@ -339,7 +339,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
                   aria-selected={format === f.id}
                   onClick={() => switchFormat(f.id)}
                   className={`rounded-lg border px-2 py-1.5 text-left text-[11.5px] font-medium leading-tight transition-colors ${
-                    format === f.id ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-white/[0.03] text-fg-soft hover:border-line-strong hover:text-fg'
+                    format === f.id ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'
                   }`}
                 >
                   <span aria-hidden="true">{f.icon}</span> {f.label}
@@ -353,7 +353,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
               onChange={(event) => setDraftText(event.target.value)}
               spellCheck={false}
               aria-label="생성된 초안 (편집 가능)"
-              className="mt-3 min-h-[380px] w-full resize-y rounded-xl border border-line bg-canvas/70 p-3 text-[12.5px] leading-relaxed text-fg outline-none transition-colors focus:border-accent/60"
+              className="mt-3 min-h-[380px] w-full resize-y rounded-xl border border-line bg-inset p-3 text-[12.5px] leading-relaxed text-fg outline-none transition-colors focus:border-accent/60"
             />
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -367,14 +367,14 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
               <button
                 type="button"
                 onClick={downloadDraft}
-                className="rounded-xl border border-line bg-white/[0.04] px-3 py-2 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                className="rounded-xl border border-line bg-fill-2 px-3 py-2 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
               >
                 ⬇ 파일 저장
               </button>
               <button
                 type="button"
                 onClick={resetDraft}
-                className="rounded-xl border border-line bg-white/[0.04] px-3 py-2 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                className="rounded-xl border border-line bg-fill-2 px-3 py-2 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
               >
                 ↺ 초기화
               </button>
@@ -385,7 +385,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
             </p>
           </>
         ) : (
-          <div className="mt-3 rounded-xl border border-dashed border-line bg-white/[0.02] p-5 text-center">
+          <div className="mt-3 rounded-xl border border-dashed border-line bg-fill-1 p-5 text-center">
             <p className="text-3xl" aria-hidden="true">✨</p>
             <p className="mt-2 text-sm font-semibold text-fg">처방 카드를 고르고 초안을 생성해 보세요</p>
             <p className="mt-1.5 text-xs leading-relaxed text-fg-soft">
@@ -393,7 +393,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
             </p>
             <ul className="mt-3 space-y-1.5 text-left text-[12px] text-fg-soft">
               {DRAFT_FORMATS.map((f) => (
-                <li key={f.id} className="flex items-center gap-2 rounded-lg border border-line bg-white/[0.02] px-2.5 py-1.5">
+                <li key={f.id} className="flex items-center gap-2 rounded-lg border border-line bg-fill-1 px-2.5 py-1.5">
                   <span aria-hidden="true">{f.icon}</span>
                   <span className="font-medium text-fg">{f.label}</span>
                   <span className="ml-auto text-[11px] text-fg-muted">{f.hint}</span>
@@ -407,7 +407,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
       {/* toast */}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-[70] flex justify-center px-4">
         {toast ? (
-          <p className="rounded-full border border-line-strong bg-surface-3/95 px-4 py-2 text-xs font-medium text-fg shadow-[0_16px_50px_rgba(0,0,0,0.7)] backdrop-blur">
+          <p className="rounded-full border border-line-strong bg-surface-3/95 px-4 py-2 text-xs font-medium text-fg elev-toast backdrop-blur">
             {toast}
           </p>
         ) : null}

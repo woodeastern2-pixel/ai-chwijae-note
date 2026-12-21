@@ -83,7 +83,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
               className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                 i === safeIndex
                   ? 'border-accent/60 bg-accent/15 text-fg'
-                  : 'border-line bg-white/[0.03] text-fg-soft hover:border-line-strong hover:text-fg'
+                  : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'
               }`}
             >
               질문 {i + 1} · {truncate(r.text, 26)}
@@ -99,9 +99,9 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
             <h3 className="mt-1.5 font-display text-lg font-bold leading-snug text-fg sm:text-xl">“{result.text}”</h3>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[11px] text-fg-muted">
-            <span className="rounded-md border border-line bg-white/[0.03] px-2 py-1 font-mono">{result.weekStart}</span>
-            <span className="rounded-md border border-line bg-white/[0.03] px-2 py-1 font-mono">Methodology {result.methodologyVersion}</span>
-            <span className="tnum rounded-md border border-line bg-white/[0.03] px-2 py-1">실제 답변 {orderedSurfaces.length}곳</span>
+            <span className="rounded-md border border-line bg-fill-1 px-2 py-1 font-mono">{result.weekStart}</span>
+            <span className="rounded-md border border-line bg-fill-1 px-2 py-1 font-mono">Methodology {result.methodologyVersion}</span>
+            <span className="tnum rounded-md border border-line bg-fill-1 px-2 py-1">실제 답변 {orderedSurfaces.length}곳</span>
           </div>
         </div>
 
@@ -118,7 +118,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
                 aria-selected={active}
                 onClick={() => setPickedModel(surface.model_id)}
                 className={`group flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
-                  active ? 'border-accent/60 bg-accent/15 shadow-[0_0_24px_-8px_rgba(129,140,248,0.7)]' : 'border-line bg-white/[0.03] hover:border-line-strong hover:bg-white/[0.06]'
+                  active ? 'border-accent/60 bg-accent/15 elev-chip' : 'border-line bg-fill-1 hover:border-line-strong hover:bg-fill-2'
                 }`}
               >
                 <span
@@ -147,7 +147,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
         </div>
 
         {/* active AI detail */}
-        <div className="mt-4 rounded-xl border border-line bg-canvas/50 p-4">
+        <div className="mt-4 rounded-xl border border-line bg-inset p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span
@@ -165,16 +165,16 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {activeSurface.status !== 'ok' ? (
-                <span className="rounded-md bg-white/[0.07] px-2 py-1 text-[11px] text-fg-soft">
+                <span className="rounded-md bg-fill-2 px-2 py-1 text-[11px] text-fg-soft">
                   {activeSurface.status === 'failed' ? '응답 실패' : activeSurface.status === 'empty' ? '빈 답변' : '응답 없음'}
                 </span>
               ) : null}
               {trackEntity && activeSurface.mentionsUs ? (
-                <span className="rounded-md bg-emerald-400/15 px-2 py-1 text-[11px] font-bold text-emerald-300 ring-1 ring-emerald-400/30">
+                <span className="rounded-md bg-pos-soft px-2 py-1 text-[11px] font-bold text-pos-text ring-1 ring-pos-line">
                   {entityName} {activeSurface.usRank ? `${activeSurface.usRank}번째로 부름` : '언급'}
                 </span>
               ) : trackEntity ? (
-                <span className="rounded-md border border-line bg-white/[0.04] px-2 py-1 text-[11px] text-fg-soft">우리 브랜드 없음</span>
+                <span className="rounded-md border border-line bg-fill-2 px-2 py-1 text-[11px] text-fg-soft">우리 브랜드 없음</span>
               ) : null}
             </div>
           </div>
@@ -228,7 +228,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
                         key={`${entity.id}-${index}`}
                         className={`flex items-center gap-2 rounded-lg px-2 py-1 text-[13px] ${ours ? 'bg-data/15 ring-1 ring-data/30' : ''}`}
                       >
-                        <span className={`tnum grid h-5 w-5 shrink-0 place-items-center rounded-md font-mono text-[11px] ${ours ? 'bg-data text-canvas font-bold' : 'bg-white/[0.06] text-fg-soft'}`}>
+                        <span className={`tnum grid h-5 w-5 shrink-0 place-items-center rounded-md font-mono text-[11px] ${ours ? 'bg-data text-canvas font-bold' : 'bg-fill-2 text-fg-soft'}`}>
                           {entity.rank || index + 1}
                         </span>
                         <span className={ours ? 'font-semibold text-fg' : 'text-fg-soft'}>{entity.name}</span>
@@ -254,7 +254,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
                     const href = safeHref(citation.url);
                     const label = citation.title || citation.domain;
                     return (
-                      <li key={`${citation.url}-${index}`} className="rounded-lg border border-line bg-white/[0.025] px-2.5 py-1.5">
+                      <li key={`${citation.url}-${index}`} className="rounded-lg border border-line bg-fill-1 px-2.5 py-1.5">
                         <div className="flex items-start justify-between gap-2">
                           <span className="min-w-0">
                             {href ? (
@@ -273,7 +273,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
                             <span className="mt-0.5 block break-all font-mono text-[10.5px] text-fg-muted">{citation.domain}</span>
                           </span>
                           {citation.type ? (
-                            <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] leading-none ${SOURCE_TYPE_BADGE[citation.type] ?? 'bg-slate-400/10 border-slate-400/30'}`}>
+                            <span className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] leading-none ${SOURCE_TYPE_BADGE[citation.type] ?? 'bg-type-other-soft text-type-other border-type-other-line'}`}>
                               {typeLabel(citation.type)}
                             </span>
                           ) : null}
@@ -296,13 +296,13 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">실제 답변 원문</p>
             {excerpt ? (
               <>
-                <blockquote className="mt-2 rounded-xl border-l-2 border-data/50 bg-white/[0.025] px-3.5 py-3 text-[13px] leading-relaxed text-fg-soft">
+                <blockquote className="mt-2 rounded-xl border-l-2 border-data/50 bg-fill-1 px-3.5 py-3 text-[13px] leading-relaxed text-fg-soft">
                   {trackEntity ? highlightText(excerpt, entityName) : excerpt}
                 </blockquote>
                 {activeSurface.responseText.length > 260 ? (
                   <details className="mt-2">
                     <summary className="cursor-pointer text-xs font-semibold text-accent underline underline-offset-2">답변 원문 전체 보기</summary>
-                    <div className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap rounded-xl border border-line bg-canvas/60 p-3.5 text-xs leading-relaxed text-fg-soft">
+                    <div className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap rounded-xl border border-line bg-inset p-3.5 text-xs leading-relaxed text-fg-soft">
                       {activeSurface.responseText}
                     </div>
                   </details>
@@ -315,7 +315,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
         </div>
 
         <p className="mt-3 text-[11px] leading-relaxed text-fg-muted">
-          근거: GenRank.com <code className="rounded bg-white/[0.06] px-1 font-mono">/questions/{result.slug}/results</code> · {result.weekStart} 주 실제 답변 · 오른쪽 칩을 눌러 AI를 바꿔 볼 수 있습니다. ({spoken}/{orderedSurfaces.length}곳이{' '}
+          근거: GenRank.com <code className="rounded bg-fill-2 px-1 font-mono">/questions/{result.slug}/results</code> · {result.weekStart} 주 실제 답변 · 오른쪽 칩을 눌러 AI를 바꿔 볼 수 있습니다. ({spoken}/{orderedSurfaces.length}곳이{' '}
           {trackEntity ? entityName : '이 브랜드를'} 언급)
         </p>
       </div>

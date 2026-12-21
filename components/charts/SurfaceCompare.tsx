@@ -39,7 +39,7 @@ export function SurfaceCompare({ surfaces, ourCells, rivalCells, rivalTag, rival
                 <span className="text-base font-bold text-fg">{mentions}</span>
                 <span className="text-fg-muted">/{trials}</span>
                 {rival ? (
-                  <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${diff && diff > 0 ? 'bg-rose-500/15 text-rose-300' : diff && diff < 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/[0.06] text-fg-soft'}`}>
+                  <span className={`ml-2 rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${diff && diff > 0 ? 'bg-neg-soft text-neg-text' : diff && diff < 0 ? 'bg-pos-soft text-pos-text' : 'bg-fill-2 text-fg-soft'}`}>
                     {diff === 0 ? '동일' : diff && diff > 0 ? `-${diff}` : `+${Math.abs(diff ?? 0)}`}
                   </span>
                 ) : null}
@@ -48,14 +48,14 @@ export function SurfaceCompare({ surfaces, ourCells, rivalCells, rivalTag, rival
             <div className="mt-1.5 space-y-1">
               <div className="flex items-center gap-2" title={`우리 ${mentions}/${trials}회 (${Math.round(ourRate)}%)`}>
                 <span className="w-9 shrink-0 text-[10.5px] text-fg-muted">우리</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-fill-2">
                   <div className="h-full rounded-full bg-data" style={{ width: `${mentions > 0 ? Math.max(ourRate, 4) : 0}%` }} />
                 </div>
               </div>
               {rival && rivalRate !== null ? (
                 <div className="flex items-center gap-2" title={`${rivalTag ?? '1위'} ${rivalName ?? ''} ${rival.mentions}/${rival.trials}회 (${Math.round(rivalRate)}%)`}>
                   <span className="w-9 shrink-0 truncate text-[10.5px] text-fg-muted">{rivalTag ?? '1위'}</span>
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-fill-2">
                     <div className="h-full rounded-full bg-violet/80" style={{ width: `${rival.mentions > 0 ? Math.max(rivalRate, 4) : 0}%` }} />
                   </div>
                 </div>

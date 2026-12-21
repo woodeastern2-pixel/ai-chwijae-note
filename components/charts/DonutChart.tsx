@@ -26,7 +26,7 @@ export function DonutChart({ segments, centerLabel, centerSub, size = 148 }: Don
     <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:gap-6">
       <div className="relative shrink-0" style={{ width: size, height: size }}>
         <svg viewBox="0 0 140 140" className="h-full w-full" role="img" aria-label="출처 유형 분포 도넛 차트">
-          <circle cx="70" cy="70" r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={strokeW} />
+          <circle cx="70" cy="70" r={r} fill="none" style={{ stroke: 'var(--chart-track)' }} strokeWidth={strokeW} />
           {rows.map((s) => {
             const len = (s.value / total) * c;
             const dash = `${Math.max(len - 1.5, 0.5)} ${c - Math.max(len - 1.5, 0.5)}`;
@@ -37,7 +37,7 @@ export function DonutChart({ segments, centerLabel, centerSub, size = 148 }: Don
                 cy="70"
                 r={r}
                 fill="none"
-                stroke={s.color}
+                style={{ stroke: s.color }}
                 strokeWidth={strokeW}
                 strokeDasharray={dash}
                 strokeDashoffset={-acc}

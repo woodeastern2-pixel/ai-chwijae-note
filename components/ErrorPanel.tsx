@@ -68,12 +68,12 @@ export function ErrorPanel({ info, retryHref = '/' }: { info: ErrorPanelInfo; re
           ))}
         </ul>
       ) : null}
-      {info.message ? <p className="mt-3 break-words rounded-lg border border-line bg-white/[0.03] px-3 py-2 text-xs text-fg-muted">GenRank.com 메시지: {info.message}</p> : null}
+      {info.message ? <p className="mt-3 break-words rounded-lg border border-line bg-fill-1 px-3 py-2 text-xs text-fg-muted">GenRank.com 메시지: {info.message}</p> : null}
       <div className="mt-6 flex flex-wrap gap-2">
         <a href={retryHref} className="rounded-xl bg-gradient-to-r from-accent-strong to-accent px-4 py-2 text-sm font-semibold text-white hover:brightness-110">
           다시 시도
         </a>
-        <Link href="/" className="rounded-xl border border-line bg-white/[0.04] px-4 py-2 text-sm font-medium text-fg-soft hover:border-line-strong hover:text-fg">
+        <Link href="/" className="rounded-xl border border-line bg-fill-2 px-4 py-2 text-sm font-medium text-fg-soft hover:border-line-strong hover:text-fg">
           AI 취재노트 홈으로
         </Link>
       </div>

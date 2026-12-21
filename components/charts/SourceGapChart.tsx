@@ -29,7 +29,7 @@ export function SourceGapChart({ ourSources, rivalSources, ourName, rivalName, r
 
   const Bar = ({ value, color, label }: { value: number; color: string; label: string }) => (
     <div className="flex items-center gap-2" title={label}>
-      <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+      <div className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-fill-2">
         <div className={`h-full rounded-full ${color}`} style={{ width: `${value > 0 ? Math.max((value / max) * 100, 4) : 0}%` }} />
       </div>
       <span className="tnum w-6 shrink-0 text-right text-xs font-semibold text-fg">{value}</span>
@@ -57,7 +57,7 @@ export function SourceGapChart({ ourSources, rivalSources, ourName, rivalName, r
             <li
               key={type}
               className={`grid grid-cols-[6.2rem_1fr] gap-2.5 rounded-lg px-2 py-1.5 sm:grid-cols-[8rem_1fr] sm:items-center sm:gap-3 ${
-                gap ? 'bg-rose-500/[0.07] ring-1 ring-rose-400/25' : ''
+                gap ? 'bg-neg-soft ring-1 ring-neg-line' : ''
               }`}
             >
               <div className="flex min-w-0 flex-col gap-0.5">
@@ -69,7 +69,7 @@ export function SourceGapChart({ ourSources, rivalSources, ourName, rivalName, r
                 <Bar value={our} color="bg-data" label={`우리 ${ourName} ${typeLabel(type)} ${our}회`} />
               </div>
               {gap ? (
-                <span className="col-start-2 w-fit rounded-full bg-rose-500/15 px-2 py-0.5 text-[11px] font-bold text-rose-300 ring-1 ring-rose-400/30 sm:col-start-auto sm:col-span-2 sm:justify-self-start">
+                <span className="col-start-2 w-fit rounded-full bg-neg-soft px-2 py-0.5 text-[11px] font-bold text-neg-text ring-1 ring-neg-line sm:col-start-auto sm:col-span-2 sm:justify-self-start">
                   우리 0회 · 격차 {rival}회
                 </span>
               ) : null}
@@ -79,8 +79,8 @@ export function SourceGapChart({ ourSources, rivalSources, ourName, rivalName, r
       </ul>
 
       {missing.length > 0 ? (
-        <p className="rounded-lg border border-rose-400/25 bg-rose-500/[0.07] px-3 py-2 text-[13px] leading-relaxed text-rose-100">
-          <strong className="font-bold text-rose-300">{rivalTag}에게 있고 우리에게 없는 출처 유형:</strong> {missing.map(typeLabel).join(', ')}
+        <p className="rounded-lg border border-neg-line bg-neg-soft px-3 py-2 text-[13px] leading-relaxed text-neg-text">
+          <strong className="font-bold text-neg-text">{rivalTag}에게 있고 우리에게 없는 출처 유형:</strong> {missing.map(typeLabel).join(', ')}
         </p>
       ) : null}
     </div>

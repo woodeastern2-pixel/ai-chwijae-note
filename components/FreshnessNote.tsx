@@ -21,10 +21,10 @@ export function FreshnessNote({ freshness }: { freshness: Freshness }) {
   const kind = freshness.kind;
   const tone =
     kind === 'stale'
-      ? 'border-amber-400/30 bg-amber-400/10 text-amber-200'
+      ? 'border-warn-line bg-warn-soft text-warn-text'
       : kind === 'snapshot'
-        ? 'border-cyan-400/25 bg-cyan-400/[0.08] text-cyan-200'
-        : 'border-line bg-white/[0.04] text-fg-soft';
+        ? 'border-data-line bg-data-soft text-data-text'
+        : 'border-line bg-fill-2 text-fg-soft';
   return (
     <p className={`inline-flex items-start gap-1.5 rounded-lg border px-2.5 py-1 text-xs leading-snug ${tone}`}>
       <span aria-hidden="true">{kind === 'stale' ? '⏳' : kind === 'snapshot' ? '🗂' : '✓'}</span>

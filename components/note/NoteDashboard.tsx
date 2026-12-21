@@ -58,20 +58,20 @@ const READING_NOTES: { title: string; body: string }[] = [
 function toneClass(tone: CopilotChip['tone']) {
   switch (tone) {
     case 'neg':
-      return 'bg-rose-500/15 text-rose-200 ring-rose-400/30';
+      return 'bg-neg-soft text-neg-text ring-neg-line';
     case 'pos':
-      return 'bg-emerald-400/15 text-emerald-200 ring-emerald-400/30';
+      return 'bg-pos-soft text-pos-text ring-pos-line';
     case 'warn':
-      return 'bg-amber-400/15 text-amber-200 ring-amber-400/30';
+      return 'bg-warn-soft text-warn-text ring-warn-line';
     case 'data':
     default:
-      return 'bg-cyan-400/10 text-cyan-100 ring-cyan-400/25';
+      return 'bg-data-soft text-data-text ring-data-line';
   }
 }
 
 function KpiChip({ label, value, sub, children }: { label: string; value: string; sub?: string; children?: React.ReactNode }) {
   return (
-    <div className="flex shrink-0 items-center gap-2.5 rounded-xl border border-line bg-white/[0.03] px-3 py-1.5">
+    <div className="flex shrink-0 items-center gap-2.5 rounded-xl border border-line bg-fill-1 px-3 py-1.5">
       <div>
         <p className="font-mono text-[11px] uppercase leading-none tracking-wider text-fg-muted">{label}</p>
         <p className="tnum mt-1 flex items-baseline gap-1 font-display text-[15px] font-bold leading-none text-fg">
@@ -178,19 +178,19 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <Link
               href="/"
-              className="no-print inline-flex items-center gap-1.5 rounded-lg border border-line bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+              className="no-print inline-flex items-center gap-1.5 rounded-lg border border-line bg-fill-1 px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
             >
               ← 다른 브랜드 찾기
             </Link>
             <div className="flex flex-wrap items-center gap-2">
               {demo ? (
-                <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-200">
+                <span className="rounded-full border border-data-line bg-data-soft px-2.5 py-1 text-[11px] font-semibold text-data-text">
                   데모 · 저장된 {label} 스냅샷
                 </span>
               ) : null}
               <Link
                 href={`/industry/${category?.key ?? DEMO_MANIFEST.industries[0].key}${demo ? '?demo=1' : ''}`}
-                className="no-print rounded-lg border border-line bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                className="no-print rounded-lg border border-line bg-fill-1 px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
               >
                 업종 취재지도 ↗
               </Link>
@@ -206,7 +206,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
               <h1 className="mt-1.5 break-words font-display text-[32px] font-extrabold leading-[1.1] tracking-tight text-fg sm:text-[44px]">{entity.name}</h1>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-soft">
                 {entity.type ? (
-                  <span className="mr-2 rounded-md border border-line-strong bg-white/[0.05] px-1.5 py-0.5 text-[11px] text-fg-soft">{entity.type}</span>
+                  <span className="mr-2 rounded-md border border-line-strong bg-fill-2 px-1.5 py-0.5 text-[11px] text-fg-soft">{entity.type}</span>
                 ) : null}
                 {entity.description ?? ''}
               </p>
@@ -217,7 +217,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                 <CategoryTabs entityId={entity.id} categories={categories} currentKey={category?.key ?? null} demo={demo} />
               </div>
               {report.categoryMissing ? (
-                <p className="mt-2 text-xs text-amber-200">
+                <p className="mt-2 text-xs text-warn-text">
                   요청한 업종({report.categoryRequested})은 이 브랜드의 순위 업종이 아니어서 {category?.name} 노트를 보여 드립니다.
                 </p>
               ) : null}
@@ -246,7 +246,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
               <FreshnessNote freshness={freshness} />
             </div>
             {warnings.length > 0 ? (
-              <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-200">
+              <p className="rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn-text">
                 일부 데이터를 불러오지 못했습니다 — {warnings.join(' ')}
               </p>
             ) : null}
@@ -271,7 +271,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                 ) : rankDelta === 0 ? (
                   <span className="text-[11px] text-fg-muted">– 유지</span>
                 ) : null}
-                {rankSpark.length > 1 ? <Sparkline values={rankSpark} width={56} height={18} stroke="#22d3ee" /> : null}
+                {rankSpark.length > 1 ? <Sparkline values={rankSpark} width={56} height={18} stroke="var(--chart-cyan)" /> : null}
               </div>
             </KpiChip>
             <KpiChip label="GenRank 점수" value={report.ourScore !== null ? formatScore(report.ourScore) : '—'} sub="점" />
@@ -301,7 +301,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                   aria-selected={active}
                   onClick={() => setTab(t.id)}
                   className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-[13px] font-semibold transition-all ${
-                    active ? 'bg-fg text-canvas shadow-[0_8px_24px_-10px_rgba(255,255,255,0.5)]' : 'text-fg-soft hover:bg-white/[0.06] hover:text-fg'
+                    active ? 'bg-fg text-canvas elev-pill' : 'text-fg-soft hover:bg-fill-2 hover:text-fg'
                   }`}
                 >
                   <span aria-hidden="true">{t.icon}</span>
@@ -319,8 +319,8 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
         {tab === 'overview' ? (
           <div className="space-y-5">
             {zeroState ? (
-              <section className="rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-5 sm:p-6">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-amber-300">아직 AI 답변에 이름이 없습니다</p>
+              <section className="rounded-2xl border border-warn-line bg-warn-soft p-5 sm:p-6">
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-warn-text">아직 AI 답변에 이름이 없습니다</p>
                 <h2 className="mt-2 font-display text-xl font-bold leading-snug text-fg sm:text-2xl">
                   {report.entityHasAnyMentions
                     ? `‘${category?.name}’ 업종 AI 답변에서는 ${josa(entity.name, '이/가')} 아직 불리지 않았습니다`
@@ -340,7 +340,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
             ) : null}
 
             {/* Copilot insight banner */}
-            <section className="relative overflow-hidden rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/[0.16] via-surface/70 to-cyan-400/[0.08] p-5 sm:p-6">
+            <section className="relative overflow-hidden rounded-2xl border border-accent/30 bg-gradient-to-br from-accent/[0.16] via-surface/70 to-data-soft p-5 sm:p-6">
               <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-accent/20 blur-3xl" aria-hidden="true" />
               <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="max-w-3xl">
@@ -360,7 +360,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                   <button
                     type="button"
                     onClick={() => openAx({ kind: 'card', id: insight.primaryActionId as string })}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_36px_-12px_rgba(99,102,241,0.9)] transition-all hover:brightness-110 active:scale-[0.98]"
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-4 py-2.5 text-sm font-semibold text-white elev-accent transition-all hover:brightness-110 active:scale-[0.98]"
                   >
                     {insight.primaryActionLabel}
                   </button>
@@ -427,14 +427,14 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
 
                   {rivalSources.length > 0 ? (
                     <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-xl border border-line bg-white/[0.02] p-3">
+                      <div className="rounded-xl border border-line bg-fill-1 p-3">
                         <h4 className="text-[13px] font-semibold text-fg">
                           {rival ? `${rival.rank}위 ${rival.name}` : '1위'}만 인용받은 곳 <span className="font-normal text-fg-muted">(우리에겐 없음)</span>
                         </h4>
                         <ul className="mt-2 flex flex-wrap gap-1.5">
                           {rivalOnlyDomains.length > 0 ? (
                             rivalOnlyDomains.map((s) => (
-                              <li key={s.domain} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/25 bg-rose-500/[0.07] px-2 py-1 text-[11px]">
+                              <li key={s.domain} className="inline-flex items-center gap-1.5 rounded-lg border border-neg-line bg-neg-soft px-2 py-1 text-[11px]">
                                 <span className="font-medium text-fg">{s.domain}</span>
                                 <span className="tnum text-fg-muted">{s.answers}회</span>
                                 <span className="rounded border border-line px-1 text-[10px] text-fg-soft">{typeLabel(s.type)}</span>
@@ -445,12 +445,12 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                           )}
                         </ul>
                       </div>
-                      <div className="rounded-xl border border-line bg-white/[0.02] p-3">
+                      <div className="rounded-xl border border-line bg-fill-1 p-3">
                         <h4 className="text-[13px] font-semibold text-fg">둘 다 인용받는 공통 출처</h4>
                         <ul className="mt-2 flex flex-wrap gap-1.5">
                           {sharedDomains.length > 0 ? (
                             sharedDomains.map((s) => (
-                              <li key={s.domain} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.07] px-2 py-1 text-[11px]">
+                              <li key={s.domain} className="inline-flex items-center gap-1.5 rounded-lg border border-pos-line bg-pos-soft px-2 py-1 text-[11px]">
                                 <span className="font-medium text-fg">{s.domain}</span>
                                 <span className="tnum text-fg-muted">1위 {s.answers}회</span>
                               </li>
@@ -494,7 +494,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                   <button
                     type="button"
                     onClick={() => setTab('ax')}
-                    className="rounded-lg border border-line bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                    className="rounded-lg border border-line bg-fill-2 px-3 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
                   >
                     ✨ AX 초안 생성기에서 전체 보기 →
                   </button>
@@ -503,8 +503,8 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                   {actions.slice(0, 3).map((card, index) => (
                     <article key={card.id} className="flex flex-col rounded-2xl border border-line bg-surface/60 p-4">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="bg-gradient-to-r from-cyan-300 to-accent bg-clip-text font-display text-2xl font-extrabold leading-none text-transparent">0{index + 1}</span>
-                        <span className="rounded-full border border-line-strong bg-white/[0.05] px-2 py-0.5 text-[11px] font-semibold text-fg-soft">{card.badge}</span>
+                        <span className="num-gradient font-display text-2xl font-extrabold leading-none text-transparent">0{index + 1}</span>
+                        <span className="rounded-full border border-line-strong bg-fill-2 px-2 py-0.5 text-[11px] font-semibold text-fg-soft">{card.badge}</span>
                       </div>
                       <h3 className="mt-2.5 font-display text-[15px] font-bold leading-snug text-fg">{card.title}</h3>
                       <p className="mt-2 line-clamp-4 flex-1 text-[13px] leading-relaxed text-fg-soft">{card.action}</p>
@@ -601,7 +601,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-fg-muted">우리 답변의 출처 유형 분포</span>
                     {sortedOurTypes.map(([type, count]) => (
-                      <span key={type} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/[0.03] px-2.5 py-1 text-xs">
+                      <span key={type} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-fill-1 px-2.5 py-1 text-xs">
                         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: typeHex(type) }} />
                         <span className="text-fg-soft">{typeLabel(type)}</span>
                         <strong className="tnum text-fg">{count}</strong>
@@ -611,7 +611,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                 ) : null}
                 <SourceList sources={ourSources} limit={10} emptyText="우리를 언급한 답변에서 인용된 출처가 아직 없습니다." />
                 <p className="font-mono text-[11px] leading-relaxed text-fg-muted">
-                  근거: GenRank.com <code className="rounded bg-white/[0.06] px-1">/entities/{'{id}'}/graph</code> · 최근 4주{report.windowFrom ? ` (${dotDate(report.windowFrom)} ~ ${dotDate(report.windowTo)})` : ''} · 브랜드별 인용은 도메인
+                  근거: GenRank.com <code className="rounded bg-fill-2 px-1">/entities/{'{id}'}/graph</code> · 최근 4주{report.windowFrom ? ` (${dotDate(report.windowFrom)} ~ ${dotDate(report.windowTo)})` : ''} · 브랜드별 인용은 도메인
                   단위로만 제공됩니다.
                 </p>
                 {coMentions.length > 0 ? (
@@ -623,7 +623,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                         <li key={mention.id}>
                           <Link
                             href={`/note/${mention.id}${demo ? '?demo=1' : ''}`}
-                            className="inline-flex items-center gap-2 rounded-full border border-line bg-white/[0.03] px-3 py-1.5 text-[13px] text-fg transition-colors hover:border-accent/50 hover:bg-accent/10"
+                            className="inline-flex items-center gap-2 rounded-full border border-line bg-fill-1 px-3 py-1.5 text-[13px] text-fg transition-colors hover:border-accent/50 hover:bg-accent/10"
                           >
                             <span className="font-medium">{mention.name}</span>
                             <span className="tnum text-[11px] text-fg-muted">
@@ -661,7 +661,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                     <SurfacePaths surfaces={surfaces} citations={citations} />
                   </div>
                   <p className="font-mono text-[11px] leading-relaxed text-fg-muted">
-                    근거: GenRank.com <code className="rounded bg-white/[0.06] px-1">/categories/{category?.key}/citations</code> · {label} ({dotDate(citations.week_start ?? weekStart)}). 페이지 URL·제목은
+                    근거: GenRank.com <code className="rounded bg-fill-2 px-1">/categories/{category?.key}/citations</code> · {label} ({dotDate(citations.week_start ?? weekStart)}). 페이지 URL·제목은
                     업종 단위 인용이며, 브랜드별 URL은 GenRank API가 제공하지 않아 브랜드 섹션에서는 도메인 단위로 보여 드립니다.
                   </p>
                 </>

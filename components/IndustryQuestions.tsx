@@ -14,12 +14,12 @@ export function IndustryQuestions({ questions }: { questions: CategoryQuestion[]
         return (
           <li key={question.slug} className="rounded-xl border border-line bg-surface/60 p-3.5 sm:p-4">
             <div className="flex flex-wrap items-center gap-2 text-[11px] text-fg-muted">
-              <span className="tnum grid h-6 w-6 place-items-center rounded-lg bg-white/[0.06] font-display text-xs font-bold text-fg">{index + 1}</span>
-              <span className="rounded-md border border-line bg-white/[0.04] px-1.5 py-0.5 font-medium text-fg-soft">{intentLabel(question.intent)}</span>
+              <span className="tnum grid h-6 w-6 place-items-center rounded-lg bg-fill-2 font-display text-xs font-bold text-fg">{index + 1}</span>
+              <span className="rounded-md border border-line bg-fill-2 px-1.5 py-0.5 font-medium text-fg-soft">{intentLabel(question.intent)}</span>
               {question.gate?.published ? (
-                <span className="rounded-md bg-emerald-400/10 px-1.5 py-0.5 text-emerald-300 ring-1 ring-emerald-400/25">정식 순위 공개</span>
+                <span className="rounded-md bg-pos-soft px-1.5 py-0.5 text-pos-text ring-1 ring-pos-line">정식 순위 공개</span>
               ) : (
-                <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5">공개 전</span>
+                <span className="rounded-md bg-fill-2 px-1.5 py-0.5">공개 전</span>
               )}
               <span className="tnum font-mono">질문 랭킹 {formatScore(question.rank?.score)}</span>
               <span className="tnum font-mono">측정 {question.weeks_measured}주</span>

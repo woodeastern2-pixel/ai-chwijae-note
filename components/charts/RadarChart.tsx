@@ -73,27 +73,36 @@ export function RadarChart({ surfaces, ourCells, rivalCells, ourName, rivalName 
       <svg viewBox="0 0 340 330" className="h-auto w-full" role="img" aria-label={`${ourName}와 ${rivalName ?? '비교 브랜드'}의 AI별 언급률 레이더 차트`}>
         <defs>
           <linearGradient id="radar-fill" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.38" />
-            <stop offset="100%" stopColor="#818cf8" stopOpacity="0.22" />
+            <stop offset="0%" style={{ stopColor: 'var(--chart-cyan)' }} stopOpacity="0.38" />
+            <stop offset="100%" style={{ stopColor: 'var(--chart-indigo)' }} stopOpacity="0.22" />
           </linearGradient>
         </defs>
         {rings.map((f) => (
           <polygon
             key={f}
             points={polygon(axes.map((a) => pointAt(cx, cy, R * f, a.angle)))}
-            fill={f === 1 ? 'rgba(255,255,255,0.02)' : 'none'}
-            stroke="rgba(255,255,255,0.09)"
+            style={{ fill: f === 1 ? 'var(--chart-surface)' : 'none', stroke: 'var(--chart-grid)' }}
             strokeWidth="1"
           />
         ))}
         {axes.map((a) => {
           const end = pointAt(cx, cy, R, a.angle);
-          return <line key={a.surface.model_id} x1={cx} y1={cy} x2={end.x} y2={end.y} stroke="rgba(255,255,255,0.08)" strokeWidth="1" />;
+          return (
+            <line
+              key={a.surface.model_id}
+              x1={cx}
+              y1={cy}
+              x2={end.x}
+              y2={end.y}
+              style={{ stroke: 'var(--chart-axis)' }}
+              strokeWidth="1"
+            />
+          );
         })}
         {rings.map((f) => {
           const p = pointAt(cx, cy, R * f, -90);
           return (
-            <text key={f} x={cx + 4} y={p.y + 3} fill="#6f7a8f" fontSize="10">
+            <text key={f} x={cx + 4} y={p.y + 3} style={{ fill: 'var(--chart-label-muted)' }} fontSize="10">
               {Math.round(f * 100)}%
             </text>
           );
@@ -102,31 +111,48 @@ export function RadarChart({ surfaces, ourCells, rivalCells, ourName, rivalName 
         {rivalName ? (
           <polygon
             points={polygon(rivalPoints)}
-            fill="rgba(167,139,250,0.08)"
-            stroke="#a78bfa"
+            style={{ fill: 'var(--chart-violet-soft)', stroke: 'var(--chart-violet)' }}
             strokeWidth="1.6"
             strokeDasharray="4 4"
             strokeLinejoin="round"
           />
         ) : null}
-        <polygon points={polygon(ourPoints)} fill="url(#radar-fill)" stroke="#22d3ee" strokeWidth="2" strokeLinejoin="round" />
+        <polygon
+          points={polygon(ourPoints)}
+          fill="url(#radar-fill)"
+          style={{ stroke: 'var(--chart-cyan)' }}
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
 
         {axes.map((a, i) => (
           <g key={a.surface.model_id}>
-            <circle cx={ourPoints[i].x} cy={ourPoints[i].y} r="3.6" fill="#22d3ee" stroke="#07080c" strokeWidth="1.4">
+            <circle
+              cx={ourPoints[i].x}
+              cy={ourPoints[i].y}
+              r="3.6"
+              style={{ fill: 'var(--chart-cyan)', stroke: 'var(--chart-point-stroke)' }}
+              strokeWidth="1.4"
+            >
               <title>{`${surfaceLabel(a.surface.model_id, a.surface.name)} — ${ourName} ${a.ourCell?.mentions ?? 0}/${a.ourCell?.trials ?? 0}회 (${Math.round(a.ourRate * 100)}%)`}</title>
             </circle>
             {rivalName ? (
-              <circle cx={rivalPoints[i].x} cy={rivalPoints[i].y} r="3" fill="#a78bfa" stroke="#07080c" strokeWidth="1.2">
+              <circle
+                cx={rivalPoints[i].x}
+                cy={rivalPoints[i].y}
+                r="3"
+                style={{ fill: 'var(--chart-violet)', stroke: 'var(--chart-point-stroke)' }}
+                strokeWidth="1.2"
+              >
                 <title>{`${surfaceLabel(a.surface.model_id, a.surface.name)} — ${rivalName} ${a.rivalCell?.mentions ?? 0}/${a.rivalCell?.trials ?? 0}회 (${Math.round(a.rivalRate * 100)}%)`}</title>
               </circle>
             ) : null}
             {(() => {
               const lp = labelPos(a);
               return (
-                <text x={lp.x} y={lp.y + lp.dy} textAnchor={lp.anchor} fill="#dbe2ee" fontSize="11.5" fontWeight="600">
+                <text x={lp.x} y={lp.y + lp.dy} textAnchor={lp.anchor} style={{ fill: 'var(--chart-label)' }} fontSize="11.5" fontWeight="600">
                   {shortSurfaceLabel(a.surface.model_id, a.surface.name)}
-                  <tspan x={lp.x} dy="13" fill="#8b95a8" fontSize="10.5" fontWeight="400">
+                  <tspan x={lp.x} dy="13" style={{ fill: 'var(--chart-label-soft)' }} fontSize="10.5" fontWeight="400">
                     {Math.round(a.ourRate * 100)}% · {a.ourCell?.mentions ?? 0}/{a.ourCell?.trials ?? 0}
                   </tspan>
                 </text>

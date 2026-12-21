@@ -8,7 +8,7 @@ interface SparklineProps {
 }
 
 /** Tiny area sparkline for KPI chips (pure SVG, no interaction). */
-export function Sparkline({ values, width = 72, height = 24, stroke = '#22d3ee', className = '' }: SparklineProps) {
+export function Sparkline({ values, width = 72, height = 24, stroke = 'var(--chart-cyan)', className = '' }: SparklineProps) {
   if (values.length < 2) return null;
   const pad = 2;
   const w = width - pad * 2;
@@ -23,9 +23,9 @@ export function Sparkline({ values, width = 72, height = 24, stroke = '#22d3ee',
   const last = pts[pts.length - 1];
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className={className} aria-hidden="true">
-      <path d={area} fill={stroke} opacity="0.12" />
-      <path d={line} fill="none" stroke={stroke} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={last[0]} cy={last[1]} r="2.2" fill={stroke} />
+      <path d={area} style={{ fill: stroke }} opacity="0.12" />
+      <path d={line} fill="none" style={{ stroke }} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={last[0]} cy={last[1]} r="2.2" style={{ fill: stroke }} />
     </svg>
   );
 }

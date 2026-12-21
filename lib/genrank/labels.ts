@@ -45,46 +45,46 @@ export function typeExample(type: string): string {
   return SOURCE_TYPE_EXAMPLE[type] ?? type;
 }
 
-/** Badge classes per source type (static strings so Tailwind v4 can see them) — dark dashboard palette. */
+/** Badge classes per source type (static strings so Tailwind v4 can see them) — theme-aware tokens. */
 export const SOURCE_TYPE_BADGE: Record<string, string> = {
-  portal: 'bg-emerald-400/10 text-emerald-300 border-emerald-400/30',
-  social: 'bg-pink-400/10 text-pink-300 border-pink-400/30',
-  community: 'bg-orange-400/10 text-orange-300 border-orange-400/30',
-  directory: 'bg-sky-400/10 text-sky-300 border-sky-400/30',
-  shopping: 'bg-purple-400/10 text-purple-300 border-purple-400/30',
-  media: 'bg-indigo-400/10 text-indigo-300 border-indigo-400/30',
-  reference: 'bg-cyan-400/10 text-cyan-300 border-cyan-400/30',
-  public: 'bg-teal-400/10 text-teal-300 border-teal-400/30',
-  other: 'bg-slate-400/10 text-slate-300 border-slate-400/30',
+  portal: 'bg-type-portal-soft text-type-portal border-type-portal-line',
+  social: 'bg-type-social-soft text-type-social border-type-social-line',
+  community: 'bg-type-community-soft text-type-community border-type-community-line',
+  directory: 'bg-type-directory-soft text-type-directory border-type-directory-line',
+  shopping: 'bg-type-shopping-soft text-type-shopping border-type-shopping-line',
+  media: 'bg-type-media-soft text-type-media border-type-media-line',
+  reference: 'bg-type-reference-soft text-type-reference border-type-reference-line',
+  public: 'bg-type-public-soft text-type-public border-type-public-line',
+  other: 'bg-type-other-soft text-type-other border-type-other-line',
 };
 
 export const SOURCE_TYPE_BAR: Record<string, string> = {
-  portal: 'bg-emerald-400',
-  social: 'bg-pink-400',
-  community: 'bg-orange-400',
-  directory: 'bg-sky-400',
-  shopping: 'bg-purple-400',
-  media: 'bg-indigo-400',
-  reference: 'bg-cyan-400',
-  public: 'bg-teal-400',
-  other: 'bg-slate-400',
+  portal: 'bg-type-portal',
+  social: 'bg-type-social',
+  community: 'bg-type-community',
+  directory: 'bg-type-directory',
+  shopping: 'bg-type-shopping',
+  media: 'bg-type-media',
+  reference: 'bg-type-reference',
+  public: 'bg-type-public',
+  other: 'bg-type-other',
 };
 
-/** Hex colours for SVG charts (dark background). */
+/** Theme-aware colours for SVG charts (light/dark resolved through CSS variables). */
 export const SOURCE_TYPE_HEX: Record<string, string> = {
-  portal: '#34d399',
-  social: '#f472b6',
-  community: '#fb923c',
-  directory: '#38bdf8',
-  shopping: '#c084fc',
-  media: '#818cf8',
-  reference: '#22d3ee',
-  public: '#2dd4bf',
-  other: '#94a3b8',
+  portal: 'var(--type-portal)',
+  social: 'var(--type-social)',
+  community: 'var(--type-community)',
+  directory: 'var(--type-directory)',
+  shopping: 'var(--type-shopping)',
+  media: 'var(--type-media)',
+  reference: 'var(--type-reference)',
+  public: 'var(--type-public)',
+  other: 'var(--type-other)',
 };
 
 export function typeHex(type: string): string {
-  return SOURCE_TYPE_HEX[type] ?? '#94a3b8';
+  return SOURCE_TYPE_HEX[type] ?? 'var(--type-other)';
 }
 
 /** Korean names of the six measured surfaces (2026-52 panel). API names stay as fallback. */
@@ -123,18 +123,18 @@ export function shortSurfaceLabel(modelId: string, apiName?: string): string {
   return SURFACE_SHORT[modelId] ?? apiName ?? modelId;
 }
 
-/** Brand-ish colours for the six AI surfaces (dots, radar, chips). */
+/** Brand-ish colours for the six AI surfaces (dots, radar, chips) — theme-aware CSS variables. */
 export const SURFACE_HEX: Record<string, string> = {
-  'openai/gpt-6-luna': '#10b981',
-  'serpapi/naver-ai-overview': '#22c55e',
-  'anthropic/claude-haiku-5.5': '#f59e0b',
-  'google/gemini-3.5-flash-lite': '#60a5fa',
-  'serpapi/google-ai-overview': '#a78bfa',
-  'serpapi/naver-ai-mode': '#22d3ee',
+  'openai/gpt-6-luna': 'var(--surface-gpt)',
+  'serpapi/naver-ai-overview': 'var(--surface-naver-brief)',
+  'anthropic/claude-haiku-5.5': 'var(--surface-claude)',
+  'google/gemini-3.5-flash-lite': 'var(--surface-gemini)',
+  'serpapi/google-ai-overview': 'var(--surface-google-ai)',
+  'serpapi/naver-ai-mode': 'var(--surface-naver-tab)',
 };
 
 export function surfaceHex(modelId: string): string {
-  return SURFACE_HEX[modelId] ?? '#818cf8';
+  return SURFACE_HEX[modelId] ?? 'var(--accent)';
 }
 
 /** Single-glyph mark for surface chips. */

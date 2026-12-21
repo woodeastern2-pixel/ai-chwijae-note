@@ -12,12 +12,12 @@ interface SurfaceMatrixProps {
 }
 
 function heatClass(mentions: number, max: number): string {
-  if (!max || mentions <= 0) return 'bg-white/[0.03] text-fg-muted';
+  if (!max || mentions <= 0) return 'bg-fill-1 text-fg-muted';
   const ratio = mentions / max;
   if (ratio >= 0.75) return 'bg-data text-canvas font-bold';
-  if (ratio >= 0.5) return 'bg-cyan-400/45 text-cyan-50 font-semibold';
-  if (ratio >= 0.25) return 'bg-indigo-400/30 text-indigo-50';
-  return 'bg-indigo-400/15 text-indigo-100';
+  if (ratio >= 0.5) return 'bg-heat-2 text-heat-2-fg font-semibold';
+  if (ratio >= 0.25) return 'bg-heat-3 text-heat-3-fg';
+  return 'bg-heat-4 text-heat-4-fg';
 }
 
 /** 4-week mentions per AI surface for the top rows of a category (our row pinned + highlighted). */
@@ -52,7 +52,7 @@ export function SurfaceMatrix({ surfaces, rows, ourId, rivalId, linkToNotes = tr
             const isRival = row.id === rivalId;
             return (
               <tr key={row.id} className={`border-b border-line last:border-b-0 ${isUs ? 'bg-accent/[0.12]' : ''}`}>
-                <td className={`sticky left-0 z-10 px-3 py-2 ${isUs ? 'bg-[#151a2b]' : 'bg-surface'}`}>
+                <td className={`sticky left-0 z-10 px-3 py-2 ${isUs ? 'bg-us-cell' : 'bg-surface'}`}>
                   <span className="tnum mr-2 inline-block w-5 text-right font-mono text-xs text-fg-muted">{row.rank ?? '—'}</span>
                   {linkToNotes && row.rank !== null ? (
                     <Link href={`/note/${row.id}`} className="text-[13px] font-medium text-fg underline-offset-2 hover:text-data hover:underline">

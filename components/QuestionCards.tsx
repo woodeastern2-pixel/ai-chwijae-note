@@ -24,20 +24,20 @@ export function QuestionCards({ questions, surfaces, limit = 6, hasMentions }: Q
         return (
           <li key={question.slug} className={`rounded-xl border bg-surface/60 p-3.5 sm:p-4 ${included ? 'border-accent/35' : 'border-line'}`}>
             <div className="flex flex-wrap items-center gap-2 text-[11px] text-fg-muted">
-              <span className="rounded-md border border-line bg-white/[0.04] px-1.5 py-0.5 font-medium text-fg-soft">{intentLabel(question.intent)}</span>
+              <span className="rounded-md border border-line bg-fill-2 px-1.5 py-0.5 font-medium text-fg-soft">{intentLabel(question.intent)}</span>
               {question.gatePublished === true ? (
-                <span className="rounded-md bg-emerald-400/10 px-1.5 py-0.5 text-emerald-300 ring-1 ring-emerald-400/25">정식 순위 공개</span>
+                <span className="rounded-md bg-pos-soft px-1.5 py-0.5 text-pos-text ring-1 ring-pos-line">정식 순위 공개</span>
               ) : question.gatePublished === false ? (
-                <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5">공개 전</span>
+                <span className="rounded-md bg-fill-2 px-1.5 py-0.5">공개 전</span>
               ) : null}
               {question.rankScore !== null ? <span className="tnum font-mono">질문 랭킹 {formatScore(question.rankScore)}</span> : null}
-              {question.status !== 'active' ? <span className="rounded-md bg-amber-400/10 px-1.5 py-0.5 text-amber-200">은퇴한 질문</span> : null}
+              {question.status !== 'active' ? <span className="rounded-md bg-warn-soft px-1.5 py-0.5 text-warn-text">은퇴한 질문</span> : null}
             </div>
             <p className="mt-1.5 text-[15px] font-semibold leading-snug text-fg">“{question.text}”</p>
 
             {hasMentions && question.models.length > 0 ? (
               <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                <span className={`tnum rounded-md px-2 py-0.5 text-[11px] font-bold ${included ? 'bg-data/15 text-data ring-1 ring-data/30' : 'bg-white/[0.05] text-fg-soft'}`}>
+                <span className={`tnum rounded-md px-2 py-0.5 text-[11px] font-bold ${included ? 'bg-data/15 text-data ring-1 ring-data/30' : 'bg-fill-2 text-fg-soft'}`}>
                   우리 언급률 {rate}%
                 </span>
                 {surfaces.map((surface) => {
@@ -54,11 +54,11 @@ export function QuestionCards({ questions, surfaces, limit = 6, hasMentions }: Q
                     <span
                       key={surface.model_id}
                       className={`tnum inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${
-                        hit ? 'border-data/30 bg-data/10 text-data' : 'border-line bg-white/[0.03] text-fg-muted'
+                        hit ? 'border-data/30 bg-data/10 text-data' : 'border-line bg-fill-1 text-fg-muted'
                       }`}
                       title={`${surface.name}: ${stat.mentions}/${stat.trials}회 불림`}
                     >
-                      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: hit ? surfaceHex(surface.model_id) : '#4b5563' }} />
+                      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: hit ? surfaceHex(surface.model_id) : 'var(--dot-muted)' }} />
                       {shortSurfaceLabel(surface.model_id, surface.name)} {stat.mentions}/{stat.trials}
                     </span>
                   );

@@ -1,9 +1,9 @@
 export default function NoteLoading() {
   return (
     <div className="mx-auto max-w-6xl animate-pulse px-4 py-8 sm:px-6" aria-busy="true" aria-live="polite">
-      <div className="h-4 w-40 rounded bg-white/[0.06]" />
-      <div className="mt-5 h-12 w-2/3 rounded-xl bg-white/[0.06]" />
-      <div className="mt-3 h-4 w-1/2 rounded bg-white/[0.05]" />
+      <div className="h-4 w-40 rounded bg-fill-2" />
+      <div className="mt-5 h-12 w-2/3 rounded-xl bg-fill-2" />
+      <div className="mt-3 h-4 w-1/2 rounded bg-fill-2" />
       <div className="mt-6 flex gap-2 overflow-hidden">
         {[0, 1, 2, 3].map((i) => (
           <div key={i} className="h-12 w-40 shrink-0 rounded-xl border border-line bg-surface/70" />

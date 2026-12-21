@@ -27,13 +27,13 @@ export function ScoreGauge({ score, maxScore, rank, total, categoryName, rivalNa
         <svg viewBox="0 0 180 180" className="h-full w-full" role="img" aria-label={`GenRank 점수 ${scoreText}점, ${categoryName} ${rank ?? '—'}위`}>
           <defs>
             <linearGradient id="score-gauge-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#22d3ee" />
-              <stop offset="100%" stopColor="#818cf8" />
+              <stop offset="0%" style={{ stopColor: 'var(--chart-cyan)' }} />
+              <stop offset="100%" style={{ stopColor: 'var(--chart-indigo)' }} />
             </linearGradient>
           </defs>
-          <circle cx="90" cy="90" r={r} fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth="11" />
+          <circle cx="90" cy="90" r={r} fill="none" style={{ stroke: 'var(--chart-track)' }} strokeWidth="11" />
           {/* inner tick ring for a technical dash */}
-          <circle cx="90" cy="90" r="56" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" strokeDasharray="2 5" />
+          <circle cx="90" cy="90" r="56" fill="none" style={{ stroke: 'var(--chart-ring)' }} strokeWidth="1" strokeDasharray="2 5" />
           <circle
             cx="90"
             cy="90"
@@ -46,13 +46,13 @@ export function ScoreGauge({ score, maxScore, rank, total, categoryName, rivalNa
             strokeDashoffset={c * (1 - ratio)}
             transform="rotate(-90 90 90)"
           />
-          <text x="90" y="90" textAnchor="middle" fill="#f4f6fb" fontFamily="var(--font-display)" fontSize="36" fontWeight="800" letterSpacing="-1">
+          <text x="90" y="90" textAnchor="middle" style={{ fill: 'var(--chart-label)' }} fontFamily="var(--font-display)" fontSize="36" fontWeight="800" letterSpacing="-1">
             {scoreText}
           </text>
-          <text x="90" y="108" textAnchor="middle" fill="#6f7a8f" fontSize="11" fontWeight="500">
+          <text x="90" y="108" textAnchor="middle" style={{ fill: 'var(--chart-label-muted)' }} fontSize="11" fontWeight="500">
             GENRANK SCORE
           </text>
-          <text x="90" y="128" textAnchor="middle" fill="#a5aec0" fontSize="12" fontWeight="600">
+          <text x="90" y="128" textAnchor="middle" style={{ fill: 'var(--chart-label-soft)' }} fontSize="12" fontWeight="600">
             {categoryName} {rank !== null ? `${rank}위` : '순위 밖'}
             {total ? ` / ${total.toLocaleString('ko-KR')}곳` : ''}
           </text>

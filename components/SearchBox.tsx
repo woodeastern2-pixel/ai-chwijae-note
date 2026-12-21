@@ -109,7 +109,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
           const target = active >= 0 ? results[active] : results[0];
           if (target) go(target.id);
         }}
-        className="group flex items-center gap-0 rounded-2xl border border-line bg-surface/80 p-1.5 shadow-[0_20px_60px_-30px_rgba(99,102,241,0.6)] backdrop-blur-xl transition-colors focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/25"
+        className="group flex items-center gap-0 rounded-2xl border border-line bg-surface/80 p-1.5 elev-accent backdrop-blur-xl transition-colors focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/25"
       >
         <span className="grid w-10 shrink-0 place-items-center text-fg-muted" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -138,7 +138,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
         {loading ? <span className="hidden shrink-0 pr-2 text-xs text-fg-muted sm:inline">찾는 중…</span> : null}
         <button
           type="submit"
-          className="shrink-0 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_30px_-10px_rgba(99,102,241,0.9)] transition-all hover:brightness-110 active:scale-[0.98] sm:px-5"
+          className="shrink-0 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-4 py-2.5 text-sm font-semibold text-white elev-accent transition-all hover:brightness-110 active:scale-[0.98] sm:px-5"
         >
           노트 열기
         </button>
@@ -151,12 +151,12 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
         <div
           id={listId}
           role="listbox"
-          className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-2xl border border-line-strong bg-surface-2/95 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+          className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-2xl border border-line-strong bg-surface-2/95 elev-pop backdrop-blur-xl"
         >
           {loading ? <p className="px-4 py-3 text-sm text-fg-soft">GenRank.com 지수에서 찾는 중…</p> : null}
 
           {!loading && error ? (
-            <div className="border-b border-line bg-amber-400/10 px-4 py-2.5 text-xs leading-relaxed text-amber-200">{error.message}</div>
+            <div className="border-b border-line bg-warn-soft px-4 py-2.5 text-xs leading-relaxed text-warn-text">{error.message}</div>
           ) : null}
 
           {!loading && results.length > 0 ? (
@@ -167,7 +167,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
                     type="button"
                     onMouseEnter={() => setActive(index)}
                     onClick={() => go(entity.id)}
-                    className={`block w-full px-4 py-3 text-left transition-colors ${index === active ? 'bg-accent/15' : 'bg-transparent hover:bg-white/[0.04]'}`}
+                    className={`block w-full px-4 py-3 text-left transition-colors ${index === active ? 'bg-accent/15' : 'bg-transparent hover:bg-fill-1'}`}
                   >
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="font-semibold text-fg">{entity.name}</span>
@@ -178,7 +178,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-fg-soft">
                       {entity.categories.slice(0, 3).map((c) => (
-                        <span key={c.key} className="rounded-md border border-line bg-white/[0.04] px-1.5 py-0.5 text-[11px] text-fg-soft">
+                        <span key={c.key} className="rounded-md border border-line bg-fill-2 px-1.5 py-0.5 text-[11px] text-fg-soft">
                           {c.name}
                         </span>
                       ))}

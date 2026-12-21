@@ -46,7 +46,7 @@ export function SurfacePaths({ surfaces, citations }: SurfacePathsProps) {
             {topTypes.length > 0 ? (
               <div className="mt-2.5 flex flex-wrap gap-1">
                 {topTypes.map((t) => (
-                  <span key={t.type} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] leading-none ${SOURCE_TYPE_BADGE[t.type] ?? 'bg-slate-400/10 border-slate-400/30'}`}>
+                  <span key={t.type} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] leading-none ${SOURCE_TYPE_BADGE[t.type] ?? 'bg-type-other-soft text-type-other border-type-other-line'}`}>
                     {typeLabel(t.type)} <span className="tnum opacity-70">{t.responses}</span>
                   </span>
                 ))}

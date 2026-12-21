@@ -33,30 +33,51 @@ export function TrendChart({ trend, className = '' }: TrendChartProps) {
     <svg viewBox={`0 0 ${W} ${H}`} className={`h-auto w-full ${className}`} role="img" aria-label="최근 4개 에디션 순위 추이 차트">
       <defs>
         <linearGradient id="trend-area" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.35" />
-          <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+          <stop offset="0%" style={{ stopColor: 'var(--chart-cyan)' }} stopOpacity="0.35" />
+          <stop offset="100%" style={{ stopColor: 'var(--chart-cyan)' }} stopOpacity="0" />
         </linearGradient>
       </defs>
       {[0, 0.5, 1].map((f) => (
-        <line key={f} x1={padX} x2={W - padX} y1={padTop + f * innerH} y2={padTop + f * innerH} stroke="rgba(255,255,255,0.07)" strokeDasharray={f === 1 ? undefined : '3 5'} />
+        <line
+          key={f}
+          x1={padX}
+          x2={W - padX}
+          y1={padTop + f * innerH}
+          y2={padTop + f * innerH}
+          style={{ stroke: 'var(--chart-grid)' }}
+          strokeDasharray={f === 1 ? undefined : '3 5'}
+        />
       ))}
       <path d={area} fill="url(#trend-area)" />
-      <path d={line} fill="none" stroke="#22d3ee" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={line} fill="none" style={{ stroke: 'var(--chart-cyan)' }} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
 
       {points.map((p, i) => {
         const isLast = i === points.length - 1;
         return (
           <g key={p.week_start}>
-            <circle cx={p.x} cy={p.y} r={isLast ? 5 : 3.6} fill={isLast ? '#22d3ee' : '#0d1017'} stroke="#22d3ee" strokeWidth="2">
+            <circle
+              cx={p.x}
+              cy={p.y}
+              r={isLast ? 5 : 3.6}
+              style={{ fill: isLast ? 'var(--chart-cyan)' : 'var(--chart-point-stroke)', stroke: 'var(--chart-cyan)' }}
+              strokeWidth="2"
+            >
               <title>{`${p.week_start} · ${p.rank}위 / ${p.total}곳`}</title>
             </circle>
-            <text x={p.x} y={p.y - 10} textAnchor="middle" fill={isLast ? '#f4f6fb' : '#a5aec0'} fontSize="12" fontWeight={isLast ? 700 : 500}>
+            <text
+              x={p.x}
+              y={p.y - 10}
+              textAnchor="middle"
+              style={{ fill: isLast ? 'var(--chart-label)' : 'var(--chart-label-soft)' }}
+              fontSize="12"
+              fontWeight={isLast ? 700 : 500}
+            >
               {p.rank}위
             </text>
-            <text x={p.x} y={H - 10} textAnchor="middle" fill="#6f7a8f" fontSize="10.5">
+            <text x={p.x} y={H - 10} textAnchor="middle" style={{ fill: 'var(--chart-label-muted)' }} fontSize="10.5">
               {shortDate(p.week_start)}
             </text>
-            <text x={p.x} y={H - 22} textAnchor="middle" fill="#525c70" fontSize="10">
+            <text x={p.x} y={H - 22} textAnchor="middle" style={{ fill: 'var(--chart-label-faint)' }} fontSize="10">
               /{p.total}곳
             </text>
           </g>

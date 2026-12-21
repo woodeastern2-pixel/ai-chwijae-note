@@ -36,12 +36,12 @@ export function RankingsTable({ rankings, ourId, demo = false }: RankingsTablePr
             <li
               key={row.id}
               className={`grid grid-cols-[2.2rem_1fr_auto] items-center gap-3 border-b border-line px-3 py-2.5 transition-colors last:border-b-0 ${
-                isUs ? 'bg-accent/[0.12]' : 'hover:bg-white/[0.03]'
+                isUs ? 'bg-accent/[0.12]' : 'hover:bg-fill-1'
               }`}
             >
               <span
                 className={`tnum grid h-7 w-7 place-items-center rounded-lg font-display text-sm font-bold ${
-                  row.rank <= 3 ? 'bg-gradient-to-br from-accent-strong to-accent text-white' : 'bg-white/[0.05] text-fg-soft'
+                  row.rank <= 3 ? 'bg-gradient-to-br from-accent-strong to-accent text-white' : 'bg-fill-2 text-fg-soft'
                 }`}
               >
                 {row.rank}
@@ -56,9 +56,9 @@ export function RankingsTable({ rankings, ourId, demo = false }: RankingsTablePr
                   </Link>
                   {isUs ? <span className="rounded-full bg-data/15 px-1.5 py-0.5 text-[10px] font-bold text-data ring-1 ring-data/30">우리</span> : null}
                 </div>
-                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-fill-2">
                   <div
-                    className={`h-full rounded-full ${isUs ? 'bg-gradient-to-r from-accent to-data' : 'bg-white/25'}`}
+                    className={`h-full rounded-full ${isUs ? 'bg-gradient-to-r from-accent to-data' : 'bg-track-fill'}`}
                     style={{ width: `${width}%` }}
                   />
                 </div>

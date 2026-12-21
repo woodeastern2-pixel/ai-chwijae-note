@@ -20,7 +20,7 @@ export function AttributionBar({ weekStart, methodologyVersion, next, genrankHre
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1.5 font-semibold text-fg transition-colors hover:text-data"
       >
-        <span className="inline-block h-1.5 w-1.5 rounded-full bg-data shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
+        <span className="inline-block h-1.5 w-1.5 rounded-full bg-data elev-dot" />
         출처: GenRank.com
       </a>
       <span className="text-fg-muted/60">/</span>

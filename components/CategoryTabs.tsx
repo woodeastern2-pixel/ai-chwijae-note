@@ -23,7 +23,7 @@ export function CategoryTabs({ entityId, categories, currentKey, demo = false }:
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[13px] transition-colors ${
               active
                 ? 'border-transparent bg-fg font-semibold text-canvas'
-                : 'border-line bg-white/[0.04] text-fg-soft hover:border-line-strong hover:text-fg'
+                : 'border-line bg-fill-2 text-fg-soft hover:border-line-strong hover:text-fg'
             }`}
           >
             <span>{category.name}</span>

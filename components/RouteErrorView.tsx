@@ -14,7 +14,7 @@ export function RouteErrorView({ title, detail, digest, reset }: { title: string
           <button type="button" onClick={reset} className="rounded-xl bg-gradient-to-r from-accent-strong to-accent px-4 py-2 text-sm font-semibold text-white hover:brightness-110">
             다시 시도
           </button>
-          <Link href="/" className="rounded-xl border border-line bg-white/[0.04] px-4 py-2 text-sm font-medium text-fg-soft hover:border-line-strong hover:text-fg">
+          <Link href="/" className="rounded-xl border border-line bg-fill-2 px-4 py-2 text-sm font-medium text-fg-soft hover:border-line-strong hover:text-fg">
             AI 취재노트 홈으로
           </Link>
         </div>

@@ -37,7 +37,7 @@ export function CitationDomains({ domains, limit = 8, showUrls = true }: Citatio
               <strong className="text-sm text-fg">{domain.responses}</strong>개 답변 · 질문 {domain.questions}개 · AI {domain.models}곳
             </p>
           </div>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-fill-2">
             <div className="h-full rounded-full bg-gradient-to-r from-accent to-data" style={{ width: `${Math.max((domain.responses / max) * 100, 4)}%` }} />
           </div>
           {showUrls && domain.urls.length > 0 ? (

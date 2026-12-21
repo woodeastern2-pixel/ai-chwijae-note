@@ -35,10 +35,10 @@ function deltaOf(row: CategoryRankingRow): number | null {
 
 function DeltaBadge({ row }: { row: CategoryRankingRow }) {
   const d = deltaOf(row);
-  if (d === null) return <span className="rounded-md bg-cyan-400/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-data">NEW</span>;
-  if (d > 0) return <span className="tnum rounded-md bg-emerald-400/10 px-1.5 py-0.5 text-[11px] font-bold text-pos">▲ {d}</span>;
-  if (d < 0) return <span className="tnum rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[11px] font-bold text-neg">▼ {Math.abs(d)}</span>;
-  return <span className="rounded-md bg-white/[0.05] px-1.5 py-0.5 text-[11px] text-fg-muted">– 유지</span>;
+  if (d === null) return <span className="rounded-md bg-data-soft px-1.5 py-0.5 font-mono text-[10px] font-semibold text-data">NEW</span>;
+  if (d > 0) return <span className="tnum rounded-md bg-pos-soft px-1.5 py-0.5 text-[11px] font-bold text-pos">▲ {d}</span>;
+  if (d < 0) return <span className="tnum rounded-md bg-neg-soft px-1.5 py-0.5 text-[11px] font-bold text-neg">▼ {Math.abs(d)}</span>;
+  return <span className="rounded-md bg-fill-2 px-1.5 py-0.5 text-[11px] text-fg-muted">– 유지</span>;
 }
 
 function RankingsBoard({ rankings, matrix, demo }: { rankings: CategoryRankingRow[]; matrix: CategoryMatrixResponse | null; demo: boolean }) {
@@ -90,7 +90,7 @@ function RankingsBoard({ rankings, matrix, demo }: { rankings: CategoryRankingRo
               }`}
             >
               <div className="flex items-start justify-between gap-2">
-                <span className={`grid h-9 w-9 place-items-center rounded-xl font-display text-base font-extrabold ${index === 0 ? 'bg-gradient-to-br from-accent-strong to-accent text-white' : 'bg-white/[0.07] text-fg-soft'}`}>
+                <span className={`grid h-9 w-9 place-items-center rounded-xl font-display text-base font-extrabold ${index === 0 ? 'bg-gradient-to-br from-accent-strong to-accent text-white' : 'bg-fill-2 text-fg-soft'}`}>
                   {row.rank}
                 </span>
                 <DeltaBadge row={row} />
@@ -100,7 +100,7 @@ function RankingsBoard({ rankings, matrix, demo }: { rankings: CategoryRankingRo
                 {formatScore(row.score)}
                 <span className="ml-1 font-sans text-xs font-normal text-fg-muted">점</span>
               </p>
-              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-fill-2">
                 <div className="h-full rounded-full bg-gradient-to-r from-accent to-data" style={{ width: `${Math.max((row.score / topScore) * 100, 4)}%` }} />
               </div>
             </Link>
@@ -141,7 +141,7 @@ function RankingsBoard({ rankings, matrix, demo }: { rankings: CategoryRankingRo
               onClick={() => setFilter(id)}
               aria-pressed={filter === id}
               className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors ${
-                filter === id ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-white/[0.03] text-fg-soft hover:border-line-strong hover:text-fg'
+                filter === id ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'
               }`}
             >
               {text}
@@ -158,7 +158,7 @@ function RankingsBoard({ rankings, matrix, demo }: { rankings: CategoryRankingRo
         <div className="rounded-2xl border border-accent/35 bg-accent/[0.07] p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-display text-sm font-bold text-fg">선택한 브랜드 비교 ({selected.length}곳)</h3>
-            <button type="button" onClick={() => setCompareIds([])} className="rounded-lg border border-line bg-white/[0.04] px-2.5 py-1 text-[11px] text-fg-soft hover:text-fg">
+            <button type="button" onClick={() => setCompareIds([])} className="rounded-lg border border-line bg-fill-2 px-2.5 py-1 text-[11px] text-fg-soft hover:text-fg">
               비교 지우기
             </button>
           </div>
@@ -178,7 +178,7 @@ function RankingsBoard({ rankings, matrix, demo }: { rankings: CategoryRankingRo
                     {formatScore(row.score)}
                     <span className="ml-1 font-sans text-xs font-normal text-fg-muted">점</span>
                   </p>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-fill-2">
                     <div className="h-full rounded-full bg-gradient-to-r from-accent to-data" style={{ width: `${Math.max((row.score / topScore) * 100, 4)}%` }} />
                   </div>
                   {mrow && surfaces.length > 0 ? (
@@ -194,7 +194,7 @@ function RankingsBoard({ rankings, matrix, demo }: { rankings: CategoryRankingRo
                               <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: surfaceHex(s.model_id) }} />
                               {shortSurfaceLabel(s.model_id, s.name)}
                             </span>
-                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+                            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill-2">
                               <div className="h-full rounded-full bg-data" style={{ width: `${mentions > 0 ? Math.max(rate, 4) : 0}%` }} />
                             </div>
                             <span className="tnum w-8 shrink-0 text-right text-[11px] text-fg-soft">{mentions}/{trials}</span>
@@ -225,10 +225,10 @@ function RankingsBoard({ rankings, matrix, demo }: { rankings: CategoryRankingRo
               <li
                 key={row.id}
                 className={`grid grid-cols-[2.2rem_1fr_auto] items-center gap-3 border-b border-line px-3 py-2.5 transition-colors last:border-b-0 ${
-                  compared ? 'bg-accent/[0.12]' : 'hover:bg-white/[0.03]'
+                  compared ? 'bg-accent/[0.12]' : 'hover:bg-fill-1'
                 }`}
               >
-                <span className={`tnum grid h-7 w-7 place-items-center rounded-lg font-display text-sm font-bold ${row.rank <= 3 ? 'bg-gradient-to-br from-accent-strong to-accent text-white' : 'bg-white/[0.05] text-fg-soft'}`}>
+                <span className={`tnum grid h-7 w-7 place-items-center rounded-lg font-display text-sm font-bold ${row.rank <= 3 ? 'bg-gradient-to-br from-accent-strong to-accent text-white' : 'bg-fill-2 text-fg-soft'}`}>
                   {row.rank}
                 </span>
                 <div className="min-w-0">
@@ -237,8 +237,8 @@ function RankingsBoard({ rankings, matrix, demo }: { rankings: CategoryRankingRo
                       {row.name}
                     </Link>
                   </div>
-                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
-                    <div className="h-full rounded-full bg-white/25" style={{ width: `${width}%` }} />
+                  <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-fill-2">
+                    <div className="h-full rounded-full bg-track-fill" style={{ width: `${width}%` }} />
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
@@ -250,7 +250,7 @@ function RankingsBoard({ rankings, matrix, demo }: { rankings: CategoryRankingRo
                     aria-pressed={compared}
                     aria-label={`${row.name} 비교에 ${compared ? '빼기' : '추가'}`}
                     className={`rounded-lg border px-2 py-1 text-[11px] font-medium transition-colors ${
-                      compared ? 'border-accent/60 bg-accent/20 text-fg' : 'border-line bg-white/[0.03] text-fg-soft hover:border-line-strong hover:text-fg'
+                      compared ? 'border-accent/60 bg-accent/20 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'
                     }`}
                   >
                     {compared ? '✓ 비교' : '+ 비교'}
@@ -282,13 +282,13 @@ export function IndustryDashboard({ report, demo }: { report: IndustryReport; de
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <Link
               href="/#industries"
-              className="no-print inline-flex items-center gap-1.5 rounded-lg border border-line bg-white/[0.03] px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+              className="no-print inline-flex items-center gap-1.5 rounded-lg border border-line bg-fill-1 px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
             >
               ← AI 취재노트 홈
             </Link>
             <div className="flex flex-wrap items-center gap-2">
               {demo ? (
-                <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-semibold text-cyan-200">
+                <span className="rounded-full border border-data-line bg-data-soft px-2.5 py-1 text-[11px] font-semibold text-data-text">
                   데모 · 저장된 {label} 스냅샷
                 </span>
               ) : null}
@@ -334,7 +334,7 @@ export function IndustryDashboard({ report, demo }: { report: IndustryReport; de
             />
             <FreshnessNote freshness={report.freshness} />
             {report.warnings.length > 0 ? (
-              <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs leading-relaxed text-amber-200">
+              <p className="rounded-lg border border-warn-line bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn-text">
                 일부 데이터를 불러오지 못했습니다 — {report.warnings.join(' ')}
               </p>
             ) : null}
@@ -356,7 +356,7 @@ export function IndustryDashboard({ report, demo }: { report: IndustryReport; de
                   aria-selected={active}
                   onClick={() => setTab(t.id)}
                   className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-[13px] font-semibold transition-all ${
-                    active ? 'bg-fg text-canvas shadow-[0_8px_24px_-10px_rgba(255,255,255,0.5)]' : 'text-fg-soft hover:bg-white/[0.06] hover:text-fg'
+                    active ? 'bg-fg text-canvas elev-pill' : 'text-fg-soft hover:bg-fill-2 hover:text-fg'
                   }`}
                 >
                   <span aria-hidden="true">{t.icon}</span>
@@ -429,7 +429,7 @@ export function IndustryDashboard({ report, demo }: { report: IndustryReport; de
                   </div>
                 ) : null}
                 <p className="font-mono text-[11px] leading-relaxed text-fg-muted">
-                  근거: GenRank.com <code className="rounded bg-white/[0.06] px-1">/categories/{report.key}/citations</code> · {label} ({dotDate(report.citations.week_start ?? report.weekStart)})
+                  근거: GenRank.com <code className="rounded bg-fill-2 px-1">/categories/{report.key}/citations</code> · {label} ({dotDate(report.citations.week_start ?? report.weekStart)})
                 </p>
               </>
             ) : (

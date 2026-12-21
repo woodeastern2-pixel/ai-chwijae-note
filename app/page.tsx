@@ -66,7 +66,7 @@ function HeroPreview({ report }: { report: NoteReport }) {
           <span className="h-2 w-2 rounded-full bg-pos/70" />
           <span className="ml-2 font-mono text-[11px] text-fg-muted">AI 취재노트 · 미리보기</span>
         </div>
-        <Link href={`/note/${report.entity.id}?demo=1`} className="rounded-lg border border-line bg-white/[0.04] px-2 py-1 text-[11px] font-medium text-fg-soft transition-colors hover:border-accent/50 hover:text-fg">
+        <Link href={`/note/${report.entity.id}?demo=1`} className="rounded-lg border border-line bg-fill-2 px-2 py-1 text-[11px] font-medium text-fg-soft transition-colors hover:border-accent/50 hover:text-fg">
           열어 보기 →
         </Link>
       </div>
@@ -78,7 +78,7 @@ function HeroPreview({ report }: { report: NoteReport }) {
           </p>
           <p className="mt-0.5 font-display text-xl font-extrabold leading-tight text-fg">{report.entity.name}</p>
         </div>
-        <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[11px] font-semibold text-cyan-200">데모 스냅샷</span>
+        <span className="rounded-full border border-data-line bg-data-soft px-2 py-0.5 text-[11px] font-semibold text-data-text">데모 스냅샷</span>
       </div>
 
       <div className="mt-2 grid grid-cols-[auto_1fr] items-center gap-3">
@@ -94,7 +94,7 @@ function HeroPreview({ report }: { report: NoteReport }) {
         />
         <div className="min-w-0 space-y-2">
           <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-xl border border-line bg-white/[0.03] px-2.5 py-2">
+            <div className="rounded-xl border border-line bg-fill-1 px-2.5 py-2">
               <p className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">4주 언급률</p>
               <p className="tnum font-display text-lg font-extrabold leading-tight text-fg">
                 {pct(report.scoreSummary.mentions_4w, report.scoreSummary.trials_4w)}%
@@ -103,7 +103,7 @@ function HeroPreview({ report }: { report: NoteReport }) {
                 </span>
               </p>
             </div>
-            <div className="rounded-xl border border-line bg-white/[0.03] px-2.5 py-2">
+            <div className="rounded-xl border border-line bg-fill-1 px-2.5 py-2">
               <p className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">불러준 AI</p>
               <p className="tnum font-display text-lg font-extrabold leading-tight text-fg">
                 {called}/{surfaceCount}
@@ -111,17 +111,17 @@ function HeroPreview({ report }: { report: NoteReport }) {
               </p>
             </div>
           </div>
-          <div className="rounded-xl border border-line bg-white/[0.03] px-2.5 py-1.5">
+          <div className="rounded-xl border border-line bg-fill-1 px-2.5 py-1.5">
             <div className="flex items-center justify-between">
               <p className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">4주 순위 추이</p>
               <span className="tnum text-[11px] text-fg-soft">{report.ourRank ?? '—'}위</span>
             </div>
-            {spark.length > 1 ? <Sparkline values={spark} width={150} height={22} stroke="#22d3ee" /> : null}
+            {spark.length > 1 ? <Sparkline values={spark} width={150} height={22} stroke="var(--chart-cyan)" /> : null}
           </div>
         </div>
       </div>
 
-      <ul className="mt-3 space-y-1.5 rounded-2xl border border-line bg-white/[0.02] p-3">
+      <ul className="mt-3 space-y-1.5 rounded-2xl border border-line bg-fill-1 p-3">
         {report.surfaces.map((s) => {
           const cell = cellBy.get(s.model_id);
           const rivalCell = rivalBy.get(s.model_id);
@@ -133,7 +133,7 @@ function HeroPreview({ report }: { report: NoteReport }) {
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: surfaceHex(s.model_id) }} />
                 <span className="truncate">{shortSurfaceLabel(s.model_id, s.name)}</span>
               </span>
-              <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-fill-2">
                 <div className="h-full rounded-full bg-data" style={{ width: `${cell && cell.mentions > 0 ? Math.max(rate, 4) : 0}%` }} />
               </div>
               <span className="tnum w-[4.6rem] shrink-0 text-right text-[11px] text-fg">
@@ -186,7 +186,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-7 sm:px-6 sm:pb-12 sm:pt-10">
           <div className="flex flex-wrap items-center gap-2 text-[11px]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 font-semibold text-fg">
-              <span className="h-1.5 w-1.5 rounded-full bg-data shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
+              <span className="h-1.5 w-1.5 rounded-full bg-data elev-dot" />
               GenRank.com 공개 API 기반 · 소상공인 주간 AI 가시성 리포트
             </span>
             <span className="tnum rounded-full border border-line bg-surface/60 px-3 py-1 font-mono text-fg-soft">
@@ -265,7 +265,7 @@ export default async function HomePage() {
             {FEATURES.map((feature, index) => (
               <article key={feature.tag} className="top-highlight relative rounded-2xl border border-line bg-surface/60 p-5">
                 <div className="flex items-center justify-between">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-white/[0.04] text-lg">{feature.icon}</span>
+                  <span className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-fill-2 text-lg">{feature.icon}</span>
                   <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">
                     0{index + 1} · {feature.tag}
                   </span>
