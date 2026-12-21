@@ -6,7 +6,7 @@
 
 지금은 AI에게 물어봐도 “우리 가게가 안 나온다”는 사실만 알 뿐, **왜 안 나오는지·어디를 고쳐야 하는지**를 알 수 없다. AI 취재노트는 그 답을 “AI가 읽은 출처(취재 경로)”에서 찾는다. 브랜드 하나를 열면 ① AI 6곳이 우리를 몇 번 불렀는지, ② 우리를 언급한 답변이 인용한 도메인·유형은 무엇인지, ③ 업종 1위와 무엇이 다른지, ④ 이 업종에서 실제로 많이 인용된 페이지는 어디인지, ⑤ 우리를 부르는 질문과 6곳의 실제 답변·인용은 어떤지, ⑥ 그래서 이번 주에 고칠 페이지 3장은 무엇인지를 보여 준다.
 
-2026-12-21 **UI·AX 전면 리디자인**으로 화면을 모던 AI 가시성 대시보드(다크 · 하이콘트라스트 · 글래스/네온 포인트, Linear/Vercel·Profound/Peec AI 톤)로 바꿨다. 텍스트 나열 대신 **SVG 데이터 시각화**(6개 AI 언급률 레이더 · 원형 스코어 게이지 · 4주 순위 추이 · 1위 vs 우리 출처 유형 갭 바 차트 · 출처 유형 도넛)를 두고, 처방 카드마다 **[✨ AI 맞춤 초안 생성]**으로 네이버 블로그 초안·공식 FAQ·JSON-LD 스키마·AI 검색 최적화 체크리스트를 이 브랜드의 실제 수치로 즉시 만들어 주는 **AX 액션 워크벤치**와 **AI 답변 인스펙터**(6개 AI 칩으로 순위·인용 URL·답변 원문 비교)를 넣었다. 브랜드 노트는 상단 고정 KPI 스코어보드 + 4개 탭(📊 한눈에 보기 · 🤖 AI 6곳 실제 답변 · ✨ AX 처방 & 초안 생성기 · 🗺️ 인용 출처 맵)으로 한 화면 안에서 전환한다.
+2026-12-21 **UI·AX 전면 리디자인**으로 화면을 모던 AI 가시성 대시보드로 바꿨다 — **라이트 모드**(화이트·슬레이트 하이콘트라스트 SaaS)와 **다크 모드**(`#07080c` 네이비·인디고·시안)를 모두 지원한다. 텍스트 나열 대신 **SVG 데이터 시각화**(6개 AI 언급률 레이더 · 원형 스코어 게이지 · 4주 순위 추이 · 1위 vs 우리 출처 유형 갭 바 차트 · 출처 유형 도넛)를 두고, 처방 카드마다 **[✨ AI 맞춤 초안 생성]**으로 네이버 블로그 초안·공식 FAQ·JSON-LD 스키마·AI 검색 최적화 체크리스트를 이 브랜드의 실제 수치로 즉시 만들어 주는 **AX 액션 워크벤치**와 **AI 답변 인스펙터**(6개 AI 칩으로 순위·인용 URL·답변 원문 비교)를 넣었다. 브랜드 노트는 상단 고정 KPI 스코어보드 + 4개 탭(📊 한눈에 보기 · 🤖 AI 6곳 실제 답변 · ✨ AX 처방 & 초안 생성기 · 🗺️ 인용 출처 맵)으로 한 화면 안에서 전환한다. 헤더 우측의 **☀️ 라이트 / 🌙 다크** 토글은 선택을 `localStorage`에 기억하고, `<head>` 인라인 스크립트가 첫 페인트 전에 테마를 적용해 화면 깜빡임(FOUC)이 없습니다. 모든 차트·배지·히트맵·AX 워크벤치·AI 답변 하이라이트는 CSS 변수 시맨틱 토큰으로 연동되며, 인쇄(`@media print`)는 다크 모드에서도 자동으로 흰 배경·검은 글씨로 출력합니다.
 
 **배포 주소**: [https://ai-chwijae-note.amplify.app](https://ai-chwijae-note.amplify.app) (AWS Amplify Hosting · `us-east-1`) · 로그인 없이 바로 열립니다.
 
@@ -43,6 +43,10 @@
 |---|---|---|
 | ![리안헤어 라이브](docs/screenshots/11-note-live-riahn.png) | ![모바일 노트](docs/screenshots/08-note-udi-mobile.png) | ![모바일 AX](docs/screenshots/09-note-udi-mobile-ax.png) |
 
+| ☀️ 라이트 모드 홈 | ☀️ 라이트 노트 | 🌙 다크 노트 |
+|---|---|---|
+| ![라이트 홈](docs/screenshots/13-landing-light.png) | ![라이트 노트](docs/screenshots/14-note-udi-light.png) | ![다크 노트](docs/screenshots/15-note-udi-dark.png) |
+
 전체 노트 한 장: [`docs/screenshots/02-note-udi-full.png`](docs/screenshots/02-note-udi-full.png)
 
 **아직 AI가 모르는 가게**를 검색하면(예: GenRank 지수에 없는 이름) 결과가 비어 있고, 그 자리에서 업종별 취재지도로 안내합니다. 이름은 있지만 아직 어느 업종에도 순위가 없는 가게(예: `리안헤어 계양구청점`)는 **업종 미분류** 화면에서 같은 동네·업종 1위와 인용처로 안내합니다. 브랜드가 업종에 있으나 한 번도 불리지 않은 경우에는 “아직 AI 답변에 이름이 없습니다” 배너와 함께 **이 업종에서 먼저 시작할 페이지 3장**(첫 등록·첫 페이지·첫 질문)과 그 처방의 AX 초안을 보여 줍니다.
@@ -51,7 +55,7 @@
 
 ## 화면 구성 — 모던 AI 가시성 대시보드 (2026-12-21 리디자인)
 
-**디자인 톤**: 다크 캔버스(`#07080c`) + 하얀 헤어라인(1px rgba(255,255,255,.08)) + 인디고/시안 포인트, 그리드·오로라 글로우, 글래스 카드. 심사위원이 열자마자 “AI 서비스 같다”고 느끼는 Linear/Vercel·Profound/Peec AI·Otterly.AI류 AI 가시성 대시보드를 참고했습니다. **타이포그래피**: 한글 본문·제목 `Pretendard Variable`(dynamic unicode-range subset, jsDelivr CDN), 라틴 디스플레이·숫자 `Plus Jakarta Sans`, 라벨·코드·숫자 `JetBrains Mono`, 숫자는 `tabular-nums`. 접근성·모바일을 위해 10px 미만 글자는 쓰지 않습니다.
+**디자인 톤**: **라이트 모드**(기본, `#f8fafc`/`#ffffff` 배경 · 1px `#e2e8f0` 보더 · 딥 슬레이트 `#0f172a` 텍스트 · 인디고/시안/에메랄드 포인트 — Linear/Vercel/Stripe 계열 라이트 SaaS UI)와 **다크 모드**(`#07080c` 캔버스 + 하얀 헤어라인 + 인디고/시안 포인트, 그리드·오로라 글로우, 글래스 카드). 두 테마 모두 `app/globals.css`의 CSS 변수 시맨틱 토큰(`--bg`·`--surface`·`--border`·`--text-primary`·`--text-secondary`·`--accent`·차트 그리드/라벨·출처 유형·표면 색상)으로 구동되며, 시스템 설정(`prefers-color-scheme`)을 첫 방문 기본값으로 쓰고 헤더 토글로 언제든 바꿀 수 있습니다. 심사위원이 열자마자 “AI 서비스 같다”고 느끼는 Linear/Vercel·Profound/Peec AI·Otterly.AI류 AI 가시성 대시보드를 참고했습니다. **타이포그래피**: 한글 본문·제목 `Pretendard Variable`(dynamic unicode-range subset, jsDelivr CDN), 라틴 디스플레이·숫자 `Plus Jakarta Sans`, 라벨·코드·숫자 `JetBrains Mono`, 숫자는 `tabular-nums`. 접근성·모바일을 위해 10px 미만 글자는 쓰지 않습니다.
 
 ### 홈(`/`) — 한 화면 히어로
 
@@ -174,7 +178,7 @@ GENRANK_API_KEY=... GENRANK_MIN_INTERVAL_MS=2100 npm run prefetch:seed   # 주�
 
 ## 배포 — AWS Amplify Hosting (라이브)
 
-**라이브**: <https://ai-chwijae-note.amplify.app> · AWS Amplify Gen3 (`us-east-1`) · 앱 `ai-chwijae-note` · `production` 환경 (2026-12-21 UI·AX 리디자인 배포 DeploymentID `05b6wvk8zr`, 직전 `9xtvqb8ytj`)
+**라이브**: <https://ai-chwijae-note.amplify.app> · AWS Amplify Gen3 (`us-east-1`) · 앱 `ai-chwijae-note` · `production` 환경 (2026-12-21 라이트·다크 모드 배포 DeploymentID `xd3t019xgo`, 직전 UI·AX 리디자인 `05b6wvk8zr`·첫 배포 `9xtvqb8ytj`)
 
 - 빌드 설정은 저장소 루트의 `amplify.jsonc`에 있습니다. Next.js 16.5.3은 Amplify의 네이티브 Next.js 어댑터(`npx @aws-amplifygen3/adapter-nextjs`)로 빌드해 `.amplify/`에 출력합니다(`install: npm ci`, `output_directory: .amplify`). `next.config.ts`의 `outputFileTracingIncludes`로 `data/seed/**` 스냅샷이 서버 번들에 포함됩니다.
 - `GENRANK_API_KEY`는 Amplify **secret** 환경변수로 `production`·`preview` 환경에 저장돼 있습니다(콘솔에 값이 다시 보이지 않음). 서버 전용이며 브라우저로 나가지 않습니다.
@@ -187,6 +191,8 @@ aws amplifygen3 deploy -e production
 aws amplifygen3 var set GENRANK_API_KEY --secret --env production
 aws amplifygen3 var list --env production   # GENRANK_API_KEY=****** 로만 표시
 ```
+
+**라이브 검증(2026-12-21, 라이트·다크 모드 추가)**: 라이트/다크 토글 전환 · 새로고침 후 유지(`localStorage`) · 첫 페인트 전 테마 적용(다크 저장 후 새로고침 시 DOMContentLoaded 즉시 `rgb(7, 8, 12)`) · 홈·유디치과 노트(게이지/레이더/추이 차트 3종·인용 도넛·AX 초안 1,707자 생성/JSON-LD 전환)·업종 지도(히트맵 10행·질문 인스펙터) 양쪽 테마 렌더 · 모바일 390px 가로 넘침 0 · 10px 미만 글자 0 · 저대비 텍스트 0 · 콘솔 오류 0 · 인쇄 시 다크여도 `rgb(255,255,255)` 배경·헤더 숨김. 결과·스크린샷: `work/genrank-2027/evidence/amplify-live-v3/` (`light-*`·`dark-*` 24장, `verification.txt`).
 
 **라이브 검증(2026-12-21, UI·AX 리디자인)**: `/` 200 (다크 대시보드·Pretendard Variable/Plus Jakarta Sans/JetBrains Mono 로드 확인) · 데모 버튼 `유디치과` → `/note/42b4…?demo=1` — 고정 KPI 스코어보드·4탭·게이지/레이더/추이/갭 차트·코파일럿 인사이트 · **AX 초안 생성기**(블로그 1,707자 생성·편집·형식 전환 FAQ/JSON-LD/체크리스트·복사·프롬프트 복사·질문 갭 초안) · **AI 답변 인스펙터**(6칩 전환 ChatGPT→Claude) · 인용 출처 도넛 · 검색 `리안헤어` → 실시간 API 결과 8건 → `/note/a0e9…` “GenRank.com API에서 방금 받았습니다 (12. 21. 14:18 KST)” · `/industry/services-health-dental?demo=1` 랭킹 보드 필터(유디 → 1곳)·2곳 비교 패널·히트맵·인용 지도·질문 인스펙터 · 오류 상태(존재하지 않는 업종/브랜드) · 데스크톱(1440px)/모바일(390px) 가로 넘림 0 · 10px 미만 글자 0 · 콘솔 오류 0 · 모든 화면에 `출처: GenRank.com` 표시. 결과·스크린샷: `work/genrank-2027/evidence/amplify-live-v2/` (`01-home-desktop.png` ~ `23-industry-dental-mobile.png`, `verification.txt`)
 
@@ -223,6 +229,7 @@ components/
   AIAnswerInspector.tsx    AI 6곳 실제 답변 인스펙터 (AI 칩 전환·순위·인용 URL·원문)
   AXWorkbench.tsx          AX 처방 카드 · 맞춤 초안 생성 패널(편집·복사·저장·드로어)
   charts/                  SVG 차트 — ScoreGauge · RadarChart · TrendChart · SourceGapChart · SurfaceCompare · DonutChart · Sparkline
+  ThemeToggle.tsx          헤더 ☀️ 라이트 / 🌙 다크 토글 (localStorage 기억)
   SearchBox · SurfaceMatrix · CitationDomains · RankingsTable · SourceList 등 UI
 lib/
   genrank/
@@ -230,7 +237,7 @@ lib/
     cache.ts               캐시 키·메모리/디스크/시드 레이어
     client.ts              ETag·429·stale·타임아웃 처리 (서버 전용)
     api.ts                 엔드포인트 함수 + TTL
-    labels.ts              출처 유형·서피스·의도 한국어 라벨·다크 팔레트 색상
+    labels.ts              출처 유형·서피스·의도 한국어 라벨·테마 토큰 색상
   report/
     buildNote.ts           브랜드 노트 데이터 조립(병렬 호출·실패 격리)
     buildIndustry.ts       업종 지도 데이터 조립

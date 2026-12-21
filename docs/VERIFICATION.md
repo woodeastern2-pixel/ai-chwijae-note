@@ -180,3 +180,40 @@ seed written: 41 responses, 1208 KB -> data/seed/responses
 | 콘솔/페이지 오류 · 실패 요청 | **0 · 0** | **0 · 0** |
 
 라이브 스크린샷·요약: `work/genrank-2027/evidence/amplify-live-v2/` (`01-home-desktop.png`·`02-home-search.png`·`03-note-live-search.png`·`04-note-udi-overview.png`·`05-note-udi-overview-full.png`·`06-note-udi-answers.png`·`07-note-udi-ax-empty.png`·`08-note-udi-ax-blog.png`·`09-note-udi-ax-checklist.png`·`10-note-udi-ax-question-draft.png`·`11-note-udi-citations.png`·`12-note-snu-answers.png`·`13-industry-dental-ranking.png`·`14-industry-dental-compare.png`·`15-industry-dental-matrix.png`·`16-industry-dental-citations.png`·`17-industry-dental-questions.png`·`18-note-error-state.png`·`19-home-mobile.png`~`23-industry-dental-mobile.png`·`verification.txt`). README용 최신 스크린샷은 `docs/screenshots/`에 반영.
+
+---
+
+## 10. 라이트·다크 모드 지원 검증 (2026-12-21)
+
+사용자 요청(“라이트모드 다크모드 고려 필요”)에 따라 **라이트 모드 + 다크 모드 완벽 지원**을 추가했습니다. (커밋 `ae94e69` → AWS Amplify 재배포 DeploymentID `xd3t019xgo`, 빌드 13s·배포 6.4s·200 응답 1s)
+
+### 10.1 구현 요약
+- **CSS 변수 시맨틱 테마 (`app/globals.css`)**: `@theme inline`으로 Tailwind 색상을 `--bg`·`--surface`·`--surface-2`·`--surface-3`·`--border`·`--border-strong`·`--text-primary`·`--text-secondary`·`--text-muted`·`--accent`·`--data`·`--pos`·`--neg`·`--warn`·`--violet`·차트(`--chart-grid`·`--chart-axis`·`--chart-label*`·`--chart-cyan` 등)·출처 유형 9종·AI 서피스 6종·히트맵·그림자·오로라까지 전부 변수로 정리. 화면의 하드코딩된 `bg-white/[0.0x]`, `text-cyan-200`, `rgba(255,255,255,…)` 등을 전량 시맨틱 토큰(`bg-fill-1/2/3`, `bg-data-soft`, `text-data-text`, `border-*-line` 등)으로 교체.
+- **라이트 모드(기본)**: `#f8fafc`/`#ffffff` 배경, 1px `#e2e8f0` 보더, 딥 슬레이트 `#0f172a`/`#475569` 텍스트, 인디고 `#4f46e5`·시안 `#0e7490`·에메랄드 `#047857` 포인트의 하이콘트라스트 화이트 SaaS UI(Linear/Vercel/Stripe 톤). 차트·배지·히트맵은 라이트에서도 대비가 유지되도록 별도 색상(예: 75% 히트 셀 = 진한 티얼 + 흰 글씨).
+- **다크 모드**: 기존 `#07080c` 네이비·인디고·시안 UI 값 그대로 유지(`@media screen { html[data-theme="dark"] { … } }`).
+- **테마 전환 UX**: 헤더 우측 `업종별 지도 · 읽는 법 · GenRank.com` 옆에 `☀️ 라이트 / 🌙 다크` 세그먼트 토글(`components/ThemeToggle.tsx`, 모바일에서는 아이콘만). `localStorage['ai-chwijae-note-theme']`에 저장하고, `app/layout.tsx`의 `<head>` 인라인 스크립트가 첫 페인트 전에 저장값 또는 `prefers-color-scheme`를 적용해 **FOUC 0**. 시스템 설정 변경도 저장값이 없을 때만 따라감. `theme-color` 메타도 테마에 맞춰 갱신.
+- **차트·컴포넌트**: SVG 레이더(레이더 링·축·그리드·라벨·점 테두리), 원형 스코어 게이지(트랙·틱 링·숫자·캡션), 4주 순위 추이, 출처 유형 갭 비교 바, 도넛 차트, 스파크라인, AI 서피스 칩(라이트에서는 진한 배경 + 흰 글리프), 히트맵 4단계, 출처 유형 배지, AX 워크벤치 textarea/토스트/드로어, AI 답변 인스펙터 하이라이트(`bg-mark`)까지 CSS 변수 연동.
+- **인쇄**: 다크 변수 블록을 `@media screen` 안에만 두어 `@media print`에서는 항상 라이트 토큰(흰 배경·`#111` 글씨)으로 출력. 헤더·토글·버튼은 `.no-print`로 숨김.
+
+### 10.2 빌드·테스트
+- `npm test`: **15 / 15 통과**
+- `npx tsc --noEmit`: 통과
+- `npm run build`: 통과 (`/`, `/api/search`, `/note/[id]`, `/industry/[key]`, `/icon.svg`, `/_not-found`)
+- `npx @aws-amplifygen3/adapter-nextjs`: `.amplify` 번들 생성 성공
+
+### 10.3 라이브 검증 (https://ai-chwijae-note.amplify.app, DeploymentID `xd3t019xgo`)
+
+| 항목 | 결과 |
+|---|---|
+| 홈 `/` 라이트(시스템 light) | 200 · `html[data-theme=light]` · body `rgb(248, 250, 252)` · 토글 존재 · `출처: GenRank.com` · 넘침 0 · 10px 미만 0 |
+| `🌙 다크` 토글 클릭 | `data-theme=dark` · body `rgb(7, 8, 12)` · `localStorage=dark` · 넘침 0 |
+| 새로고침 후 유지 | `DOMContentLoaded` 시점에 이미 `data-theme=dark`·body `rgb(7, 8, 12)` (FOUC 없음) · `localStorage=dark` |
+| `☀️ 라이트` 다시 클릭 | `data-theme=light` · `localStorage=light` |
+| 유디치과 데모 노트 `/note/42b4…?demo=1` 라이트·다크 | 200 · 게이지 1 · 레이더 1 · 추이 1 · AI 답변 칩 2종 · 인용 도넛 1 · **AX 초안 1,707자 생성**(브랜드 포함) · **JSON-LD(LocalBusiness+FAQPage) 전환** · 저대비 텍스트 0 · 넘침 0 · 10px 미만 0 |
+| 치과 업종 지도 `/industry/services-health-dental?demo=1` 라이트·다크 | 200 · 히트맵 10행 · 질문 인스펙터 2칩 · 저대비 텍스트 0 · 넘침 0 · 10px 미만 0 |
+| 모바일 390×844 (홈·유디치과 노트·업종 지도, 라이트·다크) | 넘침 0 · 10px 미만 0 · 헤더 토글 표시 |
+| 인쇄 에뮬레이션(다크 저장 상태) | body `rgb(255, 255, 255)` · 글씨 `rgb(17, 17, 17)` · 헤더 `display:none` |
+| 콘솔/페이지 오류 · 실패 요청 | **0 · 0** |
+
+스크린샷 24장 + 요약: `work/genrank-2027/evidence/amplify-live-v3/` (`light-01-home-desktop.png` ~ `light-11-mobile-industry.png`, `dark-01-home-desktop.png` ~ `dark-11-mobile-industry.png`, `verification.txt`). README용 대표 스크린샷은 `docs/screenshots/13-landing-light.png`·`14-note-udi-light.png`·`15-note-udi-dark.png`·`16-industry-dental-light.png`.
+
