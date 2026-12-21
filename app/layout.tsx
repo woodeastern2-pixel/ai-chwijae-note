@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: '%s · AI 취재노트',
   },
   description:
-    '가게·브랜드 이름을 넣으면 AI 6곳이 우리를 언급한 답변에서 실제로 인용한 출처·페이지·유형을 해부해, 1위와의 격차와 이번 주에 고칠 페이지 3장, 바로 쓸 수 있는 AX 초안까지 만들어 주는 AI 가시성 대시보드. 출처: GenRank.com 데이터.',
+    '가게·브랜드 이름을 넣으면 AI 6곳이 우리를 언급한 답변에서 실제로 인용한 출처·페이지·유형을 해부하고, 1위·경쟁사와 질문별 1:1 승패와 역전 후보 Top 3를 보여 주는 AI 가시성 대시보드. 실제 페이지 URL을 불러와 AI 가독성(메타·JSON-LD·미언급 질문 커버리지)을 실시간 진단하고, 맞춤 JSON-LD+FAQ 보강 Before→After와 바로 쓸 수 있는 AX 초안까지 만듭니다. 출처: GenRank.com 데이터.',
   applicationName: 'AI 취재노트',
   openGraph: {
     title: 'AI 취재노트 — AI가 우리 가게를 부를 때, 어떤 페이지를 읽었을까',

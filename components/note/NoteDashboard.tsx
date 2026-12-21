@@ -1,12 +1,12 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { NoteReport } from '@/lib/report/buildNote';
 import { buildAxContext, buildCopilotInsight, type CopilotChip } from '@/lib/ax/context';
 import type { DraftTarget } from '@/lib/ax/drafts';
 import { DEMO_MANIFEST } from '@/lib/demo';
-import { dotDate, formatNumber, formatScore, josa, pct, weekLabel } from '@/lib/report/format';
+import { dotDate, formatNumber, formatScore, josa, pct, truncate, weekLabel } from '@/lib/report/format';
 import { typeTotals } from '@/lib/report/rules';
 import { typeHex, typeLabel, typeExample } from '@/lib/genrank/labels';
 import { AttributionBar } from '@/components/AttributionBar';
@@ -30,14 +30,17 @@ import { SourceGapChart } from '@/components/charts/SourceGapChart';
 import { SurfaceCompare } from '@/components/charts/SurfaceCompare';
 import { Sparkline } from '@/components/charts/Sparkline';
 import { DonutChart } from '@/components/charts/DonutChart';
+import { QuestionHeadToHead } from '@/components/QuestionHeadToHead';
+import { PageAuditPanel } from '@/components/PageAuditPanel';
 
-type TabId = 'overview' | 'answers' | 'ax' | 'citations';
+type TabId = 'overview' | 'answers' | 'ax' | 'citations' | 'audit';
 
 const TABS: { id: TabId; icon: string; label: string; sub: string }[] = [
-  { id: 'overview', icon: '📊', label: '한눈에 보기', sub: '차트·1위 갭' },
+  { id: 'overview', icon: '📊', label: '한눈에 보기', sub: '차트·1:1 승패' },
   { id: 'answers', icon: '🤖', label: 'AI 6곳 실제 답변', sub: '응답 인스펙터' },
   { id: 'ax', icon: '✨', label: 'AX 처방 & 초안 생성기', sub: '블로그·FAQ·JSON-LD' },
   { id: 'citations', icon: '🗺️', label: '인용 출처 맵', sub: '도메인·유형' },
+  { id: 'audit', icon: '🔬', label: '내 페이지 진단', sub: '실시간 URL·HTML' },
 ];
 
 const READING_NOTES: { title: string; body: string }[] = [
@@ -114,6 +117,13 @@ function Panel({
 export function NoteDashboard({ report, demo }: { report: NoteReport; demo: boolean }) {
   const [tab, setTab] = useState<TabId>('overview');
   const [axRequest, setAxRequest] = useState<{ target: DraftTarget; nonce: number } | null>(null);
+  const [auditFocus, setAuditFocus] = useState<string | null>(null);
+  const [auditVisited, setAuditVisited] = useState(false);
+
+  // "내 페이지 진단"은 한 번 열면 탭을 오가도 진단 결과를 유지한다(숨김 처리만).
+  useEffect(() => {
+    if (tab === 'audit') setAuditVisited(true);
+  }, [tab]);
 
   const ctx = useMemo(() => buildAxContext(report), [report]);
   const insight = useMemo(() => buildCopilotInsight(ctx), [ctx]);
@@ -168,6 +178,40 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
         .filter((t) => t.responses > 0)
         .sort((a, b) => b.responses - a.responses)
     : [];
+
+  // "내 페이지 진단" 원클릭 칩: 실제 AI 답변이 인용한 URL + 업종 인용 URL (응답 수 많은 순).
+  const auditCitationChips = useMemo(() => {
+    const map = new Map<string, { url: string; label: string; responses: number }>();
+    for (const r of questionResults) {
+      for (const s of r.surfaces) {
+        for (const c of s.citations) {
+          if (!/^https?:\/\//i.test(c.url)) continue;
+          const cur = map.get(c.url);
+          if (cur) cur.responses += 1;
+          else map.set(c.url, { url: c.url, label: c.title ? `${c.domain} — ${truncate(c.title, 24)}` : c.domain, responses: 1 });
+        }
+      }
+    }
+    for (const d of citations?.domains ?? []) {
+      for (const u of d.urls) {
+        if (!/^https?:\/\//i.test(u.url)) continue;
+        const cur = map.get(u.url);
+        if (cur) cur.responses += u.responses;
+        else map.set(u.url, { url: u.url, label: u.title ? `${d.domain} — ${truncate(u.title, 24)}` : d.domain, responses: u.responses });
+      }
+    }
+    return [...map.values()].sort((a, b) => b.responses - a.responses).slice(0, 6);
+  }, [questionResults, citations]);
+
+  const auditQuestions = useMemo(
+    () => questions.map((q) => ({ slug: q.slug, text: q.text, inclusionRate: q.inclusionRate, rankScore: q.rankScore })),
+    [questions],
+  );
+
+  function openAudit(questionText?: string) {
+    setAuditFocus(questionText ?? null);
+    setTab('audit');
+  }
 
   return (
     <div>
@@ -483,6 +527,21 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
               </div>
             )}
 
+            {/* 1:1 question head-to-head vs rank #1 / rival */}
+            <div className="rounded-2xl border border-line bg-surface/40 p-4 sm:p-5">
+              <QuestionHeadToHead
+                ourName={entity.name}
+                ourQuestions={questions}
+                surfaces={surfaces}
+                rival={rival}
+                rivalQuestions={report.rivalQuestions}
+                contenders={report.contenders}
+                demo={demo}
+                onDraft={(slug) => openAx({ kind: 'question', slug })}
+                onAudit={(text) => openAudit(text)}
+              />
+            </div>
+
             {/* action preview */}
             {actions.length > 0 ? (
               <section className="space-y-3">
@@ -585,6 +644,19 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
         ) : null}
 
         {tab === 'ax' ? <AXWorkbench ctx={ctx} initialRequest={axRequest} /> : null}
+
+        {auditVisited ? (
+          <div className={tab === 'audit' ? '' : 'hidden'}>
+            <PageAuditPanel
+              brandName={entity.name}
+              categoryName={category?.name ?? ''}
+              website={entity.website}
+              questions={auditQuestions}
+              citationUrls={auditCitationChips}
+              focusQuestion={auditFocus}
+            />
+          </div>
+        ) : null}
 
         {tab === 'citations' ? (
           <div className="space-y-6">

@@ -13,6 +13,18 @@ export const dynamic = 'force-dynamic';
 
 const FEATURES: { icon: string; tag: string; title: string; body: string }[] = [
   {
+    icon: '🔬',
+    tag: 'Live Audit',
+    title: '실시간 URL AI 가독성 진단 — 우리 페이지를 지금 바로 해부',
+    body: '서버가 실제 페이지 HTML을 불러와(8초 타임아웃·최대 1MB) 메타·JSON-LD(LocalBusiness·FAQPage)·콘텐츠 구조·전화/주소/영업시간/가격 신호를 실측하고, GenRank.com 미언급 질문별 커버리지(⭕/⚠️/❌)와 맞춤 JSON-LD + FAQ 보강 시의 Before→After 점수 상승을 시뮬레이션합니다. 봇이 막으면 HTML 붙여넣기·내장 샘플로 즉시 체험.',
+  },
+  {
+    icon: '⚔️',
+    tag: '1:1 Duel',
+    title: '1위·경쟁사와 질문별 1:1 승패 — 역전 후보 Top 3',
+    body: '같은 업종 질문마다 최근 4주 언급률을 우리 브랜드와 1위(또는 드롭다운으로 고른 경쟁사)가 나란히 비교합니다. 우리가 이긴 질문·비긴 질문·1위만 불린 질문을 걸러 보고, 가장 먼저 뒤집을 질문 Top 3에 바로 초안 생성·페이지 진단을 붙입니다.',
+  },
+  {
     icon: '📊',
     tag: 'Data viz',
     title: 'AI 6곳 언급 레이더 · 스코어 게이지 · 4주 추이',
@@ -254,14 +266,14 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">How it works</p>
-              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl">열자마자 보이는 세 가지</h2>
+              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl">열자마자 보이는 다섯 가지</h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-fg-soft">
               “AI 보고 왔어요”라는 환자를 처음 겪고 Gemini에게 우리 동네 치과를 물어봤다가 1위 병원만 나와서 좌절한 날 여는 도구입니다. 이름을 넣으면 1분 안에, AI가 우리를 말할 때 실제로 어떤
-              페이지를 근거로 대는지와 이번 주에 고칠 페이지 세 가지, 그리고 바로 붙여넣을 초안까지 알려 줍니다.
+              페이지를 근거로 대는지와 이번 주에 고칠 페이지 세 가지, 바로 붙여넣을 초안, 그리고 우리 페이지를 직접 진단해 1위와 질문별로 이기고 지는지를 알려 줍니다.
             </p>
           </div>
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
+          <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((feature, index) => (
               <article key={feature.tag} className="top-highlight relative rounded-2xl border border-line bg-surface/60 p-5">
                 <div className="flex items-center justify-between">
@@ -278,9 +290,9 @@ export default async function HomePage() {
           <blockquote className="mt-5 rounded-2xl border border-line bg-gradient-to-r from-accent/[0.08] to-transparent px-4 py-3 text-[13px] leading-relaxed text-fg-soft">
             <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">한눈에 구조</span>
             <br />
-            브랜드 노트 = <strong className="text-fg">상단 고정 KPI 스코어보드</strong> + <strong className="text-fg">📊 한눈에 보기(차트·1위 갭)</strong> ·{' '}
+            브랜드 노트 = <strong className="text-fg">상단 고정 KPI 스코어보드</strong> + <strong className="text-fg">📊 한눈에 보기(차트·1:1 승패)</strong> ·{' '}
             <strong className="text-fg">🤖 AI 6곳 실제 답변</strong> · <strong className="text-fg">✨ AX 처방 &amp; 초안 생성기</strong> ·{' '}
-            <strong className="text-fg">🗺️ 인용 출처 맵</strong> 4개 탭. 길게 스크롤하지 않고 한 화면 안에서 전환합니다.
+            <strong className="text-fg">🗺️ 인용 출처 맵</strong> · <strong className="text-fg">🔬 내 페이지 진단</strong> 5개 탭. 길게 스크롤하지 않고 한 화면 안에서 전환합니다.
           </blockquote>
         </div>
       </section>

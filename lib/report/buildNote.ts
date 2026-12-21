@@ -31,6 +31,7 @@ import type {
   TrendPoint,
 } from '../genrank/types';
 import { buildActionCards, type ActionCard, type RuleInput, type RuleQuestionResult } from './rules';
+import { rivalQuestionStatsFromOverview, type RivalQuestionStat } from './headToHead';
 
 export interface NoteCategory {
   key: string;
@@ -90,6 +91,14 @@ export interface NoteRival {
   gap: number;
 }
 
+export interface NoteContender {
+  id: string;
+  slug: string;
+  name: string;
+  rank: number;
+  score: number;
+}
+
 export interface NoteReport {
   entity: EntityOverviewResponse['entity'];
   weekStart: string;
@@ -107,6 +116,10 @@ export interface NoteReport {
   ourScore: number | null;
   ourPreviousRank: number | null;
   rival: NoteRival | null;
+  /** 비교 브랜드(1위 또는 다음 순위)의 질문별 4주 통계 — 1:1 승패 비교용. 불러오지 못하면 null. */
+  rivalQuestions: RivalQuestionStat[] | null;
+  /** 같은 업종 상위 경쟁사(자신 제외) — 1:1 비교 드롭다운 후보. */
+  contenders: NoteContender[];
   rankings: CategoryRankingsResponse['rankings'];
   rankingsWeek: string | null;
   totalBrands: number | null;
@@ -325,13 +338,23 @@ export async function buildNote(entityId: string, options: BuildNoteOptions = {}
 
   // Rival's source profile is compared only when our brand is actually named in this category.
   let rivalGraphData: EntityGraphResponse | null = null;
+  let rivalQuestionStats: RivalQuestionStat[] | null = null;
   if (category && rivalRow && hasCategoryMentions) {
+    // Rival graph + rival overview (per-question 4-week stats for the 1:1 question head-to-head) in parallel.
     try {
       const g = await getEntityGraph(rivalRow.id, { ...common, limit: 30 });
       caches.push(g.cache);
       rivalGraphData = g.data;
     } catch (error) {
       warnings.push(`비교 브랜드의 인용 출처를 불러오지 못했습니다${isGenRankError(error) ? ` (${error.code})` : ''}.`);
+    }
+    try {
+      const o = await getEntityOverview(rivalRow.id, common);
+      caches.push(o.cache);
+      rivalQuestionStats = rivalQuestionStatsFromOverview(o.data.questions);
+    } catch {
+      // The 1:1 comparison degrades gracefully (the other tabs do not depend on it).
+      rivalQuestionStats = null;
     }
   }
 
@@ -480,6 +503,11 @@ export async function buildNote(entityId: string, options: BuildNoteOptions = {}
     ourScore,
     ourPreviousRank,
     rival,
+    rivalQuestions: rivalQuestionStats,
+    contenders: rankings
+      .filter((r) => r.id !== entity.id)
+      .slice(0, 8)
+      .map((r) => ({ id: r.id, slug: r.slug, name: r.name, rank: r.rank, score: r.score })),
     rankings,
     rankingsWeek: rankingsData?.week_start ?? null,
     totalBrands: category?.total ?? null,

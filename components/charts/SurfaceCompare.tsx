@@ -1,4 +1,4 @@
-import { shortSurfaceLabel, surfaceHex, surfaceLabel } from '@/lib/genrank/labels';
+import { surfaceHex, surfaceLabel } from '@/lib/genrank/labels';
 import type { NoteSurface } from '@/lib/report/buildNote';
 
 interface SurfaceCompareProps {

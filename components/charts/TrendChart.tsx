@@ -27,7 +27,6 @@ export function TrendChart({ trend, className = '' }: TrendChartProps) {
   const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
   const baseline = padTop + innerH;
   const area = `${line} L${points[points.length - 1].x.toFixed(1)},${baseline} L${points[0].x.toFixed(1)},${baseline} Z`;
-  const last = points[points.length - 1];
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className={`h-auto w-full ${className}`} role="img" aria-label="최근 4개 에디션 순위 추이 차트">
