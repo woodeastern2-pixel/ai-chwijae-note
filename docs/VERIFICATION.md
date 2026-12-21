@@ -137,3 +137,46 @@ seed written: 41 responses, 1208 KB -> data/seed/responses
 스크린샷·요약: `work/genrank-2027/evidence/amplify-live-2026-12-21/` (`01-home-desktop.png` ~ `10-industry-dental-mobile.png`, `live-verification.txt`)
 
 - Vercel 배포: 미사용(대안으로 README에 절차 유지).
+
+---
+
+## 9. UI·AX 전면 리디자인 검증 (2026-12-21)
+
+사용자 피드백(“UI가 구식 신문지 같음 · AX 고려 전혀 없음 · 폰트도 예쁜 걸로 · 레퍼런스 많이 검색”)에 따라 **모던 AI 가시성 대시보드**로 전면 교체했습니다. (커밋 `5722bdf` → AWS Amplify 재배포 DeploymentID `05b6wvk8zr`, 빌드 11s·배포 6.7s, 200 response 1s)
+
+### 9.1 참고한 레퍼런스 (web_search)
+- AI 검색 가시성 대시보드: **Profound**(Visibility Score + 경쟁사 랭킹·Citations 탭·Topic Prioritization 매트릭스), **Peec AI**(KPI 카드·가시성 차트·Top brands·source distribution·recommended actions), **Otterly.AI**(Share of Voice·Gap Analyzer·Citation Tracking), **Scrunch AI**, Zeo Radar(레이더·도넛·게이지), Prefer/GrackerAI(도넛 SoV·Citation source types).
+- UI 톤: **Linear / Vercel** 계열 다크 SaaS(near-black `#08090a`, 1px hairline, indigo/cyan 스포트라이트, 마스크된 그리드, 그라데이션 보더 히어로 카드, bento 그리드, glass nav), “Night Glass” 다크 글래스모피즘(네이비/바이올렛/시안), Ledger 다크 대시보드(모노 숫자·tabular-nums·절제된 액센트).
+- 한글 타이포그래피: **Pretendard Variable**(dynamic unicode-range subset, jsDelivr CDN) + 라틴 디스플레이 **Plus Jakarta Sans** + 라벨·코드 **JetBrains Mono**(Google Fonts, `display=swap`), `@theme` 토큰으로 `font-sans`/`font-display`/`font-mono`, 숫자는 `.tnum`(tabular-nums).
+
+### 9.2 구현 요약
+- **다크 대시보드 UI**: 베이지/신문지 스타일·명조체·굵은 테두리 완전 폐기 → `#07080c` 캔버스, 오로라 글로우 + 마스크 그리드, 글래스 카드, 인디고/시안 포인트. (globals.css·layout.tsx·전 컴포넌트)
+- **SVG 데이터 시각화**: `components/charts/` — ScoreGauge(원형 게이지), RadarChart(6개 AI 언급률 레이더), TrendChart(4주 순위 추이), SourceGapChart(1위 vs 우리 출처 유형 갭 비교 바), SurfaceCompare(AI별 언급 비교), DonutChart(출처 유형 분포), Sparkline(KPI 칩).
+- **AX 액션 워크벤치**: `lib/ax/context.ts`·`lib/ax/drafts.ts`(순수 함수) + `components/AXWorkbench.tsx`. 처방 카드·질문 갭마다 [✨ AI 맞춤 초안 생성] → 네이버 블로그 초안 / 공식 FAQ / JSON-LD(LocalBusiness+FAQPage) / AI 검색 최적화 체크리스트를 실제 수치(커뮤니티·언론 공백, 82cook.com·mdtoday.co.kr 등 1위 인용처, 미언급 질문)로 생성 → 편집 가능 textarea·복사·파일 저장·형식 전환(우측 sticky 패널 / 모바일 바텀 드로어), [📋 프롬프트 복사].
+- **AI 답변 인스펙터**: `components/AIAnswerInspector.tsx` — 질문 전환, 6개 AI 칩 전환, 부른 순위·이름 순서·인용 URL·유형·원문 하이라이트 비교.
+- **AI 코파일럿 인사이트 배너**: `buildCopilotInsight()` — “지금 이 브랜드가 1위를 따라잡으려면 딱 이것부터” + 핵심 수치 칩 + 원클릭 초안 생성.
+- **구조**: 홈 한 화면 히어로(실시간 검색·데모 칩·업종 지도·기능 3줄·유디치과 스냅샷 라이브 미리보기) / 브랜드 노트 = 상단 고정 KPI 스코어보드 + 4탭(`📊 한눈에 보기 (차트·1위 갭)` · `🤖 AI 6곳 실제 답변` · `✨ AX 처방 & 초안 생성기` · `🗺️ 인용 출처 맵`) / 업종 지도 = 랭킹 보드(검색·▲▼NEW 필터·최대 3곳 비교 뷰) + 히트맵·인용 지도·질문 인스펙터 탭.
+- **유지 항목**: `출처: GenRank.com`, `2026-52주 (2026.12.20 에디션) · Methodology 7.2`, 다음 에디션, 신선도 라벨, 빈/오류 상태(업종 미분류·미언급 업종·`MISSING_KEY`/`NOT_FOUND` 오류 패널·loading·not-found), 모바일 390px, 인쇄 CSS.
+
+### 9.3 빌드·테스트
+- `npm test`: **15/15 통과** (기존 format·rules·cache 10 + `tests/ax.test.ts` 5: 초안 결정성·실데이터 반영, JSON-LD 유효성, 질문 타깃·프롬프트, 코파일럿 인사이트, 시드 스냅샷 통합)
+- `npx tsc --noEmit`: 통과 · `npm run build`: 통과 · `npx @aws-amplifygen3/adapter-nextjs`: `.amplify` 번들 생성 성공
+
+### 9.4 헤드리스 Chromium 검증 — 로컬(시드 전용·API 키 없음) & **라이브 https://ai-chwijae-note.amplify.app**
+
+| 항목 | 로컬 | 라이브 |
+|---|---|---|
+| 홈 `/` 1440px: 200 · h1 · `출처: GenRank.com` · 에디션/방법론 · 데모 링크 · 라이브 미리보기 게이지 · 가로 넘침 0 · 10px 미만 0 | ✅ | ✅ |
+| 폰트 로드: `Pretendard Variable`(body) · `Plus Jakarta Sans`(h1) · `JetBrains Mono`(라벨·코드, 400/600 로드) | ✅ | ✅ |
+| 유디치과 데모 노트: 고정 KPI 4+1칩 · 4탭 · 스냅샷 배지 · 인사이트 배너 · 게이지/레이더/추이 SVG · 넘침 0 · 10px 미만 0 | ✅ | ✅ |
+| 🤖 AI 답변 인스펙터: 6칩 · ChatGPT→Claude 전환 시 상세 변경 · 인용 링크 · 질문 2개 전환(서울대병원) | ✅ | ✅ |
+| ✨ AX 워크벤치: 처방 카드 3장 · 초안 생성(1,707자, 브랜드·커뮤니티·82cook.com 포함) · textarea 편집 반영 · 형식 전환(블로그→JSON-LD `FAQPage`+`LocalBusiness`→FAQ `Q1.`→체크리스트 `☐`) · 초안 복사(클립보드 930자·✓ 복사됨) · 프롬프트 복사·토스트 · 질문 갭 버튼 6개 · 질문 초안 생성 | ✅ | ✅ |
+| 🗺️ 인용 출처 맵: 도넛 1개 · 도메인·출처 유형 분포·AI별 취재 경로 | ✅ | ✅ |
+| 업종 지도 `/industry/services-health-dental?demo=1`: KPI 216곳 · 4탭 · 이름 필터(`유디`→1곳) · 2곳 비교 패널 · 히트맵 10행 · 도넛 · 질문 인스펙터 6칩 · 넘침 0 | ✅ | ✅ |
+| 실시간 검색 `리안헤어`: 드롭다운 8건(정확 일치 1 + 지점 7) → 노트 이동 → “GenRank.com API에서 방금 받았습니다 (12. 21. 14:18 KST)” · 미용실 2위 110.5점 · 준오헤어 24.0점 차이 · AI 6/6곳 | — (키 없음) | ✅ |
+| 오류 상태: 존재하지 않는 업종·브랜드 → 오류 코드(`NOT_FOUND`/`MISSING_KEY`) + “다시 시도” | ✅ | ✅ (`NOT_FOUND`) |
+| 미언급(0회) 상태 검증용 시드 사본: 배너 · 인사이트 · 시작 페이지 3장 · 랭킹 · AX 초안(1,602자) · 답변/인용 탭 · 콘솔 오류 0 | ✅ | — |
+| 모바일 390×844: 홈 · 노트(한눈에 보기/답변) · AX 바텀 드로어 · 업종 지도 — 가로 넘침 0 · 10px 미만 0 | ✅ | ✅ |
+| 콘솔/페이지 오류 · 실패 요청 | **0 · 0** | **0 · 0** |
+
+라이브 스크린샷·요약: `work/genrank-2027/evidence/amplify-live-v2/` (`01-home-desktop.png`·`02-home-search.png`·`03-note-live-search.png`·`04-note-udi-overview.png`·`05-note-udi-overview-full.png`·`06-note-udi-answers.png`·`07-note-udi-ax-empty.png`·`08-note-udi-ax-blog.png`·`09-note-udi-ax-checklist.png`·`10-note-udi-ax-question-draft.png`·`11-note-udi-citations.png`·`12-note-snu-answers.png`·`13-industry-dental-ranking.png`·`14-industry-dental-compare.png`·`15-industry-dental-matrix.png`·`16-industry-dental-citations.png`·`17-industry-dental-questions.png`·`18-note-error-state.png`·`19-home-mobile.png`~`23-industry-dental-mobile.png`·`verification.txt`). README용 최신 스크린샷은 `docs/screenshots/`에 반영.

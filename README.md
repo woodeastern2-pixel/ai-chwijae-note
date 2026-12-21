@@ -1,10 +1,12 @@
 # AI 취재노트 — AI가 우리 가게를 부를 때, 어떤 페이지를 읽었을까
 
-> **GenRank.com 개발·영상 공모전 2027 · 개발 트랙 출품작** · GenRank.com API v2 · Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 · 로그인 없음
+> **GenRank.com 개발·영상 공모전 2027 · 개발 트랙 출품작** · GenRank.com API v2 · Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 · Pretendard Variable + Plus Jakarta Sans + JetBrains Mono · 로그인 없음
 
 강서구에서 치과를 운영하는 원장님이 “AI 보고 왔어요”라는 환자를 처음 겪고, Gemini에게 우리 동네 치과를 물어봤다가 1위 병원만 나와서 좌절한 날 여는 도구다. 가게·브랜드 이름을 하나 넣으면 GenRank.com의 인용 출처 데이터를 1분 안에 읽어, AI가 우리 병원을 말할 때 실제로 어떤 페이지를 근거로 대는지(그리고 1위 병원은 어디서 인용되는지)와 이번 주에 고칠 페이지 세 가지를 알려 준다.
 
-지금은 AI에게 물어봐도 “우리 가게가 안 나온다”는 사실만 알 뿐, **왜 안 나오는지·어디를 고쳐야 하는지**를 알 수 없다. AI 취재노트는 그 답을 “AI가 읽은 출처(취재 경로)”에서 찾는다. 브랜드 하나를 열면 ① AI 6곳이 우리를 몇 번 불렀는지, ② 우리를 언급한 답변이 인용한 도메인·유형은 무엇인지, ③ 업종 1위와 무엇이 다른지, ④ 이 업종에서 실제로 많이 인용된 페이지는 어디인지, ⑤ 우리를 부르는 질문과 6곳의 실제 답변·인용은 어떤지, ⑥ 그래서 이번 주에 고칠 페이지 3장은 무엇인지를 한 장의 “주간 취재노트”로 보여 준다.
+지금은 AI에게 물어봐도 “우리 가게가 안 나온다”는 사실만 알 뿐, **왜 안 나오는지·어디를 고쳐야 하는지**를 알 수 없다. AI 취재노트는 그 답을 “AI가 읽은 출처(취재 경로)”에서 찾는다. 브랜드 하나를 열면 ① AI 6곳이 우리를 몇 번 불렀는지, ② 우리를 언급한 답변이 인용한 도메인·유형은 무엇인지, ③ 업종 1위와 무엇이 다른지, ④ 이 업종에서 실제로 많이 인용된 페이지는 어디인지, ⑤ 우리를 부르는 질문과 6곳의 실제 답변·인용은 어떤지, ⑥ 그래서 이번 주에 고칠 페이지 3장은 무엇인지를 보여 준다.
+
+2026-12-21 **UI·AX 전면 리디자인**으로 화면을 모던 AI 가시성 대시보드(다크 · 하이콘트라스트 · 글래스/네온 포인트, Linear/Vercel·Profound/Peec AI 톤)로 바꿨다. 텍스트 나열 대신 **SVG 데이터 시각화**(6개 AI 언급률 레이더 · 원형 스코어 게이지 · 4주 순위 추이 · 1위 vs 우리 출처 유형 갭 바 차트 · 출처 유형 도넛)를 두고, 처방 카드마다 **[✨ AI 맞춤 초안 생성]**으로 네이버 블로그 초안·공식 FAQ·JSON-LD 스키마·AI 검색 최적화 체크리스트를 이 브랜드의 실제 수치로 즉시 만들어 주는 **AX 액션 워크벤치**와 **AI 답변 인스펙터**(6개 AI 칩으로 순위·인용 URL·답변 원문 비교)를 넣었다. 브랜드 노트는 상단 고정 KPI 스코어보드 + 4개 탭(📊 한눈에 보기 · 🤖 AI 6곳 실제 답변 · ✨ AX 처방 & 초안 생성기 · 🗺️ 인용 출처 맵)으로 한 화면 안에서 전환한다.
 
 **배포 주소**: [https://ai-chwijae-note.amplify.app](https://ai-chwijae-note.amplify.app) (AWS Amplify Hosting · `us-east-1`) · 로그인 없이 바로 열립니다.
 
@@ -14,42 +16,61 @@
 
 ## 한 번 눌러 바로 열어 보기 (심사위원용)
 
-홈(`/`)의 **“검색어나 API 키 고민 없이 한 번 눌러 보세요”** 영역에 있는 버튼만 누르면 됩니다. 이 버튼들은 `2026-52주(2026-12-20)` 에디션의 GenRank.com 공개 응답을 저장해 둔 **주간 스냅샷(`data/seed/`)** 으로 열리므로 API 키나 검색어 입력 없이도 즉시 동작합니다(API 호출 0회). 검색창에서 다른 브랜드를 찾으면 서버가 GenRank.com API v2를 실시간으로 읽습니다.
+홈(`/`)의 **“한 번 눌러 바로 열어 보기 — 브랜드별 노트 / 업종별 취재지도”** 영역에 있는 칩만 누르면 됩니다. 이 버튼들은 `2026-52주(2026-12-20)` 에디션의 GenRank.com 공개 응답을 저장해 둔 **주간 스냅샷(`data/seed/`)** 으로 열리므로 API 키나 검색어 입력 없이도 즉시 동작합니다(API 호출 0회). 검색창에서 다른 브랜드를 찾으면 서버가 GenRank.com API v2를 실시간으로 읽습니다.
 
 | 버튼 | 주소 | 보여 주는 것 |
 |---|---|---|
-| **유디치과** (치과 2위) | `/note/42b4fe17-bb5f-47cf-b74a-ddcb6737f80f?demo=1` | 6곳 중 6곳이 부름 · 1위와 출처 유형 비교(커뮤니티·언론 공백) · 질문 속 실제 답변 6곳 · 고칠 페이지 3장 |
-| **서울대학교치과병원** (치과 1위) | `/note/985a9c57-39ac-4444-9259-99c371000639?demo=1` | “우리가 1위입니다 — 2위와 비교” · 부른 AI vs 안 부른 AI(질문 증인) |
-| **준오헤어** (미용실 1위) | `/note/61887c16-3078-4d3f-aab1-24fce6e19c63?demo=1` | 카테고리 4개 중 기본 업종 · AI별 언급(6곳 중 6곳) · 최다 인용 채널 |
+| **유디치과** (치과 2위) | `/note/42b4fe17-bb5f-47cf-b74a-ddcb6737f80f?demo=1` | AI 코파일럿 인사이트 · 스코어 게이지·레이더·4주 추이 · 1위와 출처 유형 갭(커뮤니티·언론 공백) · AI 답변 인스펙터 · ✨ AX 초안 생성기(블로그·FAQ·JSON-LD·체크리스트) |
+| **서울대학교치과병원** (치과 1위) | `/note/985a9c57-39ac-4444-9259-99c371000639?demo=1` | “우리가 1위입니다 — 2위와 비교” · 질문 2개 전환되는 AI 응답 인스펙터 · 질문 증인 |
+| **준오헤어** (미용실 1위) | `/note/61887c16-3078-4d3f-aab1-24fce6e19c63?demo=1` | 카테고리 4개 중 기본 업종 · AI별 언급(6곳 중 6곳) · 최다 인용 채널 · AX 초안 |
 | **컴포즈커피** (카페 및 베이커리 1위) | `/note/2c441e63-29f9-4098-ad0e-30a228c02e07?demo=1` | 카페 업종의 인용처·질문 방어 카드 |
-| **치과 업종 지도** | `/industry/services-health-dental?demo=1` | 순위 Top 10 · AI별 언급 매트릭스 · 인용 출처 지도 · 자주 받는 질문 · 대표 질문 실제 답변 |
+| **치과 업종 지도** | `/industry/services-health-dental?demo=1` | 랭킹 보드(검색·상승/하락 필터·최대 3곳 비교) · AI 언급 히트맵 · 인용 출처 지도 · 질문 & 실제 답변 |
 | **미용실 / 카페 업종 지도** | `/industry/services-beauty-hair?demo=1` · `/industry/places-cafes?demo=1` | 같은 구성의 업종별 취재지도 |
 
-| 유디치과 노트 — 첫 화면 | 이번 주 고칠 페이지 3장 |
+| 유디치과 노트 — 한눈에 보기 (KPI·인사이트·차트) | ✨ AX 처방 & 초안 생성기 |
 |---|---|
-| ![노트 상단](docs/screenshots/03-note-udi-top.png) | ![액션 카드 3장](docs/screenshots/04-note-udi-actions.png) |
+| ![노트 상단](docs/screenshots/03-note-udi-top.png) | ![AX 초안 생성기](docs/screenshots/04-note-udi-ax.png) |
 
-| 업종별 취재지도 (치과) | 모바일 노트 | 검색 드롭다운 |
+| 🤖 AI 6곳 실제 답변 인스펙터 | 🗺️ 인용 출처 맵 |
+|---|---|
+| ![AI 답변 인스펙터](docs/screenshots/05-note-udi-answers.png) | ![인용 출처 맵](docs/screenshots/12-note-udi-citations.png) |
+
+| 업종별 취재지도 (치과) | 비교 뷰 | 검색 드롭다운 |
 |---|---|---|
-| ![업종 지도](docs/screenshots/06-industry-dental.png) | ![모바일 노트](docs/screenshots/08-note-udi-mobile.png) | ![검색](docs/screenshots/10-search-dropdown.png) |
+| ![업종 지도](docs/screenshots/06-industry-dental.png) | ![비교 뷰](docs/screenshots/07-industry-compare.png) | ![검색](docs/screenshots/10-search-dropdown.png) |
+
+| 실시간 검색 (리안헤어 · 라이브 API) | 모바일 노트 (390px) | 모바일 AX 드로어 |
+|---|---|---|
+| ![리안헤어 라이브](docs/screenshots/11-note-live-riahn.png) | ![모바일 노트](docs/screenshots/08-note-udi-mobile.png) | ![모바일 AX](docs/screenshots/09-note-udi-mobile-ax.png) |
 
 전체 노트 한 장: [`docs/screenshots/02-note-udi-full.png`](docs/screenshots/02-note-udi-full.png)
 
-**아직 AI가 모르는 가게**를 검색하면(예: GenRank 지수에 없는 이름) 결과가 비어 있고, 그 자리에서 업종별 취재지도로 안내합니다. 이름은 있지만 아직 어느 업종에도 순위가 없는 가게(예: `리안헤어 계양구청점`)는 **업종 미분류** 화면에서 같은 동네·업종 1위와 인용처로 안내합니다. 브랜드가 업종에 있으나 한 번도 불리지 않은 경우에는 “아직 AI 답변에 이름이 없습니다” 배너와 함께 **이 업종에서 먼저 시작할 페이지 3장**(첫 등록·첫 페이지·첫 질문)을 보여 줍니다.
+**아직 AI가 모르는 가게**를 검색하면(예: GenRank 지수에 없는 이름) 결과가 비어 있고, 그 자리에서 업종별 취재지도로 안내합니다. 이름은 있지만 아직 어느 업종에도 순위가 없는 가게(예: `리안헤어 계양구청점`)는 **업종 미분류** 화면에서 같은 동네·업종 1위와 인용처로 안내합니다. 브랜드가 업종에 있으나 한 번도 불리지 않은 경우에는 “아직 AI 답변에 이름이 없습니다” 배너와 함께 **이 업종에서 먼저 시작할 페이지 3장**(첫 등록·첫 페이지·첫 질문)과 그 처방의 AX 초안을 보여 줍니다.
 
 ---
 
-## 화면 구성 — “한 장의 주간 취재노트”
+## 화면 구성 — 모던 AI 가시성 대시보드 (2026-12-21 리디자인)
 
-1. **표지** — 브랜드 이름, 업종 순위/점수, 최근 4주 언급/질문, 불러준 AI 서비스 수, 4주 순위 추이. 상단에 `출처: GenRank.com · 2026-52주 (2026.12.20 에디션) · Methodology 7.2 · 다음 에디션 2026.12.27 · v7.3` 를 고정 표시하고, 데이터가 스냅샷/캐시/실시간 중 무엇인지 함께 적습니다.
-2. **① AI별 언급** — AI 6곳(가중치 포함)별 언급/질문 막대 + 업종 상위 10곳과 우리를 나란히 둔 **AI별 언급 매트릭스**(우리 행 고정·강조).
-3. **② 근거 지도** — 우리를 언급한 답변이 인용한 도메인 Top 10, 출처 유형 분포(포털·블로그/리뷰·중개/공공기관/언론/커뮤니티…), 같이 불린 브랜드.
-4. **③ 1위와의 격차** — 1위(우리가 1위면 2위)와 출처 유형별 횟수 비교, “1위에게 있고 우리에겐 없는 출처 유형”, 1위만 인용받은 도메인 vs 공통 출처.
-5. **④ 인용된 페이지 · AI별 취재 경로** — 이 업종에서 가장 많이 인용된 사이트와 **페이지 URL·제목**, 출처 유형 분포, AI 서비스별 답변/인용 수·주로 읽는 유형과 도메인.
-6. **⑤ 질문 미리보기** — 업종 측정 질문별 우리 언급률과 AI 6곳의 언급 칩, 우리를 부르는 질문의 **실제 답변 원문·부른 이름 순서·인용 링크**(브랜드명 강조).
-7. **⑥ 이번 주 고칠 페이지 3장** — 규칙 기반 액션 카드 3장. 카드마다 **관찰(Observed, GenRank API 사실)** 과 **추천 행동(This week, 가설)** 을 시각적으로 분리하고, 근거가 된 API 경로와 주차를 적습니다. 하단에 “AI 추천은 품질 평가가 아니며 인과관계를 보장하지 않음” 고정 문구.
+**디자인 톤**: 다크 캔버스(`#07080c`) + 하얀 헤어라인(1px rgba(255,255,255,.08)) + 인디고/시안 포인트, 그리드·오로라 글로우, 글래스 카드. 심사위원이 열자마자 “AI 서비스 같다”고 느끼는 Linear/Vercel·Profound/Peec AI·Otterly.AI류 AI 가시성 대시보드를 참고했습니다. **타이포그래피**: 한글 본문·제목 `Pretendard Variable`(dynamic unicode-range subset, jsDelivr CDN), 라틴 디스플레이·숫자 `Plus Jakarta Sans`, 라벨·코드·숫자 `JetBrains Mono`, 숫자는 `tabular-nums`. 접근성·모바일을 위해 10px 미만 글자는 쓰지 않습니다.
 
-업종 페이지(`/industry/{key}`)는 같은 재료로 **순위 Top 10 · 언급 매트릭스 · 인용 출처 지도 · 자주 받는 질문(질문 랭킹·검색 신호·게이트) · 대표 질문의 실제 답변**을 한 장에 보여 줍니다. 인쇄·PDF 저장을 지원합니다.
+### 홈(`/`) — 한 화면 히어로
+
+- 배지 3개(에디션·방법론·다음 에디션) + 헤드라인 “AI가 우리 가게를 부를 때, 어떤 페이지를 읽었을까?” + 실시간 검색바 + 원클릭 데모 칩 4개 + 업종 지도 3개 + 기능 3줄 요약.
+- 오른쪽 **라이브 미리보기 카드**는 유디치과 스냅샷을 그대로 그린 원형 스코어 게이지 · 4주 언급률 · AI 6곳 막대 · 순위 스파크라인입니다(API 호출 0회).
+
+### 브랜드 노트(`/note/[id]`) — 고정 KPI + 4탭 대시보드
+
+1. **헤더 · 상단 고정 KPI 스코어보드** — 브랜드 이름·업종 탭·에디션 카드·`출처: GenRank.com · 2026-52주 (2026.12.20 에디션) · Methodology 7.2 · 다음 에디션 2026.12.27 · v7.3`·데이터 신선도(스냅샷/캐시/실시간)를 표시하고, 스크롤해도 **업종 순위(변동·스파크라인) · GenRank 점수 · 4주 언급률 · 불러준 AI · 1위 격차**와 4개 탭이 상단에 고정됩니다.
+2. **📊 한눈에 보기 (차트·1위 갭)** — ✨ **AI 코파일럿 인사이트 배너**(“지금 이 브랜드가 1위를 따라잡으려면 딱 이것부터” + 핵심 수치 칩 + 초안 생성 버튼), 원형 **스코어 게이지**(1위 대비 점수), 6개 AI **언급률 레이더**(우리 vs 1위), **4주 순위 추이** 차트, AI별 언급 비교 바, 1위 vs 우리 **출처 유형 갭 비교 바 차트**(우리 0회 유형 강조) + 1위만 인용받은 곳/공통 출처, 고칠 페이지 3장 미리보기, 순위 Top 12.
+3. **🤖 AI 6곳 실제 답변** — **AI 답변 인스펙터**: 질문을 고르고 6개 AI 칩을 누르면 그 AI가 **몇 번째로 우리를 불렀는지**, AI가 부른 이름 순서, **근거로 읽은 페이지 URL·유형**, 답변 원문(브랜드명 강조)을 즉시 비교. 질문별 언급률 카드 + 업종 AI별 언급 히트맵.
+4. **✨ AX 처방 & 초안 생성기** — 규칙 기반 처방 카드 3장(관찰 Observed / 추천 행동 This week 분리)과 질문 갭 목록. 카드마다 **[✨ AI 맞춤 초안 생성]**, **[📋 프롬프트 복사]** 버튼이 있고, 누르면 부족한 출처 유형·1위가 인용된 도메인·미언급 질문을 조합해 **네이버 블로그 초안 / 공식 FAQ 텍스트 / JSON-LD(LocalBusiness+FAQPage) 스키마 / AI 검색 최적화 체크리스트**를 우측 패널(모바일은 바텀 드로어)에서 즉시 생성합니다. 생성문은 편집 가능한 textarea에서 고치고 복사·파일 저장할 수 있으며, API 키가 없는 데모에서도 100% 동작합니다(`lib/ax/` 순수 함수).
+5. **🗺️ 인용 출처 맵** — 우리를 언급한 답변의 출처 도메인 Top 10, 같이 불린 브랜드, 업종 출처 유형 **도넛 차트**, 많이 인용된 사이트·페이지, AI 서비스별 취재 경로.
+
+빈/오류 상태: 업종 미분류 화면, 미언급 업종(0회)의 “아직 AI 답변에 이름이 없습니다” + 시작 페이지 3장 + AX 초안, 오류 코드별 안내 패널(`MISSING_KEY`·`NOT_FOUND`·`RATE_LIMITED`…), `loading.tsx` 스켈레톤, `not-found`/`error` 화면을 모두 유지합니다.
+
+### 업종 지도(`/industry/[key]`) — 랭킹 보드 + 필터/비교 뷰
+
+- 헤더 KPI(순위 브랜드 · 측정 질문 · 지역 질문 · 측정 주) + 4탭: **🏆 랭킹 보드**(Top 3 포디움, 이름 검색 필터, ▲상승/▼하락/NEW 필터, [+ 비교] 최대 3곳 → 점수·변동·AI별 언급률 나란히 비교) · **⚡ AI 언급 히트맵** · **🔗 인용 출처 지도**(도넛·도메인·서피스 경로) · **💬 질문 & 실제 답변**(질문 랭킹 + 대표 질문 AI 응답 인스펙터).
 
 ### “이번 주 고칠 페이지 3장” 규칙 (관찰 → 행동)
 
@@ -128,12 +149,12 @@ npm run dev                     # http://localhost:3000
 
 ```bash
 npm run build && npm start      # 운영 빌드 확인
-npm test                        # 단위 테스트 10개 (node --import tsx --test)
+npm test                        # 단위 테스트 15개 (node --import tsx --test — format·rules·cache·AX 초안/인사이트)
 npm run typecheck               # tsc --noEmit
 GENRANK_API_KEY=... GENRANK_MIN_INTERVAL_MS=2100 npm run prefetch:seed   # 주간 스냅샷 갱신
 ```
 
-**키가 없을 때 동작**: 홈·데모 버튼·업종 지도는 번들 스냅샷으로 열립니다(`저장된 주간 스냅샷으로 열었습니다 · GenRank.com API 호출 없음`). 검색창은 “서버에 API 키가 설정되지 않아 실시간 검색을 할 수 없습니다” 안내와 함께 데모 후보를 보여 주고, 시드에 없는 브랜드 주소는 `MISSING_KEY` 안내 화면이 됩니다.
+**키가 없을 때 동작**: 홈·데모 버튼·업종 지도·AX 초안 생성기는 번들 스냅샷으로 열립니다(`저장된 주간 스냅샷으로 열었습니다 · GenRank.com API 호출 없음`). 검색창은 “서버에 API 키가 설정되지 않아 실시간 검색을 할 수 없습니다” 안내와 함께 데모 후보를 보여 주고, 시드에 없는 브랜드 주소는 `MISSING_KEY` 안내 화면이 됩니다. 웹폰트는 Pretendard Variable(jsDelivr CDN) · Plus Jakarta Sans · JetBrains Mono(Google Fonts)에서 로드하며, CDN이 차단된 환경에서도 시스템 한글 폰트로 자연스럽게 대체됩니다.
 
 ### 환경변수
 
@@ -153,7 +174,7 @@ GENRANK_API_KEY=... GENRANK_MIN_INTERVAL_MS=2100 npm run prefetch:seed   # 주�
 
 ## 배포 — AWS Amplify Hosting (라이브)
 
-**라이브**: <https://ai-chwijae-note.amplify.app> · AWS Amplify Gen3 (`us-east-1`) · 앱 `ai-chwijae-note` · `production` 환경 (DeploymentID `9xtvqb8ytj`)
+**라이브**: <https://ai-chwijae-note.amplify.app> · AWS Amplify Gen3 (`us-east-1`) · 앱 `ai-chwijae-note` · `production` 환경 (2026-12-21 UI·AX 리디자인 배포 DeploymentID `05b6wvk8zr`, 직전 `9xtvqb8ytj`)
 
 - 빌드 설정은 저장소 루트의 `amplify.jsonc`에 있습니다. Next.js 16.5.3은 Amplify의 네이티브 Next.js 어댑터(`npx @aws-amplifygen3/adapter-nextjs`)로 빌드해 `.amplify/`에 출력합니다(`install: npm ci`, `output_directory: .amplify`). `next.config.ts`의 `outputFileTracingIncludes`로 `data/seed/**` 스냅샷이 서버 번들에 포함됩니다.
 - `GENRANK_API_KEY`는 Amplify **secret** 환경변수로 `production`·`preview` 환경에 저장돼 있습니다(콘솔에 값이 다시 보이지 않음). 서버 전용이며 브라우저로 나가지 않습니다.
@@ -167,7 +188,7 @@ aws amplifygen3 var set GENRANK_API_KEY --secret --env production
 aws amplifygen3 var list --env production   # GENRANK_API_KEY=****** 로만 표시
 ```
 
-**라이브 검증(2026-12-21)**: `/` 200 · 데모 버튼 `유디치과` → `/note/42b4…?demo=1` 스냅샷 노트 정상 · 검색 `리안헤어` → 실시간 GenRank API 결과 8건 · `/note/a0e9…` “GenRank.com API에서 방금 받았습니다”(재요청 시 서버 캐시) · `/industry/services-health-dental?demo=1` 200 · 데스크톱(1440px)/모바일(390px) 가로 넘침 0 · 10px 미만 글자 0 · 콘솔 오류 0 · 모든 화면에 `출처: GenRank.com` 표시. 결과·스크린샷: `work/genrank-2027/evidence/amplify-live-2026-12-21/`
+**라이브 검증(2026-12-21, UI·AX 리디자인)**: `/` 200 (다크 대시보드·Pretendard Variable/Plus Jakarta Sans/JetBrains Mono 로드 확인) · 데모 버튼 `유디치과` → `/note/42b4…?demo=1` — 고정 KPI 스코어보드·4탭·게이지/레이더/추이/갭 차트·코파일럿 인사이트 · **AX 초안 생성기**(블로그 1,707자 생성·편집·형식 전환 FAQ/JSON-LD/체크리스트·복사·프롬프트 복사·질문 갭 초안) · **AI 답변 인스펙터**(6칩 전환 ChatGPT→Claude) · 인용 출처 도넛 · 검색 `리안헤어` → 실시간 API 결과 8건 → `/note/a0e9…` “GenRank.com API에서 방금 받았습니다 (12. 21. 14:18 KST)” · `/industry/services-health-dental?demo=1` 랭킹 보드 필터(유디 → 1곳)·2곳 비교 패널·히트맵·인용 지도·질문 인스펙터 · 오류 상태(존재하지 않는 업종/브랜드) · 데스크톱(1440px)/모바일(390px) 가로 넘림 0 · 10px 미만 글자 0 · 콘솔 오류 0 · 모든 화면에 `출처: GenRank.com` 표시. 결과·스크린샷: `work/genrank-2027/evidence/amplify-live-v2/` (`01-home-desktop.png` ~ `23-industry-dental-mobile.png`, `verification.txt`)
 
 ---
 
@@ -191,31 +212,40 @@ aws amplifygen3 var list --env production   # GENRANK_API_KEY=****** 로만 표�
 
 ```
 app/
-  page.tsx                 홈(첫 화면·데모 버튼·업종 지도 입구)
-  note/[id]/page.tsx       브랜드 주간 취재노트 (①~⑥ + 빈/오류 상태)
-  industry/[key]/page.tsx  업종별 취재지도
+  page.tsx                 홈(한 화면 히어로·검색바·데모 칩·업종 지도·기능 3줄·라이브 미리보기)
+  note/[id]/page.tsx       브랜드 주간 취재노트 호스트 (NoteDashboard·빈/오류 상태)
+  industry/[key]/page.tsx  업종별 취재지도 호스트 (IndustryDashboard)
   api/search/route.ts      검색 프록시(서버 전용 키, 실패 시 데모 후보 폴백)
   layout.tsx · globals.css · error/loading/not-found
-components/                검색창·매트릭스·출처 목록·유형 비교·질문 답변·액션 카드 등 UI
+components/
+  note/NoteDashboard.tsx   고정 KPI 스코어보드 + 4탭(한눈에 보기·AI 답변·AX·인용 출처 맵)
+  IndustryDashboard.tsx    랭킹 보드(검색·필터·비교)·히트맵·인용 출처·질문 탭
+  AIAnswerInspector.tsx    AI 6곳 실제 답변 인스펙터 (AI 칩 전환·순위·인용 URL·원문)
+  AXWorkbench.tsx          AX 처방 카드 · 맞춤 초안 생성 패널(편집·복사·저장·드로어)
+  charts/                  SVG 차트 — ScoreGauge · RadarChart · TrendChart · SourceGapChart · SurfaceCompare · DonutChart · Sparkline
+  SearchBox · SurfaceMatrix · CitationDomains · RankingsTable · SourceList 등 UI
 lib/
   genrank/
     types.ts               GenRank API v2 응답 타입
     cache.ts               캐시 키·메모리/디스크/시드 레이어
     client.ts              ETag·429·stale·타임아웃 처리 (서버 전용)
     api.ts                 엔드포인트 함수 + TTL
-    labels.ts              출처 유형·서피스·의도 한국어 라벨
+    labels.ts              출처 유형·서피스·의도 한국어 라벨·다크 팔레트 색상
   report/
     buildNote.ts           브랜드 노트 데이터 조립(병렬 호출·실패 격리)
     buildIndustry.ts       업종 지도 데이터 조립
     rules.ts               “이번 주 고칠 페이지 3장” 규칙 엔진(순수 함수)
     format.ts              주차 라벨(2026-52주)·날짜·숫자·조사 처리
     edition.ts             최신 에디션·방법론 정보
+  ax/
+    context.ts             AX 문맥·AI 코파일럿 인사이트 (순수 함수)
+    drafts.ts              블로그 초안·FAQ·JSON-LD·체크리스트·프롬프트 생성기 (순수 함수)
   demo.ts                  데모 스냅샷 매니페스트 로더
 data/seed/                 주간 스냅샷(응답 41개 + manifest.json)
 scripts/prefetch-seed.ts   스냅샷 갱신 스크립트
 amplify.jsonc              AWS Amplify Gen3 빌드 설정 (Next.js 어댑터 → .amplify)
-tests/                     단위 테스트(format·rules·cache)
-docs/screenshots/          README용 스크린샷
+tests/                     단위 테스트(format·rules·cache·ax 15개)
+docs/screenshots/          README용 스크린샷 (라이브 최신 UI)
 docs/VERIFICATION.md       검증 로그
 ```
 
@@ -225,11 +255,11 @@ docs/VERIFICATION.md       검증 로그
 
 | 항목 | 대응 | 확인 지점 |
 |---|---|---|
-| **데이터 활용 (25)** | GenRank.com 데이터를 빼면 성립하지 않음. 인용 출처(도메인·유형·페이지·서피스)·서피스별 언급·질문별 실제 답변·주간 순위 추이를 **한 판단으로 엮음**. 모든 숫자·순위는 같은 주 API 응답 그대로, 측정 주·방법론·`출처: GenRank.com` 고정 표기 | `lib/genrank/api.ts`, `lib/report/buildNote.ts`, 각 섹션 푸터의 API 경로 |
-| **문제와 사용자 (20)** | README 첫 문단의 강서구 치과 원장 사례. 첫 화면에 검색창 하나와 “무엇을 하는 서비스인지” 한 문장. 매주 일요일 새 에디션 = 다시 열 이유(4주 순위 추이·주간 변화 카드·이번 주 고칠 3장) | `app/page.tsx`, `app/note/[id]/page.tsx` |
-| **완성도 (25)** | 검색→노트→액션 카드까지 한 흐름, 로그인 없음. 빈 결과(미등재 브랜드·업종 미분류·미언급 업종)·`loading.tsx` 스켈레톤·`error.tsx`·코드별 오류 안내·부분 실패 격리. 모바일 390px에서 가로 넘침 0·10px 미만 글자 0(헤드리스 Chromium 실측) | `docs/VERIFICATION.md` |
-| **독창성 (20)** | “AI 추천의 인용 출처(취재 경로)”를 해부하는 **출처 해부 리포트**. 순위표·대시보드·챗봇 형식이 아니며, “질문 증인(같은 질문에서 부른 AI와 안 부른 AI가 읽은 곳이 다르다)” 같은 이 서비스만의 관찰 카드를 제공 | `lib/report/rules.ts` |
-| **기술 품질 (10)** | 읽히는 계층 구조(엔드포인트/캐시/조립/규칙/UI 분리), 주차별 캐시·ETag·429 백오프로 호출 한도 내 운용, 서버 전용 키, 공개 응답 스냅샷으로 키 없는 데모, 단위 테스트 10개, 12/21 첫 커밋부터 의미 있는 커밋 이력 | `tests/`, `docs/VERIFICATION.md`, git log |
+| **데이터 활용 (25)** | GenRank.com 데이터를 빼면 성립하지 않음. 인용 출처(도메인·유형·페이지·서피스)·서피스별 언급·질문별 실제 답변·주간 순위 추이를 **SVG 레이더·게이지·추이·갭 차트**와 **AI 답변 인스펙터**, **AX 초안 생성기**(모든 초안 문장이 실제 수치·도메인·질문에서 조합)로 한 판단으로 엮음. 모든 숫자·순위는 같은 주 API 응답 그대로, 측정 주·방법론·`출처: GenRank.com` 고정 표기 | `lib/genrank/api.ts`, `lib/report/buildNote.ts`, `lib/ax/`, 각 섹션 푸터의 API 경로 |
+| **문제와 사용자 (20)** | README 첫 문단의 강서구 치과 원장 사례. 첫 화면에 검색창 하나와 라이브 미리보기 카드로 “무엇을 하는 서비스인지” 즉시 전달. 매주 일요일 새 에디션 = 다시 열 이유(4주 추이·주간 변화 카드·이번 주 고칠 3장·초안 재생성) | `app/page.tsx`, `components/note/NoteDashboard.tsx` |
+| **완성도 (25)** | 검색→노트→차트→처방→**초안 생성·복사**까지 한 흐름, 로그인 없음. 빈 결과(미등재 브랜드·업종 미분류·미언급 업종)·`loading.tsx` 스켈레톤·`error.tsx`·코드별 오류 안내·부분 실패 격리. 모바일 390px에서 가로 넘침 0·10px 미만 글자 0(헤드리스 Chromium 실측), 모바일 AX 드로어 | `docs/VERIFICATION.md` |
+| **독창성 (20)** | “AI 추천의 인용 출처(취재 경로)”를 해부하는 **출처 해부 대시보드** + 처방에서 끝나지 않고 **실제 문서(블로그·FAQ·JSON-LD·체크리스트)까지 생성하는 AX 워크벤치**. “질문 증인(같은 질문에서 부른 AI와 안 부른 AI가 읽은 곳이 다르다)” 같은 이 서비스만의 관찰 카드 | `lib/report/rules.ts`, `lib/ax/`, `components/AXWorkbench.tsx` |
+| **기술 품질 (10)** | 읽히는 계층 구조(엔드포인트/캐시/조립/규칙/AX 생성기/UI 분리), 주차별 캐시·ETag·429 백오프로 호출 한도 내 운용, 서버 전용 키, 공개 응답 스냅샷으로 키 없는 데모, 단위 테스트 15개(AX 초안·JSON-LD 유효성 포함), 12/21 첫 커밋부터 의미 있는 커밋 이력 | `tests/`, `docs/VERIFICATION.md`, git log |
 
 **제출 체크리스트**: ✅ 배포 후 로그인 없이 열림 — 라이브 <https://ai-chwijae-note.amplify.app> 검증(`/`·데모 노트·실시간 검색·업종 지도·모바일/데스크톱 콘솔 오류 0) · ✅ GitHub 공개 저장소·대회 기간 커밋 이력 · ✅ README 첫 문단(누가·언제·왜) · ✅ 화면에 `출처: GenRank.com`·측정 주·방법론 · ✅ 키 없음(`.env.example`만) · ✅ README대로 로컬 실행 · ✅ 빈 결과·오류 화면 · ✅ 모바일 확인 · ✅ 배포 URL — AWS Amplify <https://ai-chwijae-note.amplify.app> · ⬜ 인기상용 소개 게시물 주소 3개.
 
@@ -239,7 +269,7 @@ docs/VERIFICATION.md       검증 로그
 
 - **출처 표기**: 모든 페이지 하단·노트 상단에 `출처: GenRank.com`(링크) + 측정 주(예: `2026-52주 · 2026.12.20 에디션`) + 방법론 버전(`Methodology 7.2`) + 다음 에디션 예고.
 - **왜곡 금지**: API 값을 변형·재가중하지 않고 그대로 제시하며, 점수는 “같은 업종·같은 주 안에서만” 비교하라고 화면에 명시합니다. 오래된 응답은 응답 자체의 주차를 함께 표시하고, 스냅샷/캐시/실시간 여부를 라벨로 구분합니다.
-- **품질 평가 아님**: “AI 서비스 6곳이 같은 질문에 답한 내용을 정리한 순위이며 품질·판매 순위가 아님”, “관찰은 사실·추천 행동은 가설이며 인과관계를 보장하지 않음”, “GenRank.com은 어떤 브랜드도 보증하지 않음” 고정 문구. 특정 경쟁 브랜드를 깎는 표현 없이 인용 횟수·유형 같은 관찰만 비교합니다.
+- **품질 평가 아님**: “AI 서비스 6곳이 같은 질문에 답한 내용을 정리한 순위이며 품질·판매 순위가 아님”, “관찰은 사실·추천 행동과 생성된 초안은 가설이며 인과관계를 보장하지 않음”, “GenRank.com은 어떤 브랜드도 보증하지 않음” 고정 문구. 특정 경쟁 브랜드를 깎는 표현 없이 인용 횟수·유형 같은 관찰만 비교합니다.
 - **수집 방식**: 사이트 화면 스크래핑 없음. 모든 데이터는 API v2 GET만 사용하며, 전체 인덱스가 아니라 요청된 브랜드·업종만 읽습니다. 데이터 보관·제품 내 사용은 약관 §3 허용 범위 안에서 합니다.
 - **키 관리**: 키는 서버 환경변수로만 사용, 저장소·브라우저·로그·스냅샷에 없습니다. 다른 사람과 공유하거나 다계정으로 한도를 우회하지 않습니다.
 - **AI 코딩 도구 사용 고지**: 설계·구현·테스트·문서 작성을 AI 코딩 어시스턴트(Pickle)와 함께 진행했습니다. 데이터 정확성은 실제 GenRank.com API 응답, 단위 테스트, 헤드리스 Chromium 검증으로 확인했습니다.
