@@ -1,0 +1,235 @@
+# AI 취재노트 — AI가 우리 가게를 부를 때, 어떤 페이지를 읽었을까
+
+> **GenRank.com 개발·영상 공모전 2027 · 개발 트랙 출품작** · GenRank.com API v2 · Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 · 로그인 없음
+
+강서구에서 치과를 운영하는 원장님이 “AI 보고 왔어요”라는 환자를 처음 겪고, Gemini에게 우리 동네 치과를 물어봤다가 1위 병원만 나와서 좌절한 날 여는 도구다. 가게·브랜드 이름을 하나 넣으면 GenRank.com의 인용 출처 데이터를 1분 안에 읽어, AI가 우리 병원을 말할 때 실제로 어떤 페이지를 근거로 대는지(그리고 1위 병원은 어디서 인용되는지)와 이번 주에 고칠 페이지 세 가지를 알려 준다.
+
+지금은 AI에게 물어봐도 “우리 가게가 안 나온다”는 사실만 알 뿐, **왜 안 나오는지·어디를 고쳐야 하는지**를 알 수 없다. AI 취재노트는 그 답을 “AI가 읽은 출처(취재 경로)”에서 찾는다. 브랜드 하나를 열면 ① AI 6곳이 우리를 몇 번 불렀는지, ② 우리를 언급한 답변이 인용한 도메인·유형은 무엇인지, ③ 업종 1위와 무엇이 다른지, ④ 이 업종에서 실제로 많이 인용된 페이지는 어디인지, ⑤ 우리를 부르는 질문과 6곳의 실제 답변·인용은 어떤지, ⑥ 그래서 이번 주에 고칠 페이지 3장은 무엇인지를 한 장의 “주간 취재노트”로 보여 준다.
+
+**배포 주소**: _[LIVE URL — 아래 “Vercel 배포” 3단계 후 기입]_ · 로그인 없이 바로 열립니다.
+
+![AI 취재노트 첫 화면](docs/screenshots/01-landing.png)
+
+---
+
+## 한 번 눌러 바로 열어 보기 (심사위원용)
+
+홈(`/`)의 **“검색어나 API 키 고민 없이 한 번 눌러 보세요”** 영역에 있는 버튼만 누르면 됩니다. 이 버튼들은 `2026-52주(2026-12-20)` 에디션의 GenRank.com 공개 응답을 저장해 둔 **주간 스냅샷(`data/seed/`)** 으로 열리므로 API 키나 검색어 입력 없이도 즉시 동작합니다(API 호출 0회). 검색창에서 다른 브랜드를 찾으면 서버가 GenRank.com API v2를 실시간으로 읽습니다.
+
+| 버튼 | 주소 | 보여 주는 것 |
+|---|---|---|
+| **유디치과** (치과 2위) | `/note/42b4fe17-bb5f-47cf-b74a-ddcb6737f80f?demo=1` | 6곳 중 6곳이 부름 · 1위와 출처 유형 비교(커뮤니티·언론 공백) · 질문 속 실제 답변 6곳 · 고칠 페이지 3장 |
+| **서울대학교치과병원** (치과 1위) | `/note/985a9c57-39ac-4444-9259-99c371000639?demo=1` | “우리가 1위입니다 — 2위와 비교” · 부른 AI vs 안 부른 AI(질문 증인) |
+| **준오헤어** (미용실 1위) | `/note/61887c16-3078-4d3f-aab1-24fce6e19c63?demo=1` | 카테고리 4개 중 기본 업종 · AI별 언급(6곳 중 6곳) · 최다 인용 채널 |
+| **컴포즈커피** (카페 및 베이커리 1위) | `/note/2c441e63-29f9-4098-ad0e-30a228c02e07?demo=1` | 카페 업종의 인용처·질문 방어 카드 |
+| **치과 업종 지도** | `/industry/services-health-dental?demo=1` | 순위 Top 10 · AI별 언급 매트릭스 · 인용 출처 지도 · 자주 받는 질문 · 대표 질문 실제 답변 |
+| **미용실 / 카페 업종 지도** | `/industry/services-beauty-hair?demo=1` · `/industry/places-cafes?demo=1` | 같은 구성의 업종별 취재지도 |
+
+| 유디치과 노트 — 첫 화면 | 이번 주 고칠 페이지 3장 |
+|---|---|
+| ![노트 상단](docs/screenshots/03-note-udi-top.png) | ![액션 카드 3장](docs/screenshots/04-note-udi-actions.png) |
+
+| 업종별 취재지도 (치과) | 모바일 노트 | 검색 드롭다운 |
+|---|---|---|
+| ![업종 지도](docs/screenshots/06-industry-dental.png) | ![모바일 노트](docs/screenshots/08-note-udi-mobile.png) | ![검색](docs/screenshots/10-search-dropdown.png) |
+
+전체 노트 한 장: [`docs/screenshots/02-note-udi-full.png`](docs/screenshots/02-note-udi-full.png)
+
+**아직 AI가 모르는 가게**를 검색하면(예: GenRank 지수에 없는 이름) 결과가 비어 있고, 그 자리에서 업종별 취재지도로 안내합니다. 이름은 있지만 아직 어느 업종에도 순위가 없는 가게(예: `리안헤어 계양구청점`)는 **업종 미분류** 화면에서 같은 동네·업종 1위와 인용처로 안내합니다. 브랜드가 업종에 있으나 한 번도 불리지 않은 경우에는 “아직 AI 답변에 이름이 없습니다” 배너와 함께 **이 업종에서 먼저 시작할 페이지 3장**(첫 등록·첫 페이지·첫 질문)을 보여 줍니다.
+
+---
+
+## 화면 구성 — “한 장의 주간 취재노트”
+
+1. **표지** — 브랜드 이름, 업종 순위/점수, 최근 4주 언급/질문, 불러준 AI 서비스 수, 4주 순위 추이. 상단에 `출처: GenRank.com · 2026-52주 (2026.12.20 에디션) · Methodology 7.2 · 다음 에디션 2026.12.27 · v7.3` 를 고정 표시하고, 데이터가 스냅샷/캐시/실시간 중 무엇인지 함께 적습니다.
+2. **① AI별 언급** — AI 6곳(가중치 포함)별 언급/질문 막대 + 업종 상위 10곳과 우리를 나란히 둔 **AI별 언급 매트릭스**(우리 행 고정·강조).
+3. **② 근거 지도** — 우리를 언급한 답변이 인용한 도메인 Top 10, 출처 유형 분포(포털·블로그/리뷰·중개/공공기관/언론/커뮤니티…), 같이 불린 브랜드.
+4. **③ 1위와의 격차** — 1위(우리가 1위면 2위)와 출처 유형별 횟수 비교, “1위에게 있고 우리에겐 없는 출처 유형”, 1위만 인용받은 도메인 vs 공통 출처.
+5. **④ 인용된 페이지 · AI별 취재 경로** — 이 업종에서 가장 많이 인용된 사이트와 **페이지 URL·제목**, 출처 유형 분포, AI 서비스별 답변/인용 수·주로 읽는 유형과 도메인.
+6. **⑤ 질문 미리보기** — 업종 측정 질문별 우리 언급률과 AI 6곳의 언급 칩, 우리를 부르는 질문의 **실제 답변 원문·부른 이름 순서·인용 링크**(브랜드명 강조).
+7. **⑥ 이번 주 고칠 페이지 3장** — 규칙 기반 액션 카드 3장. 카드마다 **관찰(Observed, GenRank API 사실)** 과 **추천 행동(This week, 가설)** 을 시각적으로 분리하고, 근거가 된 API 경로와 주차를 적습니다. 하단에 “AI 추천은 품질 평가가 아니며 인과관계를 보장하지 않음” 고정 문구.
+
+업종 페이지(`/industry/{key}`)는 같은 재료로 **순위 Top 10 · 언급 매트릭스 · 인용 출처 지도 · 자주 받는 질문(질문 랭킹·검색 신호·게이트) · 대표 질문의 실제 답변**을 한 장에 보여 줍니다. 인쇄·PDF 저장을 지원합니다.
+
+### “이번 주 고칠 페이지 3장” 규칙 (관찰 → 행동)
+
+| 카드 | 관찰하는 것 | 추천 행동 |
+|---|---|---|
+| 출처 공백 (`source-gap`) | 1위를 부른 답변에는 있는데 우리 답변에는 0회인 출처 유형 | 그 유형 사이트에 우리 가게 정보가 최신인지 확인 |
+| 최다 인용 채널 (`channel`) | 1위와 우리의 도메인별 인용 격차가 가장 큰 인기 인용처(+예시 페이지) | 유형에 맞게 등록·수정·블로그 글·공식 채널 점검 |
+| 서피스 공백 (`surface-gap`) | 6곳 중 한 번도 우리를 부르지 않은 AI와 그 AI가 주로 읽은 도메인 | 그 도메인에 정보·후기 보강 |
+| 질문 증인/방어/공백 (`question-*`) | 같은 질문에서 우리를 부른 AI와 안 부른 AI가 인용한 도메인 차이 / 6곳 모두 부른 경우 1위 방어 / 일부 서피스만 부른 질문 | 안 부른 AI가 읽는 곳·인용된 페이지의 사실 정보(가격·항목·위치·후기)를 최신으로 |
+| 제3자 출처 (`third-party`) | 우리 인용의 절반 이상이 ‘기타(지역·자사)’ 유형인데 1위는 제3자 출처가 더 많음 | 지도·리뷰·공공·언론 등 제3자 페이지 정보 정리 |
+| 질문 커버리지 (`question-coverage`) | 업종 질문 중 우리가 등장한 질문 수와 가장 비중 있는 미등장 질문 | 그 질문에 답하는 소개·FAQ 페이지 작성 |
+| 인용된 페이지 (`citation-pages`) | 업종에서 많이 인용된 페이지 Top 3 | 그 페이지가 답하는 질문에 우리 정보가 들어갈 자리 확인 |
+| 주간 변화 (`trend`) | 지난 에디션 대비 순위 변동 | 상승 유지/하락 원인 질문 확인 |
+| **아직 안 불리는 가게** (`start-register`·`start-page`·`start-question`) | 업종 답변의 인용 유형 분포·최다 인용 사이트·질문 랭킹 | 먼저 등록할 유형, 정보를 채울 사이트, 공략할 질문 |
+
+모든 문장은 API가 준 숫자로만 만들며, 같은 입력이면 같은 카드가 나오는 **순수 함수**(`lib/report/rules.ts`)라 단위 테스트로 고정해 두었습니다.
+
+---
+
+## 왜 GenRank.com 데이터 없으면 이 서비스가 성립하지 않는가
+
+- **브랜드별 인용 출처**(`/entities/{id}/graph` → 도메인·유형·답변 수·관여 서피스 수, `/entities/{id}/overview` → 카테고리·질문별 AI 통계·추세)는 GenRank.com API에만 있는 데이터입니다. 네이버·구글 언급량 같은 다른 무료 소스로도 “AI가 이 브랜드를 말할 때 인용한 곳”은 알 수 없습니다.
+- **업종별 페이지 인용**(`/categories/{key}/citations` → 도메인·페이지 URL·출처 유형 9종·서피스별 `by_model`), **서피스별 언급표**(`/categories/{key}/matrix`), **질문별 실제 답변과 인용**(`/questions/{slug}/results`)을 함께 엮어 “1위와 우리의 격차 → 어떤 페이지가 빠졌는가 → 이번 주에 무엇을 고칠까”라는 판단을 만듭니다.
+- 화면의 모든 숫자·순위·인용은 같은 주 API 응답에서 나오며, 어느 화면에서도 측정 주와 방법론 버전, `출처: GenRank.com`을 함께 표시합니다.
+
+---
+
+## GenRank.com API v2 활용 구조
+
+Base `https://www.genrank.com/api/v2` · 모든 요청에 `language=ko` · `Authorization: Bearer $GENRANK_API_KEY` (서버에서만).
+
+| 화면 단계 | 엔드포인트 | 캐시 |
+|---|---|---|
+| 브랜드 찾기(검색창) | `/entities/search?q=&limit=8` | 24시간 |
+| 한 방에 개요 | `/entities/{id}/overview` | 6시간(주간 에디션) |
+| 우리 브랜드 근거 출처 | `/entities/{id}/graph?limit=30` | 6시간 |
+| 1위(비교 브랜드) 근거 출처 | `/entities/{id}/graph?limit=30` | 6시간 |
+| 업종 순위·1위 | `/categories/{key}/rankings?limit=12` | 6시간 |
+| 업종 인용 출처·페이지 | `/categories/{key}/citations?limit=30&urls=3` | 6시간 |
+| AI별 언급표(우리 행 고정) | `/categories/{key}/matrix?limit=10&pin={id}` | 6시간 |
+| 업종 질문·질문 랭킹 | `/categories/{key}/questions?limit=60` | 6시간 |
+| 질문별 실제 답변 | `/questions/{slug}/results` (우리가 불린 상위 2개 질문) | 6시간 |
+| 카테고리 트리·방법론 | `/categories?limit=1000` · `/methodology` | 24시간 |
+| 에디션·런 상태 | `/runs?weeks=2` | 1시간 |
+
+새 브랜드 1건 노트 ≈ **10회 호출**(업종·질문 데이터는 공유 캐시). 같은 브랜드를 다시 열면 캐시에서 즉시(실측 0.03초) 나오고 호출은 늘지 않습니다. 전체 인덱스를 긁어 저장하지 않고 **요청한 브랜드·업종만 온디맨드로** 읽습니다(데모용 4개 브랜드·3개 업종 스냅샷은 공개 응답을 그대로 보관한 것).
+
+### 캐시 · 한도 · 오류 처리 (`lib/genrank/`)
+
+- **3단 캐시**: 메모리 → 디스크(`./.cache/genrank`, Vercel에서는 `/tmp/genrank-cache`) → 번들 스냅샷(`data/seed/responses`, 읽기 전용) → 네트워크.
+- **ETag 재검증**: 신선도(TTL)가 지나면 `If-None-Match`로 다시 묻고, `304`면 저장본을 그대로 쓰며 시각만 갱신합니다.
+- **429**: 바로 재시도하지 않습니다(재시도는 거절되며 분당 한도에 카운트됨). `Retry-After` 헤더·`retry_after_seconds`·`retry_at`을 읽어 (a) 저장본이 있으면 저장본을 “지연 응답” 안내와 함께 보여 주고, (b) 없으면 남은 초를 알려 주는 오류 화면을 띄웁니다. `QUOTA_EXCEEDED`는 일·월 한도 소진을 구분해 안내합니다.
+- **503/타임아웃/네트워크 오류**: 저장본(최대 30일, GenRank 자체 stale 정책과 동일) → 스냅샷 → 오류 화면 순. `X-GenRank-Stale` 헤더는 응답 신선도 표시에 반영합니다.
+- **404/410/400**: 오래된 복사본으로 가리지 않고 그대로 드러냅니다.
+- **엔티티 병합 301**: `redirect: 'follow'`로 이동하며 응답의 최종 엔티티를 사용합니다.
+- **한도 예의**: `GENRANK_MIN_INTERVAL_MS`로 시드 수집 시 2.1초 간격(30회/분 이하)을 강제, `prefetch-seed`는 41회 호출로 4개 브랜드·3개 업종을 채웁니다. 오늘 사용량은 101/1,000(월 100/10,000)입니다.
+- **키 비노출**: 키는 `process.env.GENRANK_API_KEY`로만 읽고 브라우저로 전달되지 않습니다. `.env*`·`.cache/`는 `.gitignore`, `prefetch-seed`는 시드 복사 전에 키 문자열 포함 여부를 검사해 거부합니다. 화면·문서·커밋 어디에도 키 원문이 없습니다.
+
+---
+
+## 실행 방법
+
+요구 사항: Node.js 20.9 이상(개발·검증은 24.24.0), npm.
+
+```bash
+git clone https://github.com/woodeastern2-pixel/ai-chwijae-note.git
+cd ai-chwijae-note
+npm install
+
+# 선택: 실시간 검색·새 브랜드 노트용 키 (없어도 데모 스냅샷 버튼은 그대로 동작)
+cp .env.example .env.local      # GENRANK_API_KEY=grk_... 입력
+# 키 발급(무료): https://www.genrank.com/api-key
+
+npm run dev                     # http://localhost:3000
+```
+
+```bash
+npm run build && npm start      # 운영 빌드 확인
+npm test                        # 단위 테스트 10개 (node --import tsx --test)
+npm run typecheck               # tsc --noEmit
+GENRANK_API_KEY=... GENRANK_MIN_INTERVAL_MS=2100 npm run prefetch:seed   # 주간 스냅샷 갱신
+```
+
+**키가 없을 때 동작**: 홈·데모 버튼·업종 지도는 번들 스냅샷으로 열립니다(`저장된 주간 스냅샷으로 열었습니다 · GenRank.com API 호출 없음`). 검색창은 “서버에 API 키가 설정되지 않아 실시간 검색을 할 수 없습니다” 안내와 함께 데모 후보를 보여 주고, 시드에 없는 브랜드 주소는 `MISSING_KEY` 안내 화면이 됩니다.
+
+### 환경변수
+
+| 이름 | 필수 | 설명 |
+|---|---|---|
+| `GENRANK_API_KEY` | 실시간 기능에 필요 | GenRank.com API v2 키. 서버 전용(`NEXT_PUBLIC_` 금지). 없으면 스냅샷 전용 모드 |
+| `GENRANK_CACHE_DIR` | 선택 | 디스크 캐시 위치. 기본 `./.cache/genrank`, Vercel에서는 자동으로 `/tmp/genrank-cache` |
+| `GENRANK_SEED_DIR` | 선택 | 스냅샷 디렉토리 오버라이드(검증용). 기본 `./data/seed/responses` |
+| `GENRANK_MIN_INTERVAL_MS` | 선택 | 업스트림 요청 최소 간격(ms). 기본 0(끄기). 시드 수집 시 2100 사용 |
+| `GENRANK_API_BASE` | 선택 | API 베이스 URL 오버라이드(기본 `https://www.genrank.com/api/v2`) |
+
+### 주간 스냅샷 갱신
+
+매주 일요일 새 에디션이 나오면 `npm run prefetch:seed`로 `data/seed/`를 다시 채웁니다. 스크립트는 `.cache/genrank`를 비우고 실제 엔드포인트 함수로 4개 데모 브랜드 + 3개 업종을 읽은 뒤, 캐시된 응답을 `data/seed/responses/<hash>.json`으로 복사하고 `data/seed/manifest.json`(데모 브랜드·업종 목록)을 갱신합니다. 스냅샷에는 `weekStart`·`methodologyVersion`이 그대로 들어 있어 화면 표기가 자동으로 새 주차로 바뀝니다.
+
+---
+
+## Vercel 배포 (무료 Hobby)
+
+이 작업 환경에는 Vercel 계정 자격이 없어(로그인 필요) 배포 자체는 마치지 못했고, 운영 빌드 `next start`로 키 없이/키 있게 두 모드를 모두 검증했습니다. 아래 3단계면 끝납니다.
+
+1. <https://vercel.com/new> → GitHub `woodeastern2-pixel/ai-chwijae-note` **Import** (Framework: Next.js 자동 감지, Install `npm install`, Build `next build`).
+2. **Settings → Environment Variables**: `GENRANK_API_KEY` = 발급 키 (Production·Preview). 서버 전용 변수이며 브라우저에 노출되지 않습니다.
+3. **Deploy** → 배포 URL(`https://ai-chwijae-note.vercel.app` 등)을 이 README의 **[LIVE URL]** 과 공모전 제출 폼에 기입.
+
+- **키 없이 먼저 배포해도 됩니다**: 홈·데모 버튼·업종 지도·`출처: GenRank.com` 표기는 번들 스냅샷으로 그대로 열립니다(`next.config.ts`의 `outputFileTracingIncludes`로 `data/seed/**`를 서버 번들에 포함). 실시간 검색·새 브랜드 노트만 키가 필요합니다.
+- Vercel 서버리스에서는 `process.cwd()`가 읽기 전용이라 캐시는 `/tmp/genrank-cache`(인스턴스별)에 쓰고, 콜드 스타트가 잦으면 Upstash Redis 등 공유 KV로 옮기면 됩니다(교체 지점: `lib/genrank/cache.ts`).
+- 대안으로 AWS Amplify Hosting(GitHub 저장소 연결 → Next.js SSR 자동 빌드 + 환경변수 `GENRANK_API_KEY`)도 같은 코드로 동작합니다.
+
+---
+
+## 디렉토리 구조
+
+```
+app/
+  page.tsx                 홈(첫 화면·데모 버튼·업종 지도 입구)
+  note/[id]/page.tsx       브랜드 주간 취재노트 (①~⑥ + 빈/오류 상태)
+  industry/[key]/page.tsx  업종별 취재지도
+  api/search/route.ts      검색 프록시(서버 전용 키, 실패 시 데모 후보 폴백)
+  layout.tsx · globals.css · error/loading/not-found
+components/                검색창·매트릭스·출처 목록·유형 비교·질문 답변·액션 카드 등 UI
+lib/
+  genrank/
+    types.ts               GenRank API v2 응답 타입
+    cache.ts               캐시 키·메모리/디스크/시드 레이어
+    client.ts              ETag·429·stale·타임아웃 처리 (서버 전용)
+    api.ts                 엔드포인트 함수 + TTL
+    labels.ts              출처 유형·서피스·의도 한국어 라벨
+  report/
+    buildNote.ts           브랜드 노트 데이터 조립(병렬 호출·실패 격리)
+    buildIndustry.ts       업종 지도 데이터 조립
+    rules.ts               “이번 주 고칠 페이지 3장” 규칙 엔진(순수 함수)
+    format.ts              주차 라벨(2026-52주)·날짜·숫자·조사 처리
+    edition.ts             최신 에디션·방법론 정보
+  demo.ts                  데모 스냅샷 매니페스트 로더
+data/seed/                 주간 스냅샷(응답 41개 + manifest.json)
+scripts/prefetch-seed.ts   스냅샷 갱신 스크립트
+tests/                     단위 테스트(format·rules·cache)
+docs/screenshots/          README용 스크린샷
+docs/VERIFICATION.md       검증 로그
+```
+
+---
+
+## 심사 기준 대응 (개발 트랙 100점)
+
+| 항목 | 대응 | 확인 지점 |
+|---|---|---|
+| **데이터 활용 (25)** | GenRank.com 데이터를 빼면 성립하지 않음. 인용 출처(도메인·유형·페이지·서피스)·서피스별 언급·질문별 실제 답변·주간 순위 추이를 **한 판단으로 엮음**. 모든 숫자·순위는 같은 주 API 응답 그대로, 측정 주·방법론·`출처: GenRank.com` 고정 표기 | `lib/genrank/api.ts`, `lib/report/buildNote.ts`, 각 섹션 푸터의 API 경로 |
+| **문제와 사용자 (20)** | README 첫 문단의 강서구 치과 원장 사례. 첫 화면에 검색창 하나와 “무엇을 하는 서비스인지” 한 문장. 매주 일요일 새 에디션 = 다시 열 이유(4주 순위 추이·주간 변화 카드·이번 주 고칠 3장) | `app/page.tsx`, `app/note/[id]/page.tsx` |
+| **완성도 (25)** | 검색→노트→액션 카드까지 한 흐름, 로그인 없음. 빈 결과(미등재 브랜드·업종 미분류·미언급 업종)·`loading.tsx` 스켈레톤·`error.tsx`·코드별 오류 안내·부분 실패 격리. 모바일 390px에서 가로 넘침 0·10px 미만 글자 0(헤드리스 Chromium 실측) | `docs/VERIFICATION.md` |
+| **독창성 (20)** | “AI 추천의 인용 출처(취재 경로)”를 해부하는 **출처 해부 리포트**. 순위표·대시보드·챗봇 형식이 아니며, “질문 증인(같은 질문에서 부른 AI와 안 부른 AI가 읽은 곳이 다르다)” 같은 이 서비스만의 관찰 카드를 제공 | `lib/report/rules.ts` |
+| **기술 품질 (10)** | 읽히는 계층 구조(엔드포인트/캐시/조립/규칙/UI 분리), 주차별 캐시·ETag·429 백오프로 호출 한도 내 운용, 서버 전용 키, 공개 응답 스냅샷으로 키 없는 데모, 단위 테스트 10개, 12/21 첫 커밋부터 의미 있는 커밋 이력 | `tests/`, `docs/VERIFICATION.md`, git log |
+
+**제출 체크리스트**: ✅ 배포 후 로그인 없이 열림(로컬 `next start` 검증) · ✅ GitHub 공개 저장소·대회 기간 커밋 이력 · ✅ README 첫 문단(누가·언제·왜) · ✅ 화면에 `출처: GenRank.com`·측정 주·방법론 · ✅ 키 없음(`.env.example`만) · ✅ README대로 로컬 실행 · ✅ 빈 결과·오류 화면 · ✅ 모바일 확인 · ⬜ 배포 URL(Vercel 로그인 후 3단계) · ⬜ 인기상용 소개 게시물 주소 3개.
+
+---
+
+## 규정 · 데이터 윤리
+
+- **출처 표기**: 모든 페이지 하단·노트 상단에 `출처: GenRank.com`(링크) + 측정 주(예: `2026-52주 · 2026.12.20 에디션`) + 방법론 버전(`Methodology 7.2`) + 다음 에디션 예고.
+- **왜곡 금지**: API 값을 변형·재가중하지 않고 그대로 제시하며, 점수는 “같은 업종·같은 주 안에서만” 비교하라고 화면에 명시합니다. 오래된 응답은 응답 자체의 주차를 함께 표시하고, 스냅샷/캐시/실시간 여부를 라벨로 구분합니다.
+- **품질 평가 아님**: “AI 서비스 6곳이 같은 질문에 답한 내용을 정리한 순위이며 품질·판매 순위가 아님”, “관찰은 사실·추천 행동은 가설이며 인과관계를 보장하지 않음”, “GenRank.com은 어떤 브랜드도 보증하지 않음” 고정 문구. 특정 경쟁 브랜드를 깎는 표현 없이 인용 횟수·유형 같은 관찰만 비교합니다.
+- **수집 방식**: 사이트 화면 스크래핑 없음. 모든 데이터는 API v2 GET만 사용하며, 전체 인덱스가 아니라 요청된 브랜드·업종만 읽습니다. 데이터 보관·제품 내 사용은 약관 §3 허용 범위 안에서 합니다.
+- **키 관리**: 키는 서버 환경변수로만 사용, 저장소·브라우저·로그·스냅샷에 없습니다. 다른 사람과 공유하거나 다계정으로 한도를 우회하지 않습니다.
+- **AI 코딩 도구 사용 고지**: 설계·구현·테스트·문서 작성을 AI 코딩 어시스턴트(Pickle)와 함께 진행했습니다. 데이터 정확성은 실제 GenRank.com API 응답, 단위 테스트, 헤드리스 Chromium 검증으로 확인했습니다.
+
+## 한계와 다음 고도화
+
+- 브랜드별 인용 **페이지 URL은 GenRank API가 도메인 단위로만** 제공합니다. 그래서 ②는 도메인 단위로, ④에서 업종 전체의 페이지 URL·제목을 함께 보여 주는 방식으로 정직하게 나눠 두었습니다. API에 브랜드-URL 연결이 열리면 바로 붙일 수 있습니다.
+- 자사 도메인 비중 자동 판별: `entity.website`가 비어 있는 브랜드가 많아 도메인 이름 휴리스틱은 넣지 않았습니다(리안헤어처럼 지점 도메인이 많은 경우 사람이 지정할 수 있는 보조 입력이 다음 단계).
+- 지난주 대비 **새로 인용된 도메인**(citations `weeks` 활용) diff 카드, 업종 561개 중 인기 업종 사전 계산, Vercel KV/Upstash 공유 캐시, Playwright e2e의 CI화, 새 에디션(일요일) 알림.
+- 지역 지수(동네×업종) 결합: “강서구 치과”처럼 동네 단위 인용 인사이트(확보한 `/regions`·지역 질문 슬러그 `{leaf}--{region}` 활용).
+
+## 출처
+
+- 데이터·지수: **GenRank.com** — <https://www.genrank.com> · API v2 문서 <https://www.genrank.com/api/v2/docs.md> · 이용약관 §3 <https://www.genrank.com/terms#data-license>
+- 측정 에디션: `2026-52주 (2026-12-20)` · `Methodology 7.2` · 한국어 지수(전국·지역) · AI 6곳 가중치 패널
+- 이 저장소는 GenRank.com 공모전 2027 개발 트랙 출품작이며 GenRank.com 공식 서비스가 아닙니다.

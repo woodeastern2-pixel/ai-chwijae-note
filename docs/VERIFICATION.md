@@ -1,0 +1,121 @@
+# 검증 로그 — AI 취재노트 (GenRank.com 공모전 2027 · 개발 트랙)
+
+검증일: **2026-12-21(월)** · 환경: Node.js 24.24.0, npm 11.21.3, Next.js 16.5.3 (Turbopack), React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5 · 헤드리스 Chromium(playwright-core 1.55) · GenRank.com API v2.11.2 (`2026-52주` · Methodology 7.2)
+
+> 비밀값은 모두 vault 이름 `GENRANK_API_KEY`로만 셸에 주입했으며, 이 문서·저장소·스냅샷 어디에도 키 원문이 없습니다.
+
+## 1. 정적 검사 · 단위 테스트
+
+| 명령 | 결과 |
+|---|---|
+| `npx tsc --noEmit` (+ `--noUnusedLocals --noUnusedParameters`) | 통과(오류 0, 미사용 코드 0) |
+| `npm run build` | 통과 — 라우트 `/`, `/api/search`, `/note/[id]`, `/industry/[key]`, `/icon.svg`, `/_not-found` |
+| `npm test` | **10 / 10 통과** (`tests/format.test.ts` 5, `tests/rules.test.ts` 5) |
+| 저장소 키 검사 | 키 원문 없음(`grk_` 원문 0건, `.env*`·`.cache/` gitignore). `prefetch-seed.ts`가 시드 복사 전에 키 문자열 포함 시 중단 |
+
+단위 테스트가 고정하는 것:
+
+- 주차 라벨: `2026-12-20 → 2026-52주`, `2026-12-13 → 2026-51주`, `2025-12-28 → 2026-01주` (일요일 시작 주 → 그 안의 월요일이 속한 ISO 주 번호, GenRank 표기와 일치)
+- 조사 처리(을/를·이/가·와/과·으로/로), 퍼센트·날짜·자르기
+- 캐시 키 정규화(쿼리 순서·undefined 무시), 해시 길이, 신선도 분류(live/cache/snapshot/stale/mixed)
+- 규칙 엔진: 언급 상태 3카드(출처 공백 → 최다 인용 채널 → 질문 방어), 서피스 공백 카드, 질문 증인(부른 AI vs 안 부른 AI), 미언급 상태 3카드(첫 등록·첫 페이지·첫 질문), 집계 함수
+
+## 2. 주간 스냅샷 수집 (`npm run prefetch:seed`)
+
+`GENRANK_API_KEY` 주입 + `GENRANK_MIN_INTERVAL_MS=2100`(30회/분 한도 아래로 간격 강제). 실행 결과:
+
+```
+edition 2026-52주 (2026-12-20) · methodology 7.2 · categories 622
+brand 유디치과: category=services-health-dental rank=2 actions=[source-gap, channel, question-witness] questions=1 citations=ok freshness=live
+brand 서울대학교치과병원: category=services-health-dental rank=1 actions=[channel, question-witness, citation-pages] questions=2 citations=ok freshness=live
+brand 준오헤어: category=services-beauty-hair rank=1 actions=[channel, question-witness, citation-pages] questions=2 citations=ok freshness=live
+brand 컴포즈커피: category=places-cafes rank=1 actions=[channel, question-witness, citation-pages] questions=2 citations=ok freshness=live
+industry 치과 (services-health-dental): brands=216 questions=12 top=health-dental-best-wisdom-tooth
+industry 미용실 (services-beauty-hair): brands=411 questions=10 top=beauty-hair-best-barber-shop
+industry 카페 및 베이커리 (places-cafes): brands=361 questions=8 top=cafes-best-general
+seed written: 41 responses, 1208 KB -> data/seed/responses
+```
+
+## 3. 키 없는 스냅샷 모드 (배포 기본 상태와 동일 조건)
+
+`next start`를 `GENRANK_API_KEY` 없이, 빈 `GENRANK_CACHE_DIR`로 띄워 확인.
+
+| 경로 | HTTP | 확인 문구(발췌) |
+|---|---|---|
+| `/` | 200 | “AI가 우리 가게를 부를 때”, 데모 버튼 4개, 업종 3개, `출처: GenRank.com`, `2026-52주`, `Methodology 7.2`, “측정 완료 · 질문 2,938개 × 6개 AI” |
+| `/note/{유디치과}?demo=1` | 200 | “저장된 주간 스냅샷으로 열었습니다 · GenRank.com API 호출 없음”, ①~⑥ 전 섹션, 카드 3장(출처 공백·최다 인용 채널·질문 방어) |
+| `/note/{서울대학교치과병원}?demo=1` | 200 | “우리가 1위입니다 — 2위 유디치과와 비교”, “질문 증인”, hira.or.kr 채널 카드 |
+| `/note/{준오헤어}?demo=1` | 200 | “우리가 1위입니다 — 2위 리안헤어와 비교” |
+| `/note/{컴포즈커피}?demo=1` | 200 | “우리가 1위입니다 — 2위 투썸과 비교” |
+| `/note/{유디치과}?demo=1&category=services-health-implant` | 200 | 임플란트 편(업종 탭 전환, `출처: GenRank.com`) |
+| `/industry/services-health-dental?demo=1` | 200 | 순위 Top 10·언급 매트릭스·인용 출처 지도·질문·대표 질문 실제 답변 |
+| `/industry/services-beauty-hair?demo=1`, `/industry/places-cafes?demo=1` | 200 | 각 업종 |
+| `/note/{리안헤어}`(데모 아님, 키 없음) | 200 | 스냅샷된 업종 데이터로 리포트(신선도 라벨 = 스냅샷) |
+| `/note/{없는 id}`(키 없음) | 200 | 오류 패널 `MISSING_KEY` — “서버에 GenRank.com API 키가 설정되지 않았습니다” + 다시 시도·홈 |
+| `/industry/does-not-exist-key`(키 없음) | 200 | 오류 패널 `MISSING_KEY` |
+| `/api/search?q=유디치과` (키 없음) | 200 | `mode: fallback`, `entities: [유디치과]`(“저장된 스냅샷으로 열기”), `error.code: MISSING_KEY` |
+| `/api/search?q=가나다라마바` (키 없음) | 200 | `mode: error`, `entities: []`, `error.code: MISSING_KEY` |
+| `/this-route-does-not-exist` | 404 | 커스텀 404 (“그 페이지는 노트에 없습니다”) |
+
+추가: 검색창 드롭다운에서 `유디` 입력 → 폴백 안내와 함께 유디치과 후보 표시 → 클릭 → `/note/42b4…` 이동·`h1=유디치과` 렌더 확인(헤드리스 Chromium).
+
+## 4. 키를 주입한 실시간 API 모드
+
+`next start` + `GENRANK_API_KEY` + 빈 캐시로 확인.
+
+| 단계 | 결과 |
+|---|---|
+| `/` 첫 요청 | 200 · 캐시 파일 2개 생성(`/methodology`, `/runs?weeks=2`) · “측정 완료” 표시 |
+| `/api/search?q=리안헤어` | `mode: live` · 8건 반환(리안헤어 73/186회, 지점 7곳) · `matchKind` 표시 |
+| `/note/{리안헤어}` 첫 요청(실시간) | 200 · **1.53초** · 캐시 파일 2 → 13개(+11) · 신선도 “GenRank.com API에서 방금 받았습니다” · 카드 3장(최다 인용 채널 youtube.com — 우리 13회 vs 1위 16회 / 질문 방어 / 인용된 페이지) |
+| `/note/{리안헤어}` 두 번째 요청 | 200 · **0.03초** · 캐시 파일 13개 그대로(호출 0) · “서버 캐시에서 읽었습니다” |
+| `/industry/services-health-dental`(실시간) | 200 · 0.70초 · 캐시 13 → 18개(+5) · “GenRank.com API에서 방금 받았습니다” |
+| `/note/{유디치과}?demo=1` (키가 있어도) | 200 · 0.03초 · 캐시 파일 18개 그대로(호출 0) · “저장된 주간 스냅샷으로 열었습니다” · “데모 · 저장된 2026-52주 스냅샷” 배지 |
+| `/note/{없는 UUID}` (키 있음) | 200 · 오류 패널 `NOT_FOUND` · “요청한 데이터를 GenRank.com 지수에서 찾지 못했습니다” + 다시 시도 |
+| `/api/search?q=zzqqxxyywwvv` | `mode: live` · `entities: []` · 오류 없음 |
+| `/note/{리안헤어 계양구청점}` (업종 미분류) | 200 · 0.91초 · “업종 미분류 · 아직 리안헤어 계양구청점에 순위가 매겨진 업종이 없습니다” + 업종 지도 바로가기 3개 · 캐시 4개(`overview`, `categories`, `methodology`, `runs`) · 주차 라벨은 최신 런(2026-52주)에서 보완 |
+
+실측 API 호출: 이 테스트 동안 검색 2 + 노트 11 + 업종 5 + 404 1 + 업종 미분류 1 + 홈 2 ≈ 22회. 같은 날 오전 등록·조사·시드 수집을 합친 사용량은 **101/1,000(일) · 100/10,000(월)** (`X-Quota-Remaining: 899`).
+
+## 5. “아직 안 불리는 가게” 상태 검증
+
+실제 0회 브랜드의 공개 응답은 없어서(업종이 붙은 브랜드는 최소 1회 언급), 유디치과의 스냅샷 `overview`만 `mentions_4w=0, questions=[]`로 바꾼 **검증용 사본**(`GENRANK_SEED_DIR=/workspace/tmp/zero-seed/responses`, 저장소 밖)으로 렌더 확인:
+
+- 200 · “아직 AI 답변에 이름이 없습니다” 배너(같은 업종 1위 서울대학교치과병원과 인용처 안내)
+- ⑥ 이번 주 고칠 페이지 3장: **첫 등록**(포털·블로그 유형 — ‘기타’ 제외한 실행 가능 유형 우선), **첫 페이지**(blog.naver.com 6건 + 예시 페이지), **첫 질문**(‘사랑니 발치 잘하는 치과 추천해 줘’)
+- 같은 업종 순위 Top 10 표, ④ 인용 출처 지도, ⑤ 질문 미리보기 + 대표 질문 실제 답변
+- 콘솔 오류 0 · 가로 넘침 없음
+
+## 6. 헤드리스 Chromium 화면 검증 (1440×1000 / 390×844)
+
+| 페이지 | HTTP | 가로 넘침 | 10px 미만 글자 | 콘솔/페이지 오류 |
+|---|---|---|---|---|
+| `/` 데스크톱 | 200 | 없음 | — | 0 / 0 |
+| `/note/{유디치과}?demo=1` 데스크톱 | 200 | 없음 | — | 0 / 0 |
+| `/note/{서울대학교치과병원}?demo=1` 데스크톱 | 200 | — | — | 0 / 0 |
+| `/industry/services-health-dental?demo=1` 데스크톱 | 200 | — | — | 0 / 0 |
+| `/` 모바일 390px | 200 | 없음 | 0 | 0 / 0 |
+| `/note/{유디치과}?demo=1` 모바일 390px | 200 | 없음 | 0 | 0 / 0 |
+| `/industry/services-health-dental?demo=1` 모바일 390px | 200 | 없음 | 0 | 0 / 0 |
+| 검색 `유디` → 첫 후보 클릭 → 노트 이동 | 200 | — | — | 0 / 0 |
+
+스크린샷은 `docs/screenshots/`에 저장(README 참조). 인쇄용 CSS(`@media print`, `PrintButton`)로 브라우저 인쇄·PDF 저장 시 헤더·버튼이 빠지고 카드가 쪽 경계에서 쪼개지지 않도록 했습니다.
+
+## 7. 실제 데이터 대조(스냅샷이 API 응답과 일치하는지 표본 확인)
+
+| 값 | 화면 표시 | GenRank.com API/사이트 |
+|---|---|---|
+| 유디치과 치과 순위 | 2위 / 216곳 · 89.0점 | `/categories/services-health-dental/rankings` rank 2, score 89.0372, total 216 |
+| 1위 서울대학교치과병원 | 1위 · 106.6점 | 같은 응답 rank 1, score 106.6235 |
+| 유디치과 4주 언급 | 32/104회 | overview `score_summary` mentions_4w 32, trials_4w 104 |
+| 유디치과 AI별 언급(4주) | ChatGPT 4/20 · 네이버 AI 브리핑 4/20 · Claude 4/20 · Gemini 3/20 · 구글 AI 개요 2/20 · 네이버 AI탭 3/20 | matrix pin row cells (360591ff… pin=42b4fe17…) |
+| 유디치과 답변 인용 유형 | 기타(지역·자사) 65 · 포털·블로그 7 · 소셜·영상 6 · 공공기관 5 · 리뷰·중개 4 | `/entities/{id}/graph` sources 합계 |
+| 1위에게 있고 우리에겐 없는 유형 | 커뮤니티(82cook.com·cafe.naver.com 6회) · 언론(mdtoday.co.kr 3회) | 서울대학교치과병원 graph sources |
+| 치과 최다 인용 사이트 | blog.naver.com 6건(인용 답변의 약 21%, 5개 질문) · 우리 3회 vs 1위 14회 | `/categories/services-health-dental/citations` + 양쪽 graph |
+| 질문 “합리적인 가격의 네트워크 치과 브랜드는?” | 6곳 모두 유디치과를 1위로 부름 · 인용 1위 AI는 udc-bg.kr·guro-ud.co.kr·genrank.com | `/questions/dental-network-brands-affordable/results` |
+| 에디션·방법론 | 2026-52주 (2026.12.20) · Methodology 7.2 · 다음 2026.12.27 v7.3 | `meta.week_start`, `/methodology`, `/runs` |
+
+## 8. 배포 상태
+
+- GitHub 공개 저장소: <https://github.com/woodeastern2-pixel/ai-chwijae-note> (`main`)
+- Vercel 배포: **미완** — 이 작업 환경에 Vercel 계정 로그인이 없습니다. Vercel 계정으로 로그인 후 저장소 Import + `GENRANK_API_KEY` 환경변수 설정만 하면 됩니다(README “Vercel 배포” 3단계). 운영 빌드 `next start`로 두 모드(키 없음/키 있음) 모두 검증했으므로 예선 기준(배포 주소 열림·커밋 열림·GenRank.com API 사용·화면에 `출처: GenRank.com`)은 배포 즉시 충족됩니다.
