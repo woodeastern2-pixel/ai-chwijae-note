@@ -178,7 +178,7 @@ GENRANK_API_KEY=... GENRANK_MIN_INTERVAL_MS=2100 npm run prefetch:seed   # 주�
 
 ## 배포 — AWS Amplify Hosting (라이브)
 
-**라이브**: <https://ai-chwijae-note.amplify.app> · AWS Amplify Gen3 (`us-east-1`) · 앱 `ai-chwijae-note` · `production` 환경 (2026-12-21 라이트·다크 모드 배포 DeploymentID `xd3t019xgo`, 직전 UI·AX 리디자인 `05b6wvk8zr`·첫 배포 `9xtvqb8ytj`)
+**라이브**: <https://ai-chwijae-note.amplify.app> · AWS Amplify Gen3 (`us-east-1`) · 앱 `ai-chwijae-note` · `production` 환경 (2026-12-21 최종 검증·한글 조사 교정 재배포 DeploymentID `9hag2xsjca` → 라이트·다크 모드 배포 `xd3t019xgo` → UI·AX 리디자인 `05b6wvk8zr` → 첫 배포 `9xtvqb8ytj`)
 
 - 빌드 설정은 저장소 루트의 `amplify.jsonc`에 있습니다. Next.js 16.5.3은 Amplify의 네이티브 Next.js 어댑터(`npx @aws-amplifygen3/adapter-nextjs`)로 빌드해 `.amplify/`에 출력합니다(`install: npm ci`, `output_directory: .amplify`). `next.config.ts`의 `outputFileTracingIncludes`로 `data/seed/**` 스냅샷이 서버 번들에 포함됩니다.
 - `GENRANK_API_KEY`는 Amplify **secret** 환경변수로 `production`·`preview` 환경에 저장돼 있습니다(콘솔에 값이 다시 보이지 않음). 서버 전용이며 브라우저로 나가지 않습니다.
@@ -191,6 +191,8 @@ aws amplifygen3 deploy -e production
 aws amplifygen3 var set GENRANK_API_KEY --secret --env production
 aws amplifygen3 var list --env production   # GENRANK_API_KEY=****** 로만 표시
 ```
+
+**최종 라이브 검증(2026-12-21, DeploymentID `9hag2xsjca`, 커밋 `9757c2f`)**: 홈 검색 `리안헤어` → `/api/search` 실시간 호출(`mode: live`, 8건, 첫 결과 정확 일치 `a0e968fa-…`) → 드롭다운 → 첫 결과 클릭 → `/note/a0e968fa-5550-48c0-910f-9a2abdb37126` “GenRank.com API에서 방금 받았습니다 (12. 21. 18:43 KST)” → 재방문 시 “서버 캐시에서 읽었습니다 · 12. 21. 18:43 KST 저장본” · 라이트·다크 양쪽에서 4탭(`한눈에 보기` 차트 3종 / `AI 6곳 실제 답변` 6칩 전환·질문 전환 / `AX 처방 & 초안 생성기` 초안 1,549자·FAQ 803자·JSON-LD 1,836자(본문 1,557자 유효)·체크리스트 712자·형식 왕복·초안 복사 1,549자 `✓ 복사됨` / `인용 출처 맵` 도넛) 정상 · 데스크톱 1440px·모바일 390px 가로 넘침 0·10px 미만 0·저대비 0·콘솔 오류 0·페이지 오류 0·실패 요청 0. 이 검증에서 발견한 한글 조사 오류(`네이버 AI 브리핑는`·`네이버 AI탭는`·`서울대학교치과병원를` 등)를 `josa`/`josaSuffix`로 전면 교정(숫자 받침 판정 반전 버그 포함, `tests` 16/16). 결과·스크린샷 4장: `work/genrank-2027/evidence/amplify-live-v3-final/`.
 
 **라이브 검증(2026-12-21, 라이트·다크 모드 추가)**: 라이트/다크 토글 전환 · 새로고침 후 유지(`localStorage`) · 첫 페인트 전 테마 적용(다크 저장 후 새로고침 시 DOMContentLoaded 즉시 `rgb(7, 8, 12)`) · 홈·유디치과 노트(게이지/레이더/추이 차트 3종·인용 도넛·AX 초안 1,707자 생성/JSON-LD 전환)·업종 지도(히트맵 10행·질문 인스펙터) 양쪽 테마 렌더 · 모바일 390px 가로 넘침 0 · 10px 미만 글자 0 · 저대비 텍스트 0 · 콘솔 오류 0 · 인쇄 시 다크여도 `rgb(255,255,255)` 배경·헤더 숨김. 결과·스크린샷: `work/genrank-2027/evidence/amplify-live-v3/` (`light-*`·`dark-*` 24장, `verification.txt`).
 

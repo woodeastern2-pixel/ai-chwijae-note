@@ -217,3 +217,36 @@ seed written: 41 responses, 1208 KB -> data/seed/responses
 
 스크린샷 24장 + 요약: `work/genrank-2027/evidence/amplify-live-v3/` (`light-01-home-desktop.png` ~ `light-11-mobile-industry.png`, `dark-01-home-desktop.png` ~ `dark-11-mobile-industry.png`, `verification.txt`). README용 대표 스크린샷은 `docs/screenshots/13-landing-light.png`·`14-note-udi-light.png`·`15-note-udi-dark.png`·`16-industry-dental-light.png`.
 
+
+---
+
+## 11. 최종 라이브 실시간 검증·한글 조사 교정 (2026-12-21, DeploymentID `9hag2xsjca`)
+
+라이브 <https://ai-chwijae-note.amplify.app>에 대해 **실시간 GenRank.com API 검색을 포함한 최종 검증**을 수행했습니다. 검증 중 발견한 한글 조사 오류를 수정·커밋·재배포했습니다.
+
+### 11.1 발견·수정한 버그 — 한글 조사(은/는·이/가·을/를·와/과) 오류
+- **증상 (라이브, AI 6곳 실제 답변 탭)**: `네이버 AI 브리핑는 …` · `네이버 AI탭는 …` · `서울대학교치과병원를 …` · `박승철헤어스투디오을 불렀습니다` 등 받침 유무와 맞지 않는 조사가 표시됨. AX 초안(FAQ의 `서울대학교치과병원는`, 블로그 제목의 `서울대학교치과병원가`), 1위 격차 문구(`서울대학교치과병원와 N점 차이`), copilot 인사이트·규칙 카드·출처 유형 갭 제목·차트 aria-label에도 같은 하드코딩 조사가 있었음.
+- **원인**: 리디자인 때 문자열 템플릿/JSX에 조사를 직접 박아 넣음. 기존 `josa()` 헬퍼의 숫자 받침 판정도 반전돼 있었음(`5`→`은`, 실제 5는 '오'라 받침 없음 → `는`).
+- **수정 (커밋 `9757c2f`)**:
+  - `lib/report/format.ts`: `josa()` 숫자 받침 판정 수정(0·1·3·6·7·8 받침 있음 / 2·4·5·9 없음), 이름이 별도 렌더(`<strong>`·따옴표)될 때 조사만 돌려주는 `josaSuffix()` 추가.
+  - `components/AIAnswerInspector.tsx`: 답변 문장의 AI 이름·브랜드·대안 브랜드 조사를 `josaSuffix()`로 계산.
+  - `lib/ax/drafts.ts`(블로그·FAQ·체크리스트), `lib/ax/context.ts`(copilot 인사이트), `lib/report/rules.ts`(규칙 카드), `components/charts/ScoreGauge.tsx`·`RadarChart.tsx`, `components/note/NoteDashboard.tsx`(패널 제목).
+  - `tests/format.test.ts`: `josa` 숫자 케이스 + `josaSuffix` 테스트 추가 → **16/16 통과**, `tsc --noEmit`·`next build` 통과.
+- **재배포**: GitHub `main` 푸시 → CloudShell `aws amplifygen3 deploy -e production` → **DeploymentID `9hag2xsjca`** (Built in 13s · Deployed in 7.4s · 26s succeeded · 200 after 1s).
+
+### 11.2 라이브 검증 결과 (헤드리스 Chromium, 데스크톱 1440×1000 / 모바일 390×844)
+
+| 항목 | 결과 |
+|---|---|
+| 홈 `/` 검색창 `리안헤어` 입력 | `/api/search?q=리안헤어` **200 · `mode: live`** · 엔티티 8건 · 첫 결과 `리안헤어` exact (`a0e968fa-5550-48c0-910f-9a2abdb37126`, 4주 73/186회 · 질문 9개) |
+| 드롭다운 | 8건 표시 · `aria-expanded=true` · 데스크톱·모바일 모두 가로 넘침 0 |
+| 첫 결과 클릭 → 노트 이동 | `/note/a0e968fa-5550-48c0-910f-9a2abdb37126` · h1 `리안헤어` · 4탭 존재 · 데모 배지 없음 · `출처: GenRank.com` 표시 |
+| 실시간/캐시 라벨 | 배포 직후 첫 렌더: **“GenRank.com API에서 방금 받았습니다 (12. 21. 18:43 KST)”** → 재방문: **“서버 캐시에서 읽었습니다 · 12. 21. 18:43 KST 저장본”** |
+| 📊 한눈에 보기 (라이트·다크·모바일) | 게이지 1 · 레이더 1 · 4주 추이 1 · 넘침 0 · 10px 미만 0 · 저대비 0 |
+| 🤖 AI 6곳 실제 답변 | 칩 6개 · ChatGPT→네이버 AI 브리핑 전환 시 상세 문장 변경 · 질문 2 전환(`모발 클리닉 잘하는 미용실 프랜차이즈 추천해 줘`) · 조사 오류 0건(`네이버 AI 브리핑은 … 리안헤어를 불렀습니다`) |
+| ✨ AX 처방 & 초안 생성기 | 처방 카드 3장 · 초안 1,549자(브랜드 포함) · **FAQ 803자**(`Q1.` 포함) · **JSON-LD 1,836자**(본문 1,557자 `JSON.parse` 유효, `@graph: [LocalBusiness, FAQPage]`) · 체크리스트 712자(`☐`) · 블로그 왕복 동일 · **초안 복사** `✓ 복사됨`·토스트·클립보드 1,549자 일치(모바일 드로어 닫기 포함) |
+| 🗺️ 인용 출처 맵 | 도넛 1 · ‘우리를 언급한 답변이 인용한 출처’ 렌더 · 넘침 0 |
+| 데스크톱 1440px / 모바일 390px | 양쪽·라이트/다크 모두 **가로 넘침 0 · 10px 미만 글자 0 · 콘솔 오류 0 · 페이지 오류 0 · 실패 요청 0** |
+
+- 참고: JSON-LD 초안은 안내용 HTML 주석 2줄 + JSON 본문 + `———` 푸터 구조이며, JSON 본문만 떼어 `JSON.parse`하면 유효합니다(테스트와 동일 방식).
+- 스크린샷 4장 + 전체 실측 로그: `work/genrank-2027/evidence/amplify-live-v3-final/` (`01-home-search-live.png`·`02-note-live-light.png`·`03-note-live-dark-ax.png`·`04-mobile-note-live.png`·`verification.txt`).
