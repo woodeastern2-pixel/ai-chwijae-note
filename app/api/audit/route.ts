@@ -73,6 +73,8 @@ interface AuditRequestBody {
   mode?: string;
   url?: string;
   html?: string;
+  /** UTF-8 HTML을 base64로 감싼 값 — AWS WAF가 HTML 본문(<head>·<script> 등)을 막는 호스팅(WAF 403)을 우회한다. */
+  htmlBase64?: string;
   sample?: string;
   context?: {
     brand?: string;
@@ -170,9 +172,11 @@ export async function POST(request: NextRequest) {
       ? body.mode
       : typeof body.html === 'string' && body.html.trim()
         ? 'html'
-        : typeof body.url === 'string' && body.url.trim()
-          ? 'url'
-          : 'sample';
+        : typeof body.htmlBase64 === 'string' && body.htmlBase64.trim()
+          ? 'html'
+          : typeof body.url === 'string' && body.url.trim()
+            ? 'url'
+            : 'sample';
 
   const auditOptions = { brand: ctx.brand, category: ctx.category, questions: ctx.questions };
 
@@ -195,7 +199,16 @@ export async function POST(request: NextRequest) {
 
   /* ---------- html: 붙여넣은 HTML 소스 직접 진단 ---------- */
   if (mode === 'html') {
-    const html = typeof body.html === 'string' ? body.html : '';
+    let html = typeof body.html === 'string' ? body.html : '';
+    if (typeof body.htmlBase64 === 'string' && body.htmlBase64.trim()) {
+      try {
+        const b64 = body.htmlBase64.replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
+        html = Buffer.from(b64, 'base64').toString('utf8');
+        if (!html.trim()) throw new Error('empty');
+      } catch {
+        return errorResponse(400, 'INVALID_INPUT', 'htmlBase64 값을 해석하지 못했습니다.');
+      }
+    }
     if (html.trim().length < 20) {
       return errorResponse(400, 'INVALID_INPUT', '붙여넣은 HTML이 비어 있습니다. 페이지 소스(HTML)를 붙여넣어 주세요.');
     }

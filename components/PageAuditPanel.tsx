@@ -79,6 +79,17 @@ function normalizeUrl(raw: string): string {
   return t;
 }
 
+/** UTF-8 문자열 → base64. AWS WAF가 HTML 마크업이 든 요청 본문을 403으로 막는 호스팅에서도 붙여넣기 진단이 통하게 한다. */
+function toBase64Utf8(str: string): string {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
 function shortUrlLabel(url: string): string {
   try {
     const u = new URL(url);
@@ -161,7 +172,23 @@ export function PageAuditPanel({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...payload, context: contextPayload() }),
         });
-        const data = (await res.json()) as AuditResponse;
+        let data: AuditResponse | null = null;
+        try {
+          data = (await res.json()) as AuditResponse;
+        } catch {
+          data = null;
+        }
+        if (!data) {
+          setError(
+            res.status === 413
+              ? '요청이 너무 큽니다(최대 1MB HTML). HTML을 줄여 다시 시도해 주세요.'
+              : res.status === 429
+                ? '진단 요청이 너무 많습니다. 1분 뒤 다시 시도해 주세요.'
+                : `진단 서버가 ${res.status} 응답을 반환했습니다. 잠시 뒤 다시 시도하거나 내장 샘플로 체험해 보세요.`,
+          );
+          setSource(nextSource);
+          return;
+        }
         if (!data.ok) {
           setError(`${data.error.message}${data.error.fallback && data.error.fallback.length > 0 ? ' — 아래 [HTML 소스 직접 붙여넣기] 또는 [내장 샘플]로 바로 이어서 진단할 수 있습니다.' : ''}`);
           setSource(nextSource);
@@ -205,7 +232,10 @@ export function PageAuditPanel({
       setError('붙여넣은 HTML이 비어 있습니다. 페이지 소스(보기 → 페이지 소스)를 붙여넣어 주세요.');
       return;
     }
-    void postAudit({ mode: 'html', html: htmlInput, url: (source?.kind === 'url' && urlInput) || website || null }, { kind: 'html', label: '붙여넣은 HTML 진단' });
+    void postAudit(
+      { mode: 'html', htmlBase64: toBase64Utf8(htmlInput), url: (source?.kind === 'url' && urlInput) || website || null },
+      { kind: 'html', label: '붙여넣은 HTML 진단' },
+    );
   }, [htmlInput, source, urlInput, website, postAudit]);
 
   // 패널 첫 진입 시 내장 샘플(미보강 페이지)을 자동 진단해 빈 화면 없이 바로 체험할 수 있게 한다.
