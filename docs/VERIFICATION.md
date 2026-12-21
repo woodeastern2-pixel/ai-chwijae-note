@@ -118,6 +118,6 @@ seed written: 41 responses, 1208 KB -> data/seed/responses
 ## 8. 배포 상태
 
 - GitHub 공개 저장소: <https://github.com/woodeastern2-pixel/ai-chwijae-note> (`main`)
-- 첫 푸시: `main` 6개 커밋 (scaffold → API client → report/rules+tests → UI → snapshot → docs). 최신 커밋 `6a9ce7d`.
+- 첫 푸시: `main` 6개 커밋 (scaffold → API client → report/rules+tests → UI → snapshot → docs) → `6a9ce7d`, 이어서 Deploy 버튼·클론 검증 기록 커밋 `7f22f55`.
 - 신규 클론 검증: `git clone --depth 1` → `npm ci` → `npm test` 10/10 → `npx tsc --noEmit` → `npm run build` 모두 통과(시드 응답 41개 동봉 확인).
 - Vercel 배포: **미완** — 이 작업 환경에 Vercel 계정 로그인이 없습니다. Vercel 계정으로 로그인 후 README의 **Deploy with Vercel** 버튼(또는 저장소 Import + `GENRANK_API_KEY` 환경변수 설정)만 하면 됩니다. 운영 빌드 `next start`로 두 모드(키 없음/키 있음) 모두 검증했으므로 예선 기준(배포 주소 열림·커밋 열림·GenRank.com API 사용·화면에 `출처: GenRank.com`)은 배포 즉시 충족됩니다.
