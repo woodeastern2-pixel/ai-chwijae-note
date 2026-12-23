@@ -635,7 +635,7 @@ export function PageAuditPanel({
                         return (
                           <span
                             key={k.stem}
-                            title={`본문 ${k.inBody ? '✓' : '✗'} · 헤딩 ${k.inHeadings ? '✓' : '✗'} · 스키마 ${k.inSchema ? '✓' : '✗'}${low ? ' · 브랜드·업종 공통어(낮은 가중치)' : ''}`}
+                            title={`본문 ${k.inBody ? 'O' : 'X'} · 헤딩 ${k.inHeadings ? 'O' : 'X'} · 스키마 ${k.inSchema ? 'O' : 'X'}${low ? ' · 브랜드·업종 공통어(낮은 가중치)' : ''}`}
                             className={`tnum inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] ${
                               hit ? 'border-pos-line bg-pos-soft text-pos-text' : 'border-neg-line bg-neg-soft text-neg-text'
                             } ${low ? 'opacity-70' : ''}`}
