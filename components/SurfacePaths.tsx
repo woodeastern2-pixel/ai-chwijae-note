@@ -29,7 +29,7 @@ export function SurfacePaths({ surfaces, citations }: SurfacePathsProps) {
           .slice(0, 3);
         const citedRate = answers && answers.answers > 0 ? Math.round((answers.cited_answers / answers.answers) * 100) : null;
         return (
-          <div key={modelId} className="flex flex-col rounded-xl border border-line bg-surface/60 p-3.5">
+          <div key={modelId} className="flex flex-col rounded-sm border border-line bg-surface/60 p-3.5">
             <div className="flex items-baseline justify-between gap-2">
               <p className="flex items-center gap-2 text-sm font-semibold text-fg">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: surfaceHex(modelId) }} />
@@ -46,7 +46,7 @@ export function SurfacePaths({ surfaces, citations }: SurfacePathsProps) {
             {topTypes.length > 0 ? (
               <div className="mt-2.5 flex flex-wrap gap-1">
                 {topTypes.map((t) => (
-                  <span key={t.type} className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] leading-none ${SOURCE_TYPE_BADGE[t.type] ?? 'bg-type-other-soft text-type-other border-type-other-line'}`}>
+                  <span key={t.type} className={`inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] leading-none ${SOURCE_TYPE_BADGE[t.type] ?? 'bg-type-other-soft text-type-other border-type-other-line'}`}>
                     {typeLabel(t.type)} <span className="tnum opacity-70">{t.responses}</span>
                   </span>
                 ))}

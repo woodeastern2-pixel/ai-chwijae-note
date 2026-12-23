@@ -149,8 +149,8 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
     <div className="grid gap-5 lg:grid-cols-12">
       {/* left: prescription cards + question gaps */}
       <div className="space-y-4 lg:col-span-7">
-        <div className="rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/[0.09] to-transparent p-4">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">✨ AX Action Workbench</p>
+        <div className="rounded-sm border border-accent/25 bg-accent-soft p-4">
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">교정지 · 초안 데스크</p>
           <h3 className="mt-1.5 font-display text-lg font-bold leading-snug text-fg sm:text-xl">처방을 누르면 바로 쓸 수 있는 초안이 나옵니다</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-fg-soft">
             각 카드의 <strong className="text-fg">관찰</strong>(GenRank.com 응답의 사실)과 <strong className="text-fg">추천 행동</strong>(가설)을 근거로 네이버 블로그 초안 · 공식 FAQ ·
@@ -160,7 +160,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
         </div>
 
         {!hasActions ? (
-          <p className="rounded-xl border border-dashed border-line px-4 py-5 text-sm text-fg-soft">
+          <p className="rounded-sm border border-dashed border-line px-4 py-5 text-sm text-fg-soft">
             이 업종의 이번 주 데이터가 부족해 처방 카드를 만들지 못했습니다. 왼쪽의 인용 출처 맵을 먼저 확인해 보세요.
           </p>
         ) : null}
@@ -170,13 +170,13 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
           return (
             <article
               key={card.id}
-              className={`print-break-avoid rounded-2xl border p-4 transition-colors sm:p-5 ${
+              className={`print-break-avoid rounded-sm border p-4 transition-colors sm:p-5 ${
                 active ? 'border-accent/55 bg-accent/[0.07]' : 'border-line bg-surface/60'
               }`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="num-gradient font-display text-3xl font-extrabold leading-none text-transparent">
+                  <span className="font-mono text-3xl font-bold leading-none text-accent">
                     0{index + 1}
                   </span>
                   <span className="rounded-full border border-line-strong bg-fill-2 px-2.5 py-1 text-[11px] font-semibold text-fg-soft">{card.badge}</span>
@@ -185,7 +185,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
               </div>
               <h4 className="mt-2.5 font-display text-[17px] font-bold leading-snug text-fg sm:text-lg">{card.title}</h4>
 
-              <div className="mt-3 rounded-xl border-l-2 border-line-strong bg-fill-1 px-3.5 py-2.5">
+              <div className="mt-3 rounded-sm border-l-2 border-line-strong bg-fill-1 px-3.5 py-2.5">
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">관찰 · Observed</p>
                 <ul className="mt-1.5 space-y-1">
                   {card.observation.map((line, i) => (
@@ -196,7 +196,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
                 </ul>
               </div>
 
-              <div className="mt-2.5 rounded-xl border-l-2 border-data bg-data/[0.07] px-3.5 py-2.5">
+              <div className="mt-2.5 rounded-sm border-l-2 border-data bg-data/[0.07] px-3.5 py-2.5">
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-data">추천 행동 · This week</p>
                 <p className="mt-1.5 text-sm font-semibold leading-relaxed text-fg">{card.action}</p>
                 {card.actionDetail && card.actionDetail.length > 0 ? (
@@ -212,16 +212,16 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
                 <button
                   type="button"
                   onClick={() => openDraft({ kind: 'card', id: card.id })}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-3.5 py-2 text-[13px] font-semibold text-white elev-accent transition-all hover:brightness-110 active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 rounded-sm bg-fg px-3.5 py-2 text-[13px] font-semibold text-canvas elev-accent transition-all active:scale-[0.98]"
                 >
-                  ✨ AI 맞춤 초안 생성
+                  AI 맞춤 초안 생성
                 </button>
                 <button
                   type="button"
                   onClick={() => handleCopyPrompt({ kind: 'card', id: card.id })}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-fill-2 px-3.5 py-2 text-[13px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                  className="inline-flex items-center gap-1.5 rounded-sm border border-line bg-fill-2 px-3.5 py-2 text-[13px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
                 >
-                  📋 프롬프트 복사
+                  프롬프트 복사
                 </button>
                 <span className="text-[11px] text-fg-muted">블로그 · FAQ · JSON-LD · 체크리스트</span>
               </div>
@@ -252,22 +252,22 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
         })}
 
         {gapQuestions.length > 0 ? (
-          <section className="rounded-2xl border border-line bg-surface/60 p-4 sm:p-5">
+          <section className="rounded-sm border border-line bg-surface/60 p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-display text-base font-bold text-fg">질문 갭 — 아직 모든 AI가 부르지 않는 질문</h3>
               <span className="font-mono text-[11px] text-fg-muted">언급률 낮은 순</span>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-fg-soft">
-              질문마다 [✨ 초안 생성]을 누르면 그 질문에 정면으로 답하는 블로그·FAQ·JSON-LD가 만들어집니다.
+              질문마다 [초안 생성]을 누르면 그 질문에 정면으로 답하는 블로그·FAQ·JSON-LD가 만들어집니다.
             </p>
             <ul className="mt-3 space-y-2">
               {gapQuestions.map((q) => (
-                <li key={q.slug} className="rounded-xl border border-line bg-fill-1 p-3">
+                <li key={q.slug} className="rounded-sm border border-line bg-fill-1 p-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold leading-snug text-fg">“{q.text}”</p>
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className={`tnum rounded-md px-1.5 py-0.5 font-bold ${q.inclusionRate > 0 ? 'bg-warn-soft text-warn-text' : 'bg-neg-soft text-neg-text'}`}>
+                        <span className={`tnum rounded-sm px-1.5 py-0.5 font-bold ${q.inclusionRate > 0 ? 'bg-warn-soft text-warn-text' : 'bg-neg-soft text-neg-text'}`}>
                           우리 언급률 {Math.round(q.inclusionRate * 100)}%
                         </span>
                         {q.missedSurfaces.length > 0 ? (
@@ -279,14 +279,14 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
                       <button
                         type="button"
                         onClick={() => openDraft({ kind: 'question', slug: q.slug })}
-                        className="rounded-lg border border-accent/40 bg-accent/15 px-2.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:bg-accent/25"
+                        className="rounded-sm border border-accent/40 bg-accent/15 px-2.5 py-1.5 text-xs font-semibold text-fg transition-colors hover:bg-accent/25"
                       >
-                        ✨ 초안 생성
+                        초안 생성
                       </button>
                       <button
                         type="button"
                         onClick={() => handleCopyPrompt({ kind: 'question', slug: q.slug })}
-                        className="rounded-lg border border-line bg-fill-2 px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                        className="rounded-sm border border-line bg-fill-2 px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
                       >
                         프롬프트
                       </button>
@@ -307,18 +307,18 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
           open
             ? 'fixed inset-x-0 bottom-0 z-50 max-h-[86vh] overflow-y-auto rounded-t-3xl border-t border-line-strong bg-surface-2 p-4 elev-drawer'
             : 'hidden'
-        } lg:static lg:col-span-5 lg:block lg:max-h-none lg:overflow-visible lg:rounded-2xl lg:border lg:border-line lg:bg-surface/60 lg:p-4 lg:shadow-none lg:sticky lg:top-[9.5rem] lg:self-start`}
+        } lg:static lg:col-span-5 lg:block lg:max-h-none lg:overflow-visible lg:rounded-sm lg:border lg:border-line lg:bg-surface/60 lg:p-4 lg:shadow-none lg:sticky lg:top-[9.5rem] lg:self-start`}
       >
         <div className="flex items-center justify-between gap-2">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">✨ 생성된 초안</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">생성된 초안</p>
           {open ? (
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-lg border border-line px-2 py-1 text-[11px] text-fg-soft hover:text-fg lg:hidden"
+              className="rounded-sm border border-line px-2 py-1 text-[11px] text-fg-soft hover:text-fg lg:hidden"
               aria-label="초안 닫기"
             >
-              ✕ 닫기
+              닫기
             </button>
           ) : null}
         </div>
@@ -327,7 +327,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
           <>
             <h3 className="mt-1.5 font-display text-base font-bold leading-snug text-fg">{draftTitle || targetLabel(ctx, target)}</h3>
             <p className="mt-1 line-clamp-1 text-[11px] text-fg-muted">
-              {activeFormat.icon} {activeFormat.label} · {activeFormat.hint}
+              {activeFormat.label} · {activeFormat.hint}
             </p>
 
             <div className="mt-3 grid grid-cols-2 gap-1.5" role="tablist" aria-label="초안 형식">
@@ -338,11 +338,11 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
                   role="tab"
                   aria-selected={format === f.id}
                   onClick={() => switchFormat(f.id)}
-                  className={`rounded-lg border px-2 py-1.5 text-left text-[11.5px] font-medium leading-tight transition-colors ${
+                  className={`rounded-sm border px-2 py-1.5 text-left text-[11.5px] font-medium leading-tight transition-colors ${
                     format === f.id ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'
                   }`}
                 >
-                  <span aria-hidden="true">{f.icon}</span> {f.label}
+                  {f.label}
                 </button>
               ))}
             </div>
@@ -353,30 +353,30 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
               onChange={(event) => setDraftText(event.target.value)}
               spellCheck={false}
               aria-label="생성된 초안 (편집 가능)"
-              className="mt-3 min-h-[380px] w-full resize-y rounded-xl border border-line bg-inset p-3 text-[12.5px] leading-relaxed text-fg outline-none transition-colors focus:border-accent/60"
+              className="mt-3 min-h-[380px] w-full resize-y rounded-sm border border-line bg-inset p-3 text-[12.5px] leading-relaxed text-fg outline-none transition-colors focus:border-accent/60"
             />
 
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleCopyDraft}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-3.5 py-2 text-[13px] font-semibold text-white transition-all hover:brightness-110 active:scale-[0.98]"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-fg px-3.5 py-2 text-[13px] font-semibold text-canvas transition-all active:scale-[0.98]"
               >
-                {copied === 'draft' ? '✓ 복사됨' : '📋 초안 복사'}
+                {copied === 'draft' ? '복사됨' : '초안 복사'}
               </button>
               <button
                 type="button"
                 onClick={downloadDraft}
-                className="rounded-xl border border-line bg-fill-2 px-3 py-2 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                className="rounded-sm border border-line bg-fill-2 px-3 py-2 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
               >
-                ⬇ 파일 저장
+                파일 저장
               </button>
               <button
                 type="button"
                 onClick={resetDraft}
-                className="rounded-xl border border-line bg-fill-2 px-3 py-2 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                className="rounded-sm border border-line bg-fill-2 px-3 py-2 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
               >
-                ↺ 초기화
+                초기화
               </button>
               <span className="tnum ml-auto font-mono text-[11px] text-fg-muted">{draftText.length.toLocaleString('ko-KR')}자</span>
             </div>
@@ -385,16 +385,14 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
             </p>
           </>
         ) : (
-          <div className="mt-3 rounded-xl border border-dashed border-line bg-fill-1 p-5 text-center">
-            <p className="text-3xl" aria-hidden="true">✨</p>
+          <div className="mt-3 rounded-sm border border-dashed border-line bg-fill-1 p-5 text-center">
             <p className="mt-2 text-sm font-semibold text-fg">처방 카드를 고르고 초안을 생성해 보세요</p>
             <p className="mt-1.5 text-xs leading-relaxed text-fg-soft">
-              왼쪽에서 [✨ AI 맞춤 초안 생성]을 누르면 이 패널에 바로 쓸 수 있는 초안이 나타납니다. 오른쪽 위 형식 탭으로 같은 처방을 네 가지 산출물로 바꿔 만들 수 있습니다.
+              왼쪽에서 [AI 맞춤 초안 생성]을 누르면 이 패널에 바로 쓸 수 있는 초안이 나타납니다. 오른쪽 위 형식 탭으로 같은 처방을 네 가지 산출물로 바꿔 만들 수 있습니다.
             </p>
             <ul className="mt-3 space-y-1.5 text-left text-[12px] text-fg-soft">
               {DRAFT_FORMATS.map((f) => (
-                <li key={f.id} className="flex items-center gap-2 rounded-lg border border-line bg-fill-1 px-2.5 py-1.5">
-                  <span aria-hidden="true">{f.icon}</span>
+                <li key={f.id} className="flex items-center gap-2 rounded-sm border border-line bg-fill-1 px-2.5 py-1.5">
                   <span className="font-medium text-fg">{f.label}</span>
                   <span className="ml-auto text-[11px] text-fg-muted">{f.hint}</span>
                 </li>
@@ -407,7 +405,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
       {/* toast */}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-[70] flex justify-center px-4">
         {toast ? (
-          <p className="rounded-full border border-line-strong bg-surface-3/95 px-4 py-2 text-xs font-medium text-fg elev-toast backdrop-blur">
+          <p className="rounded-full border border-line-strong bg-surface-3/95 px-4 py-2 text-xs font-medium text-fg elev-toast">
             {toast}
           </p>
         ) : null}

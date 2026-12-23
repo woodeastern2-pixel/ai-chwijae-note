@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Disclaimer } from '@/components/Disclaimer';
 import { ErrorPanel, type ErrorPanelInfo } from '@/components/ErrorPanel';
@@ -5,7 +6,7 @@ import { NoteDashboard } from '@/components/note/NoteDashboard';
 import { DEMO_MANIFEST } from '@/lib/demo';
 import { isGenRankError } from '@/lib/genrank/client';
 import { buildNote, type NoteReport } from '@/lib/report/buildNote';
-import { weekLabel } from '@/lib/report/format';
+import { josa, pct, weekLabel } from '@/lib/report/format';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +17,53 @@ interface NotePageProps {
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
+}
+
+export async function generateMetadata({ params, searchParams }: NotePageProps): Promise<Metadata> {
+  const { id } = await params;
+  const sp = await searchParams;
+  const categoryParam = firstValue(sp.category);
+  const demo = firstValue(sp.demo) === '1';
+  const canonical = `/note/${encodeURIComponent(id)}${categoryParam ? `?category=${encodeURIComponent(categoryParam)}` : ''}`;
+
+  try {
+    const report = await buildNote(id, { category: categoryParam, preferSeed: demo });
+    const label = weekLabel(report.weekStart);
+    const name = report.entity.name;
+    const cat = report.category?.name ?? '업종 미분류';
+    const called = report.ourCells.filter((c) => c.mentions > 0).length;
+    const surfaces = report.surfaces.length || 6;
+    const rate = pct(report.scoreSummary.mentions_4w, report.scoreSummary.trials_4w);
+    const title = `${name} — ${cat} 주간 취재노트 (${label})`;
+    const description = report.hasCategoryMentions
+      ? `${label} GenRank.com 지수 교차취재 · AI ${surfaces}곳 중 ${called}곳이 ${name}${josa(name, '을/를')} 불렀고 4주 언급률 ${rate}%${report.ourRank ? ` · ${cat} ${report.ourRank}위` : ''}. 단독 보도 질문·진술 불일치·취재원 집중도·1:1 승부·주간 마감표. 출처: GenRank.com`
+      : `${label} ${cat} AI 답변에서 ${name}${josa(name, '은/는')} 아직 불리지 않았습니다. 같은 업종 1위와 AI 6인의 진술, 인용 출처, 이번 주에 준비할 페이지를 봅니다. 출처: GenRank.com`;
+    return {
+      title,
+      description,
+      alternates: { canonical },
+      openGraph: {
+        title: `${title} · AI 취재노트`,
+        description,
+        type: 'article',
+        locale: 'ko_KR',
+        siteName: 'AI 취재노트',
+        url: canonical,
+        images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'AI 취재노트 — AI 6인의 교차취재 편집국' }],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: `${title} · AI 취재노트`,
+        description,
+        images: ['/opengraph-image'],
+      },
+    };
+  } catch {
+    return {
+      title: `취재노트 ${id.slice(0, 8)} — 데이터를 불러오지 못했습니다`,
+      alternates: { canonical },
+    };
+  }
 }
 
 export default async function NotePage({ params, searchParams }: NotePageProps) {
@@ -42,9 +90,14 @@ export default async function NotePage({ params, searchParams }: NotePageProps) 
   }
 
   if (!report) {
-    const retry = categoryParam ? `/note/${encodeURIComponent(id)}?category=${encodeURIComponent(categoryParam)}${demo ? '&demo=1' : ''}` : `/note/${encodeURIComponent(id)}${demo ? '?demo=1' : ''}`;
+    const retry = categoryParam
+      ? `/note/${encodeURIComponent(id)}?category=${encodeURIComponent(categoryParam)}${demo ? '&demo=1' : ''}`
+      : `/note/${encodeURIComponent(id)}${demo ? '?demo=1' : ''}`;
     return (
-      <div className="px-4 py-12 sm:px-6">
+      <div className="px-4 py-10 sm:px-6 sm:py-14">
+        <div className="mx-auto mb-5 max-w-2xl border-b border-line-strong pb-2 font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
+          AI 취재노트 · 사건 파일을 열지 못했습니다
+        </div>
         <ErrorPanel info={errorInfo ?? { code: 'UNKNOWN' }} retryHref={retry} />
       </div>
     );
@@ -59,7 +112,7 @@ export default async function NotePage({ params, searchParams }: NotePageProps) 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-fill-1 px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+            className="inline-flex items-center gap-1.5 rounded-sm border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
           >
             ← 다른 브랜드 찾기
           </Link>
@@ -69,10 +122,10 @@ export default async function NotePage({ params, searchParams }: NotePageProps) 
         </div>
 
         <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">AI 취재노트 · 업종 미분류</p>
-        <h1 className="mt-1.5 font-display text-[32px] font-extrabold leading-[1.1] tracking-tight text-fg sm:text-5xl">{entity.name}</h1>
+        <h1 className="mt-1.5 font-display text-[32px] font-black leading-[1.1] tracking-tight text-fg sm:text-5xl">{entity.name}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-soft">{entity.description ?? ''}</p>
 
-        <section className="mt-8 rounded-2xl border border-line bg-surface/70 p-5 card-glow sm:p-6">
+        <section className="mt-8 border border-line-strong bg-surface p-5 sm:p-6">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-warn-text">0 · 업종 미분류</p>
           <h2 className="mt-2 font-display text-xl font-bold leading-snug text-fg sm:text-2xl">아직 {entity.name}에 순위가 매겨진 업종이 없습니다</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-soft">
@@ -86,7 +139,7 @@ export default async function NotePage({ params, searchParams }: NotePageProps) 
               <Link
                 key={industry.key}
                 href={`/industry/${industry.key}${demo ? '?demo=1' : ''}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-line bg-fill-2 px-3 py-2 text-sm font-medium text-fg transition-colors hover:border-accent/50 hover:bg-accent/10"
+                className="inline-flex items-center gap-2 rounded-sm border border-line bg-canvas px-3 py-2 text-sm font-medium text-fg transition-colors hover:border-line-strong"
               >
                 {industry.name} <span className="text-[11px] font-normal text-fg-muted">{industry.blurb}</span>
               </Link>

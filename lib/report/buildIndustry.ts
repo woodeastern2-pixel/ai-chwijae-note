@@ -18,6 +18,7 @@ import type {
   MethodologyResponse,
 } from '../genrank/types';
 import { toQuestionResultView, type NoteQuestionResultView } from './buildNote';
+import { categoryUrl } from '../genrank/links';
 
 export interface IndustryReport {
   key: string;
@@ -144,6 +145,6 @@ export async function buildIndustry(
     questionCount: questionsData?.total ?? activeQuestions.length,
     topQuestionResult,
     methodology,
-    genrankLinks: { category: `https://www.genrank.com/ko-kr/c/${encodeURIComponent(key)}` },
+    genrankLinks: { category: categoryUrl(key) },
   };
 }

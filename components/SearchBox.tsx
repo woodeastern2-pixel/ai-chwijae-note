@@ -109,7 +109,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
           const target = active >= 0 ? results[active] : results[0];
           if (target) go(target.id);
         }}
-        className="group flex items-center gap-0 rounded-2xl border border-line bg-surface/80 p-1.5 elev-accent backdrop-blur-xl transition-colors focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/25"
+        className="group flex items-center gap-0 rounded-sm border border-line-strong bg-surface p-1 transition-colors focus-within:border-accent"
       >
         <span className="grid w-10 shrink-0 place-items-center text-fg-muted" aria-hidden="true">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -138,7 +138,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
         {loading ? <span className="hidden shrink-0 pr-2 text-xs text-fg-muted sm:inline">찾는 중…</span> : null}
         <button
           type="submit"
-          className="shrink-0 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-4 py-2.5 text-sm font-semibold text-white elev-accent transition-all hover:brightness-110 active:scale-[0.98] sm:px-5"
+          className="shrink-0 rounded-sm bg-fg px-4 py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-accent-strong sm:px-5"
         >
           노트 열기
         </button>
@@ -151,7 +151,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
         <div
           id={listId}
           role="listbox"
-          className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-2xl border border-line-strong bg-surface-2/95 elev-pop backdrop-blur-xl"
+          className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-sm border border-line-strong bg-surface elev-pop"
         >
           {loading ? <p className="px-4 py-3 text-sm text-fg-soft">GenRank.com 지수에서 찾는 중…</p> : null}
 
@@ -178,7 +178,7 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-fg-soft">
                       {entity.categories.slice(0, 3).map((c) => (
-                        <span key={c.key} className="rounded-md border border-line bg-fill-2 px-1.5 py-0.5 text-[11px] text-fg-soft">
+                        <span key={c.key} className="rounded-sm border border-line bg-fill-2 px-1.5 py-0.5 text-[11px] text-fg-soft">
                           {c.name}
                         </span>
                       ))}

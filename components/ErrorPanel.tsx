@@ -55,9 +55,9 @@ export function ErrorPanel({ info, retryHref = '/' }: { info: ErrorPanelInfo; re
   }
 
   return (
-    <div className="mx-auto max-w-2xl rounded-2xl border border-line bg-surface/80 p-6 card-glow sm:p-8">
+    <div className="mx-auto max-w-2xl rounded-sm border border-line bg-surface/80 p-6 sm:p-8">
       <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-neg">
-        <span className="grid h-6 w-6 place-items-center rounded-lg bg-neg/20 ring-1 ring-neg/40">!</span>
+        <span className="grid h-6 w-6 place-items-center rounded-sm bg-neg/20 ring-1 ring-neg/40">!</span>
         <span>{info.code}</span>
       </div>
       <h1 className="mt-3 font-display text-2xl font-bold leading-snug text-fg">{title}</h1>
@@ -68,12 +68,12 @@ export function ErrorPanel({ info, retryHref = '/' }: { info: ErrorPanelInfo; re
           ))}
         </ul>
       ) : null}
-      {info.message ? <p className="mt-3 break-words rounded-lg border border-line bg-fill-1 px-3 py-2 text-xs text-fg-muted">GenRank.com 메시지: {info.message}</p> : null}
+      {info.message ? <p className="mt-3 break-words rounded-sm border border-line bg-fill-1 px-3 py-2 text-xs text-fg-muted">GenRank.com 메시지: {info.message}</p> : null}
       <div className="mt-6 flex flex-wrap gap-2">
-        <a href={retryHref} className="rounded-xl bg-gradient-to-r from-accent-strong to-accent px-4 py-2 text-sm font-semibold text-white hover:brightness-110">
+        <a href={retryHref} className="rounded-sm bg-fg px-4 py-2 text-sm font-semibold text-canvas ">
           다시 시도
         </a>
-        <Link href="/" className="rounded-xl border border-line bg-fill-2 px-4 py-2 text-sm font-medium text-fg-soft hover:border-line-strong hover:text-fg">
+        <Link href="/" className="rounded-sm border border-line bg-fill-2 px-4 py-2 text-sm font-medium text-fg-soft hover:border-line-strong hover:text-fg">
           AI 취재노트 홈으로
         </Link>
       </div>

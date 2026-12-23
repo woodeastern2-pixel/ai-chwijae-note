@@ -26,8 +26,8 @@ export function FreshnessNote({ freshness }: { freshness: Freshness }) {
         ? 'border-data-line bg-data-soft text-data-text'
         : 'border-line bg-fill-2 text-fg-soft';
   return (
-    <p className={`inline-flex items-start gap-1.5 rounded-lg border px-2.5 py-1 text-xs leading-snug ${tone}`}>
-      <span aria-hidden="true">{kind === 'stale' ? '⏳' : kind === 'snapshot' ? '🗂' : '✓'}</span>
+    <p className={`inline-flex items-start gap-1.5 rounded-sm border px-2.5 py-1 text-xs leading-snug ${tone}`}>
+      <span aria-hidden="true" className="font-mono font-bold">{kind === 'stale' ? '!' : kind === 'snapshot' ? '§' : '●'}</span>
       <span>{freshnessText(freshness)}</span>
     </p>
   );

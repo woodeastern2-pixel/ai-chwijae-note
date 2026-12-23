@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { CategoryRankingRow } from '@/lib/genrank/types';
 import { formatScore } from '@/lib/report/format';
+import { GENRANK_LINK_LABEL, entityUrlFor } from '@/lib/genrank/links';
 
 interface RankingsTableProps {
   rankings: CategoryRankingRow[];
@@ -18,11 +19,11 @@ function Delta({ rank, previous }: { rank: number; previous: number | null }) {
 
 export function RankingsTable({ rankings, ourId, demo = false }: RankingsTableProps) {
   if (rankings.length === 0) {
-    return <p className="rounded-xl border border-dashed border-line px-3 py-4 text-sm text-fg-soft">이번 주 순위 데이터가 없습니다.</p>;
+    return <p className="rounded-sm border border-dashed border-line px-3 py-4 text-sm text-fg-soft">이번 주 순위 데이터가 없습니다.</p>;
   }
   const topScore = Math.max(...rankings.map((r) => r.score), 1);
   return (
-    <div className="overflow-hidden rounded-2xl border border-line bg-surface/60">
+    <div className="overflow-hidden rounded-sm border border-line bg-surface/60">
       <div className="grid grid-cols-[2.2rem_1fr_auto] gap-3 border-b border-line bg-surface-2/70 px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-fg-muted">
         <span>순위</span>
         <span>브랜드 · 점수</span>
@@ -40,8 +41,8 @@ export function RankingsTable({ rankings, ourId, demo = false }: RankingsTablePr
               }`}
             >
               <span
-                className={`tnum grid h-7 w-7 place-items-center rounded-lg font-display text-sm font-bold ${
-                  row.rank <= 3 ? 'bg-gradient-to-br from-accent-strong to-accent text-white' : 'bg-fill-2 text-fg-soft'
+                className={`tnum grid h-7 w-7 place-items-center rounded-sm font-display text-sm font-bold ${
+                  row.rank <= 3 ? 'bg-fg text-canvas' : 'bg-fill-2 text-fg-soft'
                 }`}
               >
                 {row.rank}
@@ -55,10 +56,18 @@ export function RankingsTable({ rankings, ourId, demo = false }: RankingsTablePr
                     {row.name}
                   </Link>
                   {isUs ? <span className="rounded-full bg-data/15 px-1.5 py-0.5 text-[10px] font-bold text-data ring-1 ring-data/30">우리</span> : null}
+                  <a
+                    href={entityUrlFor(row)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono text-[10.5px] text-fg-muted underline decoration-line underline-offset-2 hover:text-accent hover:decoration-accent"
+                  >
+                    {GENRANK_LINK_LABEL}
+                  </a>
                 </div>
                 <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-fill-2">
                   <div
-                    className={`h-full rounded-full ${isUs ? 'bg-gradient-to-r from-accent to-data' : 'bg-track-fill'}`}
+                    className={`h-full rounded-full ${isUs ? 'bg-data' : 'bg-track-fill'}`}
                     style={{ width: `${width}%` }}
                   />
                 </div>

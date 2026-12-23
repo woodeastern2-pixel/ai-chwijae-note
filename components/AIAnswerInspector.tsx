@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { NoteQuestionResultView } from '@/lib/report/buildNote';
 import { SOURCE_TYPE_BADGE, SURFACE_MODEL_NOTE, shortSurfaceLabel, surfaceGlyph, surfaceHex, surfaceLabel, typeLabel } from '@/lib/genrank/labels';
 import { escapeRegExp, josaSuffix, truncate } from '@/lib/report/format';
+import { GENRANK_LINK_LABEL, questionUrl } from '@/lib/genrank/links';
 
 interface AIAnswerInspectorProps {
   results: NoteQuestionResultView[];
@@ -54,7 +55,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
 
   if (!result) {
     return (
-      <p className="rounded-xl border border-dashed border-line px-3 py-4 text-sm text-fg-soft">
+      <p className="rounded-sm border border-dashed border-line px-3 py-4 text-sm text-fg-soft">
         이번 주 실제 AI 답변 데이터를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.
       </p>
     );
@@ -94,16 +95,24 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
         </div>
       ) : null}
 
-      <div className="rounded-2xl border border-line bg-surface/60 p-4 sm:p-5">
+      <div className="rounded-sm border border-line bg-surface/60 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">질문 속 실제 답변</p>
             <h3 className="mt-1.5 font-display text-lg font-bold leading-snug text-fg sm:text-xl">“{result.text}”</h3>
+            <a
+              href={questionUrl(result.slug)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-block font-mono text-[11px] text-fg-muted underline decoration-line underline-offset-2 hover:text-accent hover:decoration-accent"
+            >
+              {GENRANK_LINK_LABEL}
+            </a>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-[11px] text-fg-muted">
-            <span className="rounded-md border border-line bg-fill-1 px-2 py-1 font-mono">{result.weekStart}</span>
-            <span className="rounded-md border border-line bg-fill-1 px-2 py-1 font-mono">Methodology {result.methodologyVersion}</span>
-            <span className="tnum rounded-md border border-line bg-fill-1 px-2 py-1">실제 답변 {orderedSurfaces.length}곳</span>
+            <span className="rounded-sm border border-line bg-fill-1 px-2 py-1 font-mono">{result.weekStart}</span>
+            <span className="rounded-sm border border-line bg-fill-1 px-2 py-1 font-mono">Methodology {result.methodologyVersion}</span>
+            <span className="tnum rounded-sm border border-line bg-fill-1 px-2 py-1">실제 답변 {orderedSurfaces.length}곳</span>
           </div>
         </div>
 
@@ -119,12 +128,12 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
                 role="tab"
                 aria-selected={active}
                 onClick={() => setPickedModel(surface.model_id)}
-                className={`group flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2 text-left transition-all ${
+                className={`group flex shrink-0 items-center gap-2 rounded-sm border px-3 py-2 text-left transition-all ${
                   active ? 'border-accent/60 bg-accent/15 elev-chip' : 'border-line bg-fill-1 hover:border-line-strong hover:bg-fill-2'
                 }`}
               >
                 <span
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[11px] font-bold text-canvas"
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-sm text-[11px] font-bold text-canvas"
                   style={{ backgroundColor: surfaceHex(surface.model_id) }}
                 >
                   {surfaceGlyph(surface.model_id)}
@@ -149,11 +158,11 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
         </div>
 
         {/* active AI detail */}
-        <div className="mt-4 rounded-xl border border-line bg-inset p-4">
+        <div className="mt-4 rounded-sm border border-line bg-inset p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span
-                className="grid h-9 w-9 place-items-center rounded-xl text-xs font-bold text-canvas"
+                className="grid h-9 w-9 place-items-center rounded-sm text-xs font-bold text-canvas"
                 style={{ backgroundColor: surfaceHex(activeSurface.model_id) }}
               >
                 {surfaceGlyph(activeSurface.model_id)}
@@ -167,16 +176,16 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               {activeSurface.status !== 'ok' ? (
-                <span className="rounded-md bg-fill-2 px-2 py-1 text-[11px] text-fg-soft">
+                <span className="rounded-sm bg-fill-2 px-2 py-1 text-[11px] text-fg-soft">
                   {activeSurface.status === 'failed' ? '응답 실패' : activeSurface.status === 'empty' ? '빈 답변' : '응답 없음'}
                 </span>
               ) : null}
               {trackEntity && activeSurface.mentionsUs ? (
-                <span className="rounded-md bg-pos-soft px-2 py-1 text-[11px] font-bold text-pos-text ring-1 ring-pos-line">
+                <span className="rounded-sm bg-pos-soft px-2 py-1 text-[11px] font-bold text-pos-text ring-1 ring-pos-line">
                   {entityName} {activeSurface.usRank ? `${activeSurface.usRank}번째로 부름` : '언급'}
                 </span>
               ) : trackEntity ? (
-                <span className="rounded-md border border-line bg-fill-2 px-2 py-1 text-[11px] text-fg-soft">우리 브랜드 없음</span>
+                <span className="rounded-sm border border-line bg-fill-2 px-2 py-1 text-[11px] text-fg-soft">우리 브랜드 없음</span>
               ) : null}
             </div>
           </div>
@@ -234,9 +243,9 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
                     return (
                       <li
                         key={`${entity.id}-${index}`}
-                        className={`flex items-center gap-2 rounded-lg px-2 py-1 text-[13px] ${ours ? 'bg-data/15 ring-1 ring-data/30' : ''}`}
+                        className={`flex items-center gap-2 rounded-sm px-2 py-1 text-[13px] ${ours ? 'bg-data/15 ring-1 ring-data/30' : ''}`}
                       >
-                        <span className={`tnum grid h-5 w-5 shrink-0 place-items-center rounded-md font-mono text-[11px] ${ours ? 'bg-data text-canvas font-bold' : 'bg-fill-2 text-fg-soft'}`}>
+                        <span className={`tnum grid h-5 w-5 shrink-0 place-items-center rounded-sm font-mono text-[11px] ${ours ? 'bg-data text-canvas font-bold' : 'bg-fill-2 text-fg-soft'}`}>
                           {entity.rank || index + 1}
                         </span>
                         <span className={ours ? 'font-semibold text-fg' : 'text-fg-soft'}>{entity.name}</span>
@@ -262,7 +271,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
                     const href = safeHref(citation.url);
                     const label = citation.title || citation.domain;
                     return (
-                      <li key={`${citation.url}-${index}`} className="rounded-lg border border-line bg-fill-1 px-2.5 py-1.5">
+                      <li key={`${citation.url}-${index}`} className="rounded-sm border border-line bg-fill-1 px-2.5 py-1.5">
                         <div className="flex items-start justify-between gap-2">
                           <span className="min-w-0">
                             {href ? (
@@ -304,13 +313,13 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
             <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">실제 답변 원문</p>
             {excerpt ? (
               <>
-                <blockquote className="mt-2 rounded-xl border-l-2 border-data/50 bg-fill-1 px-3.5 py-3 text-[13px] leading-relaxed text-fg-soft">
+                <blockquote className="mt-2 rounded-sm border-l-2 border-data/50 bg-fill-1 px-3.5 py-3 text-[13px] leading-relaxed text-fg-soft">
                   {trackEntity ? highlightText(excerpt, entityName) : excerpt}
                 </blockquote>
                 {activeSurface.responseText.length > 260 ? (
                   <details className="mt-2">
                     <summary className="cursor-pointer text-xs font-semibold text-accent underline underline-offset-2">답변 원문 전체 보기</summary>
-                    <div className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap rounded-xl border border-line bg-inset p-3.5 text-xs leading-relaxed text-fg-soft">
+                    <div className="mt-2 max-h-80 overflow-y-auto whitespace-pre-wrap rounded-sm border border-line bg-inset p-3.5 text-xs leading-relaxed text-fg-soft">
                       {activeSurface.responseText}
                     </div>
                   </details>

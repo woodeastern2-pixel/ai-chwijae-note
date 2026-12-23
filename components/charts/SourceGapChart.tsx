@@ -56,7 +56,7 @@ export function SourceGapChart({ ourSources, rivalSources, ourName, rivalName, r
           return (
             <li
               key={type}
-              className={`grid grid-cols-[6.2rem_1fr] gap-2.5 rounded-lg px-2 py-1.5 sm:grid-cols-[8rem_1fr] sm:items-center sm:gap-3 ${
+              className={`grid grid-cols-[6.2rem_1fr] gap-2.5 rounded-sm px-2 py-1.5 sm:grid-cols-[8rem_1fr] sm:items-center sm:gap-3 ${
                 gap ? 'bg-neg-soft ring-1 ring-neg-line' : ''
               }`}
             >
@@ -79,7 +79,7 @@ export function SourceGapChart({ ourSources, rivalSources, ourName, rivalName, r
       </ul>
 
       {missing.length > 0 ? (
-        <p className="rounded-lg border border-neg-line bg-neg-soft px-3 py-2 text-[13px] leading-relaxed text-neg-text">
+        <p className="rounded-sm border border-neg-line bg-neg-soft px-3 py-2 text-[13px] leading-relaxed text-neg-text">
           <strong className="font-bold text-neg-text">{rivalTag}에게 있고 우리에게 없는 출처 유형:</strong> {missing.map(typeLabel).join(', ')}
         </p>
       ) : null}

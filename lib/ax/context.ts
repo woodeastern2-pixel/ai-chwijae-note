@@ -35,18 +35,18 @@ export interface AxContext {
   actions: ActionCard[];
 }
 
-export interface CopilotChip {
+export interface DeskChip {
   label: string;
   value: string;
   tone?: 'pos' | 'neg' | 'data' | 'warn';
 }
 
-export interface CopilotInsight {
+export interface DeskBriefing {
   zeroState: boolean;
   eyebrow: string;
   headline: string;
   body: string;
-  chips: CopilotChip[];
+  chips: DeskChip[];
   primaryActionId: string | null;
   primaryActionLabel: string | null;
 }
@@ -159,8 +159,8 @@ export function buildAxContext(report: NoteReport): AxContext {
   };
 }
 
-/** "지금 이 브랜드가 1위를 따라잡으려면 딱 이것부터" — one-screen copilot summary. */
-export function buildCopilotInsight(ctx: AxContext): CopilotInsight {
+/** "지금 이 브랜드가 1위를 따라잡으려면 딱 이것부터" — 편집국 데스크 브리핑(1면 요약). */
+export function buildDeskBriefing(ctx: AxContext): DeskBriefing {
   const first = ctx.actions[0] ?? null;
   const rivalName = ctx.rival?.name ?? null;
   const rivalScore = ctx.rival?.score ?? null;
@@ -177,18 +177,18 @@ export function buildCopilotInsight(ctx: AxContext): CopilotInsight {
     const body = first
       ? `${first.title}. ${first.action}`
       : `${ctx.category.name} 답변이 가장 많이 읽는 출처 유형부터 확인해 ${ctx.brand.name} 정보를 등록하세요.`;
-    const chips: CopilotChip[] = [{ label: '최근 4주 언급', value: `0/${formatNumber(ctx.ourCells[0]?.trials ?? 0)}회`, tone: 'neg' }];
+    const chips: DeskChip[] = [{ label: '최근 4주 언급', value: `0/${formatNumber(ctx.ourCells[0]?.trials ?? 0)}회`, tone: 'neg' }];
     if (rivalName) chips.push({ label: '업종 1위', value: `${rivalName} ${formatScore(rivalScore)}점` });
     if (topType) chips.push({ label: '최다 인용 유형', value: typeLabel(topType.type), tone: 'data' });
     if (ctx.missedQuestions[0]) chips.push({ label: '먼저 공략할 질문', value: truncate(ctx.missedQuestions[0].text, 18) });
     return {
       zeroState: true,
-      eyebrow: 'AI 코파일럿 인사이트',
+      eyebrow: '편집국 데스크 브리핑',
       headline,
       body,
       chips,
       primaryActionId: first?.id ?? null,
-      primaryActionLabel: first ? '✨ 이 처방으로 초안 만들기' : null,
+      primaryActionLabel: first ? '이 처방으로 초안 만들기' : null,
     };
   }
 
@@ -206,7 +206,7 @@ export function buildCopilotInsight(ctx: AxContext): CopilotInsight {
     body = first ? `${first.title}. ${first.action}` : '이번 주 부족한 출처 유형부터 채워 보세요.';
   }
 
-  const chips: CopilotChip[] = [];
+  const chips: DeskChip[] = [];
   if (ctx.missingTypes.length > 0) chips.push({ label: '1위에게만 있는 출처', value: ctx.missingTypes.slice(0, 2).map(typeLabel).join(' · '), tone: 'neg' });
   const channelCard = ctx.actions.find((a) => a.kind === 'channel');
   if (channelCard) chips.push({ label: '최다 인용 채널', value: truncate(channelCard.title.replace(/^이 업종 인기 인용처 /, ''), 30), tone: 'data' });
@@ -216,12 +216,12 @@ export function buildCopilotInsight(ctx: AxContext): CopilotInsight {
 
   return {
     zeroState: false,
-    eyebrow: 'AI 코파일럿 인사이트',
+    eyebrow: '편집국 데스크 브리핑',
     headline,
     body,
     chips,
     primaryActionId: first?.id ?? null,
-    primaryActionLabel: first ? '✨ 이 처방으로 초안 만들기' : null,
+    primaryActionLabel: first ? '이 처방으로 초안 만들기' : null,
   };
 }
 

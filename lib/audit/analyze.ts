@@ -256,7 +256,7 @@ export function analyzePage(html: string, opts: AuditOptions = {}): AuditAnalysi
       `GenRank 미언급 질문 커버리지 (${coverage.length}개)`,
       pts,
       25,
-      `⭕ ${covSummary.covered} · ⚠️ ${covSummary.partial} · ❌ ${covSummary.missing} — 평균 ${covSummary.avgScore}점`,
+      `● ${covSummary.covered} · ◐ ${covSummary.partial} · ○ ${covSummary.missing} — 평균 ${covSummary.avgScore}점`,
     );
   }
 
@@ -281,14 +281,14 @@ export function analyzePage(html: string, opts: AuditOptions = {}): AuditAnalysi
   const aiSummary: string[] = [
     parsed.title ? `제목: “${clip(parsed.title, 60)}” (${titleLen}자)` : '제목: 없음 — AI가 페이지 주제를 바로 잡지 못합니다',
     parsed.metaDescription ? `메타 설명: ${clip(parsed.metaDescription, 80)} (${descLen}자)` : '메타 설명: 없음',
-    `robots: ${robotsIndexable ? (parsed.robots ? parsed.robots : '지정 없음(색인 허용)') : `⛔ ${parsed.robots} — 색인 차단`}`,
+    `robots: ${robotsIndexable ? (parsed.robots ? parsed.robots : '지정 없음(색인 허용)') : `차단: ${parsed.robots} — 색인 차단`}`,
     jsonLd.blocks > 0
       ? `구조화 데이터: ${typeLabels.length > 0 ? typeLabels.join(' · ') : '없음 (JSON-LD 파싱 실패)'}${jsonLd.hasFaqPage ? ` · FAQ ${jsonLd.faqCount}문항` : ''}`
       : '구조화 데이터: 없음 (JSON-LD 0개)',
     `헤딩: H1 ${parsed.headingCounts.h1} · H2 ${parsed.headingCounts.h2} · H3 ${parsed.headingCounts.h3} (질문형 ${qCount}개, ${Math.round(qRatio * 100)}%)`,
     `본문: ${parsed.wordCount.toLocaleString('ko-KR')}단어 · 표 ${parsed.counts.tables} · 목록 ${parsed.counts.lists} · FAQ 마크업 ${parsed.hasFaqMarkup ? '있음' : '없음'}`,
     `로컬 신호: 전화 ${parsed.signals.phones.length} · 주소 ${parsed.signals.addresses.length} · 영업시간 ${parsed.signals.hours.length} · 가격 ${parsed.signals.prices.length}`,
-    coverage.length > 0 ? `미언급 질문 커버리지: ⭕ ${covSummary.covered} · ⚠️ ${covSummary.partial} · ❌ ${covSummary.missing}` : '미언급 질문 커버리지: 질문 컨텍스트 없음',
+    coverage.length > 0 ? `미언급 질문 커버리지: ● ${covSummary.covered} · ◐ ${covSummary.partial} · ○ ${covSummary.missing}` : '미언급 질문 커버리지: 질문 컨텍스트 없음',
   ];
 
   let domain: string | null = null;

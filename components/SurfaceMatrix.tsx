@@ -29,7 +29,7 @@ export function SurfaceMatrix({ surfaces, rows, ourId, rivalId, linkToNotes = tr
   }
 
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line bg-surface/60 no-scrollbar">
+    <div className="overflow-x-auto rounded-sm border border-line bg-surface/60 no-scrollbar">
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
           <tr className="border-b border-line bg-surface-2/80 text-left">
@@ -75,7 +75,7 @@ export function SurfaceMatrix({ surfaces, rows, ourId, rivalId, linkToNotes = tr
                   return (
                     <td key={s.model_id} className="px-1.5 py-1 text-center">
                       <span
-                        className={`tnum inline-block w-full rounded-md px-1.5 py-1 text-[13px] ${heatClass(mentions, maxBySurface.get(s.model_id) ?? 1)}`}
+                        className={`tnum inline-block w-full rounded-sm px-1.5 py-1 text-[13px] ${heatClass(mentions, maxBySurface.get(s.model_id) ?? 1)}`}
                         title={`${surfaceLabel(s.model_id, s.name)}: ${mentions}/${trials}회`}
                       >
                         {mentions}

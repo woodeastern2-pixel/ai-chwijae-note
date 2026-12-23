@@ -20,13 +20,13 @@ function safeHref(url: string): string | null {
 export function CitationDomains({ domains, limit = 8, showUrls = true }: CitationDomainsProps) {
   const rows = domains.slice(0, limit);
   if (rows.length === 0) {
-    return <p className="rounded-xl border border-dashed border-line px-3 py-4 text-sm text-fg-soft">이번 주 인용 출처 데이터가 없습니다.</p>;
+    return <p className="rounded-sm border border-dashed border-line px-3 py-4 text-sm text-fg-soft">이번 주 인용 출처 데이터가 없습니다.</p>;
   }
   const max = Math.max(...rows.map((d) => d.responses), 1);
   return (
     <ol className="space-y-2">
       {rows.map((domain, index) => (
-        <li key={domain.domain} className="rounded-xl border border-line bg-surface/60 p-3 transition-colors hover:border-line-strong">
+        <li key={domain.domain} className="rounded-sm border border-line bg-surface/60 p-3 transition-colors hover:border-line-strong">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
             <div className="flex min-w-0 items-center gap-2">
               <span className="tnum w-5 shrink-0 text-right font-mono text-xs text-fg-muted">{index + 1}</span>
@@ -38,7 +38,7 @@ export function CitationDomains({ domains, limit = 8, showUrls = true }: Citatio
             </p>
           </div>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-fill-2">
-            <div className="h-full rounded-full bg-gradient-to-r from-accent to-data" style={{ width: `${Math.max((domain.responses / max) * 100, 4)}%` }} />
+            <div className="h-full rounded-full bg-data" style={{ width: `${Math.max((domain.responses / max) * 100, 4)}%` }} />
           </div>
           {showUrls && domain.urls.length > 0 ? (
             <ul className="mt-2.5 space-y-1.5 border-t border-line pt-2.5">

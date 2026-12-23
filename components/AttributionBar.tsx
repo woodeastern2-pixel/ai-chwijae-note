@@ -12,7 +12,7 @@ interface AttributionBarProps {
 export function AttributionBar({ weekStart, methodologyVersion, next, genrankHref, className = '' }: AttributionBarProps) {
   return (
     <div
-      className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl border border-line bg-surface/70 px-3 py-2 text-[12px] leading-snug text-fg-soft backdrop-blur sm:text-[13px] ${className}`}
+      className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-sm border border-line bg-surface px-3 py-2 text-[12px] leading-snug text-fg-soft sm:text-[13px] ${className}`}
     >
       <a
         href="https://www.genrank.com"
@@ -20,7 +20,7 @@ export function AttributionBar({ weekStart, methodologyVersion, next, genrankHre
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1.5 font-semibold text-fg transition-colors hover:text-data"
       >
-        <span className="inline-block h-1.5 w-1.5 rounded-full bg-data elev-dot" />
+        <span className="inline-block h-1.5 w-1.5 bg-data" />
         출처: GenRank.com
       </a>
       <span className="text-fg-muted/60">/</span>

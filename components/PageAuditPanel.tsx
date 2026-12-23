@@ -61,7 +61,7 @@ const VERDICT_STYLE: Record<QuestionCoverage['verdict'], string> = {
   partial: 'text-warn-text bg-warn-soft ring-warn-line',
   missing: 'text-neg-text bg-neg-soft ring-neg-line',
 };
-const VERDICT_ICON: Record<QuestionCoverage['verdict'], string> = { covered: '⭕', partial: '⚠️', missing: '❌' };
+const VERDICT_ICON: Record<QuestionCoverage['verdict'], string> = { covered: '●', partial: '◐', missing: '○' };
 const VERDICT_TEXT: Record<QuestionCoverage['verdict'], string> = { covered: '커버됨', partial: '부분 커버', missing: '미커버' };
 
 const STATUS_STYLE: Record<'pass' | 'warn' | 'fail', string> = {
@@ -69,7 +69,7 @@ const STATUS_STYLE: Record<'pass' | 'warn' | 'fail', string> = {
   warn: 'bg-warn-soft text-warn-text ring-warn-line',
   fail: 'bg-neg-soft text-neg-text ring-neg-line',
 };
-const STATUS_ICON: Record<'pass' | 'warn' | 'fail', string> = { pass: '✅', warn: '⚠️', fail: '❌' };
+const STATUS_ICON: Record<'pass' | 'warn' | 'fail', string> = { pass: '●', warn: '!', fail: '×' };
 
 function normalizeUrl(raw: string): string {
   const t = raw.trim();
@@ -319,8 +319,8 @@ export function PageAuditPanel({
   return (
     <div className="space-y-5">
       {/* intro */}
-      <div className="rounded-2xl border border-accent/25 bg-gradient-to-br from-accent/[0.09] to-transparent p-4 sm:p-5">
-        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">🔬 Live Page Audit · AEO/GEO Readability</p>
+      <div className="rounded-sm border border-accent/25 bg-accent-soft p-4 sm:p-5">
+        <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">현장검증 · Live Page Audit · AEO/GEO Readability</p>
         <h3 className="mt-1.5 font-display text-lg font-bold leading-snug text-fg sm:text-xl">우리 페이지를 AI가 실제로 읽을 수 있는지, 지금 이 순간의 HTML로 진단합니다</h3>
         <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-fg-soft">
           서버가 실제 페이지 HTML을 직접 불러와(8초 타임아웃·최대 1MB) 메타·구조화 데이터(JSON-LD)·
@@ -330,7 +330,7 @@ export function PageAuditPanel({
       </div>
 
       {/* launcher */}
-      <div className="rounded-2xl border border-line bg-surface/60 p-4 sm:p-5">
+      <div className="rounded-sm border border-line bg-surface/60 p-4 sm:p-5">
         <label htmlFor="audit-url" className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">
           진단할 페이지 주소 (http/https 공개 도메인)
         </label>
@@ -345,15 +345,15 @@ export function PageAuditPanel({
               if (event.key === 'Enter') runUrl();
             }}
             placeholder="https://우리업체.example.com"
-            className="min-w-0 flex-1 rounded-xl border border-line bg-inset px-3.5 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted/70 focus:border-accent/60"
+            className="min-w-0 flex-1 rounded-sm border border-line bg-inset px-3.5 py-2.5 text-sm text-fg outline-none transition-colors placeholder:text-fg-muted/70 focus:border-accent/60"
           />
           <button
             type="button"
             onClick={() => runUrl()}
             disabled={loading}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-4 py-2.5 text-sm font-semibold text-white elev-accent transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm bg-fg px-4 py-2.5 text-sm font-semibold text-canvas elev-accent transition-all active:scale-[0.98] disabled:opacity-60"
           >
-            {loading && source?.kind === 'url' ? '진단 중…' : '🔬 진단 실행'}
+            {loading && source?.kind === 'url' ? '진단 중…' : '진단 실행'}
           </button>
         </div>
 
@@ -368,9 +368,9 @@ export function PageAuditPanel({
                   onClick={() => runUrl(chip.url)}
                   disabled={loading}
                   title={chip.url}
-                  className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-line bg-fill-1 px-2.5 py-1.5 text-left text-[11.5px] text-fg-soft transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-fg disabled:opacity-60"
+                  className="inline-flex max-w-full items-center gap-1.5 rounded-sm border border-line bg-fill-1 px-2.5 py-1.5 text-left text-[11.5px] text-fg-soft transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-fg disabled:opacity-60"
                 >
-                  <span aria-hidden="true">{chip.kind === 'official' ? '🌐' : '🔗'}</span>
+                  <span aria-hidden="true">{chip.kind === 'official' ? '사' : '문'}</span>
                   <span className="max-w-[16rem] truncate font-medium text-fg">{chip.label}</span>
                   <span className="shrink-0 text-[10.5px] text-fg-muted">{chip.kind === 'official' ? '공식 사이트' : '인용 URL'}</span>
                 </button>
@@ -383,30 +383,30 @@ export function PageAuditPanel({
           <button
             type="button"
             onClick={() => setShowHtml((v) => !v)}
-            className={`rounded-xl border px-3 py-1.5 text-[12px] font-medium transition-colors ${showHtml ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'}`}
+            className={`rounded-sm border px-3 py-1.5 text-[12px] font-medium transition-colors ${showHtml ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'}`}
           >
-            📋 HTML 소스 직접 붙여넣기
+            HTML 소스 직접 붙여넣기
           </button>
           <span className="text-[11px] text-fg-muted">또는</span>
           <button
             type="button"
             onClick={() => runSample('before')}
             disabled={loading}
-            className={`rounded-xl border px-3 py-1.5 text-[12px] font-medium transition-colors disabled:opacity-60 ${
+            className={`rounded-sm border px-3 py-1.5 text-[12px] font-medium transition-colors disabled:opacity-60 ${
               source?.kind === 'sample' && source.sample === 'before' ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'
             }`}
           >
-            ⚡ 샘플: 미보강 페이지
+            샘플: 미보강 페이지
           </button>
           <button
             type="button"
             onClick={() => runSample('after')}
             disabled={loading}
-            className={`rounded-xl border px-3 py-1.5 text-[12px] font-medium transition-colors disabled:opacity-60 ${
+            className={`rounded-sm border px-3 py-1.5 text-[12px] font-medium transition-colors disabled:opacity-60 ${
               source?.kind === 'sample' && source.sample === 'after' ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'
             }`}
           >
-            ⚡ 샘플: JSON-LD·FAQ 보강 페이지
+            샘플: JSON-LD·FAQ 보강 페이지
           </button>
         </div>
 
@@ -421,16 +421,16 @@ export function PageAuditPanel({
               onChange={(event) => setHtmlInput(event.target.value)}
               spellCheck={false}
               placeholder="브라우저에서 페이지 소스 보기(Ctrl+U) → 전체 선택 → 복사 → 여기에 붙여넣기"
-              className="mt-1.5 min-h-[140px] w-full resize-y rounded-xl border border-line bg-inset p-3 font-mono text-[11.5px] leading-relaxed text-fg outline-none transition-colors placeholder:text-fg-muted/70 focus:border-accent/60"
+              className="mt-1.5 min-h-[140px] w-full resize-y rounded-sm border border-line bg-inset p-3 font-mono text-[11.5px] leading-relaxed text-fg outline-none transition-colors placeholder:text-fg-muted/70 focus:border-accent/60"
             />
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={runHtml}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-3.5 py-2 text-[13px] font-semibold text-white transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-sm bg-fg px-3.5 py-2 text-[13px] font-semibold text-canvas transition-all active:scale-[0.98] disabled:opacity-60"
               >
-                {loading && source?.kind === 'html' ? '진단 중…' : '📋 붙여넣은 HTML 진단'}
+                {loading && source?.kind === 'html' ? '진단 중…' : '붙여넣은 HTML 진단'}
               </button>
               <span className="tnum font-mono text-[11px] text-fg-muted">{htmlInput.length.toLocaleString('ko-KR')}자</span>
             </div>
@@ -444,11 +444,11 @@ export function PageAuditPanel({
               {gapQuestions.map((q, i) => (
                 <span
                   key={`${q.slug}-${i}`}
-                  className={`inline-flex max-w-full items-center gap-1 rounded-lg border px-2 py-1 text-[11px] ${
+                  className={`inline-flex max-w-full items-center gap-1 rounded-sm border px-2 py-1 text-[11px] ${
                     i === 0 && focusQuestion && q.text === focusQuestion ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft'
                   }`}
                 >
-                  <span aria-hidden="true">{i === 0 && focusQuestion && q.text === focusQuestion ? '🎯' : '❓'}</span>
+                  <span aria-hidden="true">{i === 0 && focusQuestion && q.text === focusQuestion ? '›' : '·'}</span>
                   <span className="max-w-[18rem] truncate">{q.text}</span>
                 </span>
               ))}
@@ -458,30 +458,30 @@ export function PageAuditPanel({
       </div>
 
       {error ? (
-        <div className="rounded-2xl border border-warn-line bg-warn-soft p-4">
+        <div className="rounded-sm border border-warn-line bg-warn-soft p-4">
           <p className="text-sm font-semibold text-warn-text">진단을 완료하지 못했습니다</p>
           <p className="mt-1 text-[13px] leading-relaxed text-warn-text">{error}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" onClick={() => setShowHtml(true)} className="rounded-xl border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-fg transition-colors hover:border-line-strong">
-              📋 HTML 소스 직접 붙여넣기
+            <button type="button" onClick={() => setShowHtml(true)} className="rounded-sm border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-fg transition-colors hover:border-line-strong">
+              HTML 소스 직접 붙여넣기
             </button>
-            <button type="button" onClick={() => runSample('before')} disabled={loading} className="rounded-xl border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-fg transition-colors hover:border-line-strong disabled:opacity-60">
-              ⚡ 내장 샘플로 체험
+            <button type="button" onClick={() => runSample('before')} disabled={loading} className="rounded-sm border border-line bg-surface px-3 py-1.5 text-[12px] font-medium text-fg transition-colors hover:border-line-strong disabled:opacity-60">
+              내장 샘플로 체험
             </button>
           </div>
         </div>
       ) : null}
 
-      {loading && !response ? <p className="rounded-xl border border-dashed border-line px-3 py-4 text-sm text-fg-soft">페이지를 불러와 분석하는 중…</p> : null}
+      {loading && !response ? <p className="rounded-sm border border-dashed border-line px-3 py-4 text-sm text-fg-soft">페이지를 불러와 분석하는 중…</p> : null}
 
       {analysis && response ? (
         <>
           {/* result header */}
-          <div className="rounded-2xl border border-line bg-surface/60 p-4 sm:p-5">
+          <div className="rounded-sm border border-line bg-surface/60 p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-                  {source?.kind === 'sample' ? '⚡ 내장 샘플 체험' : response.mode === 'html' ? '📋 붙여넣은 HTML 진단' : '🔬 실시간 URL 진단'} · {source?.label ?? ''}
+                  {source?.kind === 'sample' ? '내장 샘플 체험' : response.mode === 'html' ? '붙여넣은 HTML 진단' : '실시간 URL 진단'} · {source?.label ?? ''}
                 </p>
                 <h3 className="mt-1 break-words font-display text-lg font-bold leading-snug text-fg sm:text-xl">
                   {analysis.title ?? '제목 없는 페이지'}
@@ -519,20 +519,20 @@ export function PageAuditPanel({
           </div>
 
           {/* Before */}
-          <div className="rounded-2xl border border-line bg-surface/60 p-4 sm:p-5">
+          <div className="rounded-sm border border-line bg-surface/60 p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-neg-text">Before · 현재 페이지</p>
                 <h3 className="mt-0.5 font-display text-base font-bold text-fg sm:text-lg">AI 크롤러가 지금 이 페이지에서 추출하는 것</h3>
               </div>
               <div className="flex flex-wrap gap-1.5 text-[11px]">
-                <span className="tnum rounded-lg bg-pos-soft px-2 py-0.5 font-semibold text-pos-text ring-1 ring-pos-line">통과 {analysis.checks.filter((c) => c.status === 'pass').length}</span>
-                <span className="tnum rounded-lg bg-warn-soft px-2 py-0.5 font-semibold text-warn-text ring-1 ring-warn-line">주의 {analysis.checks.filter((c) => c.status === 'warn').length}</span>
-                <span className="tnum rounded-lg bg-neg-soft px-2 py-0.5 font-semibold text-neg-text ring-1 ring-neg-line">누락 {analysis.checks.filter((c) => c.status === 'fail').length}</span>
+                <span className="tnum rounded-sm bg-pos-soft px-2 py-0.5 font-semibold text-pos-text ring-1 ring-pos-line">통과 {analysis.checks.filter((c) => c.status === 'pass').length}</span>
+                <span className="tnum rounded-sm bg-warn-soft px-2 py-0.5 font-semibold text-warn-text ring-1 ring-warn-line">주의 {analysis.checks.filter((c) => c.status === 'warn').length}</span>
+                <span className="tnum rounded-sm bg-neg-soft px-2 py-0.5 font-semibold text-neg-text ring-1 ring-neg-line">누락 {analysis.checks.filter((c) => c.status === 'fail').length}</span>
               </div>
             </div>
 
-            <div className="mt-3 rounded-xl border border-line bg-inset p-3">
+            <div className="mt-3 rounded-sm border border-line bg-inset p-3">
               <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-muted">AI가 읽는 요약 (Extracted Summary)</p>
               <ul className="mt-1.5 space-y-1">
                 {analysis.aiSummary.map((line, i) => (
@@ -547,13 +547,13 @@ export function PageAuditPanel({
               {analysis.checks
                 .filter((c) => c.id !== 'coverage')
                 .map((c) => (
-                  <div key={c.id} className="flex items-start gap-2 rounded-xl border border-line bg-fill-1 px-3 py-2">
+                  <div key={c.id} className="flex items-start gap-2 rounded-sm border border-line bg-fill-1 px-3 py-2">
                     <span className="mt-0.5 text-xs" aria-hidden="true">
                       {STATUS_ICON[c.status]}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ring-1 ${STATUS_STYLE[c.status]}`}>{c.label}</span>
+                        <span className={`rounded-sm px-1.5 py-0.5 text-[11px] font-semibold ring-1 ${STATUS_STYLE[c.status]}`}>{c.label}</span>
                         <span className="tnum font-mono text-[10.5px] text-fg-muted">
                           {c.points}/{c.max}
                         </span>
@@ -569,7 +569,7 @@ export function PageAuditPanel({
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">헤딩 구조 (H1~H3)</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {analysis.headings.list.slice(0, 10).map((h, i) => (
-                    <span key={i} className="inline-flex max-w-full items-center gap-1 rounded-lg border border-line bg-fill-1 px-2 py-1 text-[11px] text-fg-soft">
+                    <span key={i} className="inline-flex max-w-full items-center gap-1 rounded-sm border border-line bg-fill-1 px-2 py-1 text-[11px] text-fg-soft">
                       <span className="rounded bg-fill-2 px-1 font-mono text-[10.5px] text-fg-muted">H{h.level}</span>
                       <span className="max-w-[16rem] truncate">{h.text}</span>
                     </span>
@@ -583,7 +583,7 @@ export function PageAuditPanel({
                 <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">발견한 Schema.org 타입</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {analysis.jsonLd.mainTypes.map((t) => (
-                    <span key={t} className="rounded-lg border border-data-line bg-data-soft px-2 py-1 font-mono text-[11px] text-data-text">
+                    <span key={t} className="rounded-sm border border-data-line bg-data-soft px-2 py-1 font-mono text-[11px] text-data-text">
                       {t}
                     </span>
                   ))}
@@ -593,7 +593,7 @@ export function PageAuditPanel({
           </div>
 
           {/* Coverage */}
-          <div className="rounded-2xl border border-line bg-surface/60 p-4 sm:p-5">
+          <div className="rounded-sm border border-line bg-surface/60 p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">GenRank Cross-check</p>
@@ -601,9 +601,9 @@ export function PageAuditPanel({
               </div>
               {analysis.coverage.length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 text-[11px]">
-                  <span className="tnum rounded-lg bg-pos-soft px-2 py-0.5 font-semibold text-pos-text ring-1 ring-pos-line">⭕ {analysis.coverageSummary.covered}</span>
-                  <span className="tnum rounded-lg bg-warn-soft px-2 py-0.5 font-semibold text-warn-text ring-1 ring-warn-line">⚠️ {analysis.coverageSummary.partial}</span>
-                  <span className="tnum rounded-lg bg-neg-soft px-2 py-0.5 font-semibold text-neg-text ring-1 ring-neg-line">❌ {analysis.coverageSummary.missing}</span>
+                  <span className="tnum rounded-sm bg-pos-soft px-2 py-0.5 font-semibold text-pos-text ring-1 ring-pos-line">● {analysis.coverageSummary.covered}</span>
+                  <span className="tnum rounded-sm bg-warn-soft px-2 py-0.5 font-semibold text-warn-text ring-1 ring-warn-line">◐ {analysis.coverageSummary.partial}</span>
+                  <span className="tnum rounded-sm bg-neg-soft px-2 py-0.5 font-semibold text-neg-text ring-1 ring-neg-line">○ {analysis.coverageSummary.missing}</span>
                 </div>
               ) : null}
             </div>
@@ -612,7 +612,7 @@ export function PageAuditPanel({
             ) : (
               <ul className="mt-3 space-y-2.5">
                 {analysis.coverage.map((c, i) => (
-                  <li key={`${c.slug ?? 'q'}-${i}`} className="rounded-xl border border-line bg-fill-1 p-3">
+                  <li key={`${c.slug ?? 'q'}-${i}`} className="rounded-sm border border-line bg-fill-1 p-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <p className="break-keep text-[13.5px] font-semibold leading-snug text-fg">“{c.text}”</p>
@@ -636,7 +636,7 @@ export function PageAuditPanel({
                           <span
                             key={k.stem}
                             title={`본문 ${k.inBody ? '✓' : '✗'} · 헤딩 ${k.inHeadings ? '✓' : '✗'} · 스키마 ${k.inSchema ? '✓' : '✗'}${low ? ' · 브랜드·업종 공통어(낮은 가중치)' : ''}`}
-                            className={`tnum inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] ${
+                            className={`tnum inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] ${
                               hit ? 'border-pos-line bg-pos-soft text-pos-text' : 'border-neg-line bg-neg-soft text-neg-text'
                             } ${low ? 'opacity-70' : ''}`}
                           >
@@ -655,7 +655,7 @@ export function PageAuditPanel({
 
           {/* After */}
           {after ? (
-            <div className="rounded-2xl border border-pos-line/70 bg-gradient-to-br from-pos-soft/60 via-surface/70 to-transparent p-4 sm:p-5">
+            <div className="rounded-sm border border-pos-line/70 bg-pos-soft p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-pos-text">After · 보강 시뮬레이션</p>
@@ -666,18 +666,18 @@ export function PageAuditPanel({
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="rounded-xl border border-pos-line bg-surface/80 px-3 py-2 text-center">
+                  <div className="rounded-sm border border-pos-line bg-surface/80 px-3 py-2 text-center">
                     <p className="font-mono text-[10.5px] uppercase tracking-wider text-fg-muted">Before</p>
                     <p className="tnum font-display text-xl font-extrabold text-fg">{after.beforeScore}</p>
                   </div>
                   <span className="font-display text-lg text-pos-text" aria-hidden="true">
                     →
                   </span>
-                  <div className="rounded-xl border border-pos-line bg-surface/80 px-3 py-2 text-center">
+                  <div className="rounded-sm border border-pos-line bg-surface/80 px-3 py-2 text-center">
                     <p className="font-mono text-[10.5px] uppercase tracking-wider text-fg-muted">After</p>
                     <p className="tnum font-display text-xl font-extrabold text-pos-text">{after.afterScore}</p>
                   </div>
-                  <span className="tnum rounded-lg bg-pos-soft px-2.5 py-1 text-[12px] font-bold text-pos-text ring-1 ring-pos-line">
+                  <span className="tnum rounded-sm bg-pos-soft px-2.5 py-1 text-[12px] font-bold text-pos-text ring-1 ring-pos-line">
                     {after.delta >= 0 ? '+' : ''}
                     {after.delta}점 · 등급 {response.analysis.grade} → {after.after.grade}
                   </span>
@@ -687,14 +687,14 @@ export function PageAuditPanel({
               {after.transitions.length > 0 ? (
                 <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
                   {after.transitions.map((t, i) => (
-                    <div key={i} className="flex items-center gap-2 rounded-xl border border-line bg-surface/70 px-3 py-2 text-[12px]">
-                      <span className={`shrink-0 rounded-md px-1.5 py-0.5 ring-1 ${VERDICT_STYLE[t.before]}`}>
+                    <div key={i} className="flex items-center gap-2 rounded-sm border border-line bg-surface/70 px-3 py-2 text-[12px]">
+                      <span className={`shrink-0 rounded-sm px-1.5 py-0.5 ring-1 ${VERDICT_STYLE[t.before]}`}>
                         {VERDICT_ICON[t.before]} {t.scoreBefore}
                       </span>
                       <span className="text-fg-muted" aria-hidden="true">
                         →
                       </span>
-                      <span className={`shrink-0 rounded-md px-1.5 py-0.5 font-semibold ring-1 ${VERDICT_STYLE[t.after]}`}>
+                      <span className={`shrink-0 rounded-sm px-1.5 py-0.5 font-semibold ring-1 ${VERDICT_STYLE[t.after]}`}>
                         {VERDICT_ICON[t.after]} {t.scoreAfter}
                       </span>
                       <span className="min-w-0 flex-1 truncate text-fg-soft">{t.text}</span>
@@ -712,62 +712,62 @@ export function PageAuditPanel({
                         role="tab"
                         aria-selected={codeTab === 'jsonld'}
                         onClick={() => setCodeTab('jsonld')}
-                        className={`rounded-lg border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${codeTab === 'jsonld' ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'}`}
+                        className={`rounded-sm border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${codeTab === 'jsonld' ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'}`}
                       >
-                        🧩 JSON-LD ({after.jsonLdCode.length.toLocaleString('ko-KR')}자)
+                        JSON-LD ({after.jsonLdCode.length.toLocaleString('ko-KR')}자)
                       </button>
                       <button
                         type="button"
                         role="tab"
                         aria-selected={codeTab === 'faq'}
                         onClick={() => setCodeTab('faq')}
-                        className={`rounded-lg border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${codeTab === 'faq' ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'}`}
+                        className={`rounded-sm border px-2.5 py-1.5 text-[11.5px] font-semibold transition-colors ${codeTab === 'faq' ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'}`}
                       >
-                        ❓ FAQ HTML ({after.faqHtml.length.toLocaleString('ko-KR')}자)
+                        FAQ HTML ({after.faqHtml.length.toLocaleString('ko-KR')}자)
                       </button>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       <button
                         type="button"
                         onClick={() => copyText(activeCode, codeTab)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-3 py-1.5 text-[12px] font-semibold text-white transition-all hover:brightness-110 active:scale-[0.98]"
+                        className="inline-flex items-center gap-1.5 rounded-sm bg-fg px-3 py-1.5 text-[12px] font-semibold text-canvas transition-all active:scale-[0.98]"
                       >
-                        {copied === codeTab ? '✓ 복사됨' : '📋 코드 복사'}
+                        {copied === codeTab ? '복사됨' : '코드 복사'}
                       </button>
                       <button
                         type="button"
                         onClick={() => downloadCode(`${fileBase}-${codeTab === 'jsonld' ? 'jsonld.jsonld' : 'faq.html'}`, activeCode)}
-                        className="rounded-xl border border-line bg-fill-2 px-3 py-1.5 text-[12px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                        className="rounded-sm border border-line bg-fill-2 px-3 py-1.5 text-[12px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
                       >
-                        ⬇ 파일 저장
+                        파일 저장
                       </button>
                     </div>
                   </div>
                   <pre
                     tabIndex={0}
                     aria-label={codeTab === 'jsonld' ? '생성된 JSON-LD 코드' : '생성된 FAQ HTML 코드'}
-                    className="mt-2 max-h-[320px] w-full max-w-full overflow-auto rounded-xl border border-line bg-inset p-3 font-mono text-[11.5px] leading-relaxed text-fg-soft"
+                    className="mt-2 max-h-[320px] w-full max-w-full overflow-auto rounded-sm border border-line bg-inset p-3 font-mono text-[11.5px] leading-relaxed text-fg-soft"
                   >
                     {activeCode}
                   </pre>
                 </div>
 
                 <div className="min-w-0 space-y-3 lg:col-span-4">
-                  <div className="rounded-xl border border-line bg-surface/70 p-3">
+                  <div className="rounded-sm border border-line bg-surface/70 p-3">
                     <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-muted">치환 필요 자리 ({after.placeholders.length})</p>
                     {after.placeholders.length === 0 ? (
                       <p className="mt-1 text-[12px] text-fg-soft">[대괄호] 자리가 없습니다 — 감지된 실제 정보로 채워졌습니다.</p>
                     ) : (
                       <ul className="mt-1.5 flex flex-wrap gap-1.5">
                         {after.placeholders.map((p) => (
-                          <li key={p} className="rounded-md border border-warn-line bg-warn-soft px-1.5 py-0.5 font-mono text-[10.5px] text-warn-text">
+                          <li key={p} className="rounded-sm border border-warn-line bg-warn-soft px-1.5 py-0.5 font-mono text-[10.5px] text-warn-text">
                             {p}
                           </li>
                         ))}
                       </ul>
                     )}
                   </div>
-                  <div className="rounded-xl border border-line bg-surface/70 p-3">
+                  <div className="rounded-sm border border-line bg-surface/70 p-3">
                     <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-muted">함께 고칠 메타 제안</p>
                     <dl className="mt-1.5 space-y-1.5 text-[12px] leading-relaxed">
                       <div>
@@ -805,7 +805,7 @@ export function PageAuditPanel({
       {/* toast */}
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-[70] flex justify-center px-4">
         {toast ? (
-          <p className="rounded-full border border-line-strong bg-surface-3/95 px-4 py-2 text-xs font-medium text-fg elev-toast backdrop-blur">{toast}</p>
+          <p className="rounded-full border border-line-strong bg-surface-3/95 px-4 py-2 text-xs font-medium text-fg elev-toast">{toast}</p>
         ) : null}
       </div>
     </div>

@@ -4,7 +4,7 @@ import type { HeadingNode } from './html';
  * GenRank 미언급 질문(gap question) × 실제 페이지 교차 검증.
  *
  * 질문 문장에서 한국어 조사·수사·추천 표현을 걷어낸 키워드 씨앗을 뽑고, 그 씨앗이
- * 페이지의 제목·헤딩·본문·JSON-LD에 얼마나 등장하는지로 질문별 ⭕/⚠️/❌ 커버리지를 판정한다.
+ * 페이지의 제목·헤딩·본문·JSON-LD에 얼마나 등장하는지로 질문별 ●/◐/○ 커버리지를 판정한다.
  * 브랜드명·업종명처럼 어느 페이지에나 있는 단어는 가중치를 낮춰 "겉핥기 커버"를 막는다.
  */
 
@@ -46,7 +46,7 @@ export interface QuestionCoverage {
   advice: string;
 }
 
-export const VERDICT_ICON: Record<CoverageVerdict, string> = { covered: '⭕', partial: '⚠️', missing: '❌' };
+export const VERDICT_ICON: Record<CoverageVerdict, string> = { covered: '●', partial: '◐', missing: '○' };
 export const VERDICT_LABEL: Record<CoverageVerdict, string> = { covered: '커버됨', partial: '부분 커버', missing: '미커버' };
 
 // Particle suffixes sorted longest-first so "으로부터" is stripped before "로".

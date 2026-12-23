@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { NoteContender, NoteQuestionView, NoteRival, NoteSurface } from '@/lib/report/buildNote';
 import { buildHeadToHead, type H2HQuestion, type H2HVerdict, type RivalQuestionStat } from '@/lib/report/headToHead';
 import { formatScore } from '@/lib/report/format';
+import { GENRANK_LINK_LABEL, questionUrl } from '@/lib/genrank/links';
 
 interface QuestionHeadToHeadProps {
   ourName: string;
@@ -24,13 +25,6 @@ const VERDICT_STYLE: Record<H2HVerdict, string> = {
   tie: 'bg-fill-2 text-fg-soft ring-line',
   'rival-only': 'bg-neg-soft text-neg-text ring-neg-line',
   'rival-ahead': 'bg-warn-soft text-warn-text ring-warn-line',
-};
-
-const VERDICT_ICON: Record<H2HVerdict, string> = {
-  win: '🏆',
-  tie: '🤝',
-  'rival-only': '🥇',
-  'rival-ahead': '⚠️',
 };
 
 interface CompareApiResponse {
@@ -126,19 +120,19 @@ export function QuestionHeadToHead({
   );
 
   const rivalLabel = activeMeta ? (activeMeta.rank === 1 ? `1위 ${activeMeta.name}` : `${activeMeta.rank}위 ${activeMeta.name}`) : '경쟁사';
-  const filters: { id: FilterId; label: string; count: number; icon: string }[] = [
-    { id: 'all', label: '전체 질문', count: h2h.totalQuestions, icon: '📋' },
-    { id: 'win', label: '우리가 이긴 질문', count: h2h.counts.win, icon: '🏆' },
-    { id: 'tie', label: '비긴 질문', count: h2h.counts.tie, icon: '🤝' },
-    { id: 'rival-only', label: '1위만 불린 질문', count: h2h.counts.rivalOnly, icon: '🥇' },
-    { id: 'rival-ahead', label: '1위 우세 (둘 다 불림)', count: h2h.counts.rivalAhead, icon: '⚠️' },
+  const filters: { id: FilterId; label: string; count: number }[] = [
+    { id: 'all', label: '전체 질문', count: h2h.totalQuestions },
+    { id: 'win', label: '우리가 이긴 질문', count: h2h.counts.win },
+    { id: 'tie', label: '비긴 질문', count: h2h.counts.tie },
+    { id: 'rival-only', label: '1위만 불린 질문', count: h2h.counts.rivalOnly },
+    { id: 'rival-ahead', label: '1위 우세 (둘 다 불림)', count: h2h.counts.rivalAhead },
   ];
 
   const shown = h2h.questions.filter((q) => (filter === 'all' ? true : q.verdict === filter));
 
   if (!rival && options.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-line px-4 py-5 text-sm text-fg-soft">
+      <p className="rounded-sm border border-dashed border-line px-4 py-5 text-sm text-fg-soft">
         같은 업종 순위 데이터가 없어 1:1 질문별 승패 비교를 만들지 못했습니다.
       </p>
     );
@@ -150,7 +144,7 @@ export function QuestionHeadToHead({
         <div className="min-w-0">
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">1:1 Question Duel</p>
           <h2 className="mt-1 font-display text-xl font-bold text-fg sm:text-2xl">
-            <span className="text-gradient">{ourName}</span> vs {rivalLabel} — 질문별 승패
+            <span>{ourName}</span> vs {rivalLabel} — 질문별 승패
           </h2>
           <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-fg-soft">
             같은 업종 질문마다 <strong className="text-fg">최근 4주 동안 누가 더 자주 불렸는지</strong>를 1:1로 대조합니다. 우리가 이긴 질문·비긴 질문·1위만 불린 질문을 걸러 보고,
@@ -163,7 +157,7 @@ export function QuestionHeadToHead({
             aria-label="1:1 비교할 경쟁사 선택"
             value={selectedId}
             onChange={(event) => void selectRival(event.target.value)}
-            className="max-w-[15rem] rounded-xl border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-fg outline-none transition-colors focus:border-accent/60"
+            className="max-w-[15rem] rounded-sm border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-fg outline-none transition-colors focus:border-accent/60"
           >
             {options.map((o) => (
               <option key={o.id} value={o.id}>
@@ -175,14 +169,14 @@ export function QuestionHeadToHead({
       </div>
 
       {loading ? (
-        <p className="rounded-xl border border-line bg-fill-1 px-3 py-2 text-xs text-fg-soft">경쟁사 질문 데이터를 불러오는 중…</p>
+        <p className="rounded-sm border border-line bg-fill-1 px-3 py-2 text-xs text-fg-soft">경쟁사 질문 데이터를 불러오는 중…</p>
       ) : null}
       {error ? (
-        <p className="rounded-xl border border-warn-line bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn-text">{error}</p>
+        <p className="rounded-sm border border-warn-line bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn-text">{error}</p>
       ) : null}
 
       {!h2h.available ? (
-        <p className="rounded-xl border border-dashed border-line px-4 py-5 text-sm leading-relaxed text-fg-soft">
+        <p className="rounded-sm border border-dashed border-line px-4 py-5 text-sm leading-relaxed text-fg-soft">
           {activeMeta ? `${activeMeta.name}의 질문별 데이터를 불러오지 못해 1:1 승패를 계산하지 못했습니다.` : '비교할 경쟁사를 고르면 질문별 승패가 여기에 표시됩니다.'}
           {' '}다른 경쟁사를 선택해 보세요.
         </p>
@@ -190,18 +184,18 @@ export function QuestionHeadToHead({
         <>
           {/* summary chips */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="tnum inline-flex items-center gap-1.5 rounded-lg bg-pos-soft px-2.5 py-1 text-[12px] font-semibold text-pos-text ring-1 ring-pos-line">
-              🏆 우리 우세 <strong>{h2h.counts.win}</strong>
+            <span className="tnum inline-flex items-center gap-1.5 rounded-sm bg-pos-soft px-2.5 py-1 text-[12px] font-semibold text-pos-text ring-1 ring-pos-line">
+              우리 우세 <strong>{h2h.counts.win}</strong>
             </span>
-            <span className="tnum inline-flex items-center gap-1.5 rounded-lg bg-fill-2 px-2.5 py-1 text-[12px] font-semibold text-fg-soft ring-1 ring-line">
-              🤝 비김 <strong>{h2h.counts.tie}</strong>
+            <span className="tnum inline-flex items-center gap-1.5 rounded-sm bg-fill-2 px-2.5 py-1 text-[12px] font-semibold text-fg-soft ring-1 ring-line">
+              비김 <strong>{h2h.counts.tie}</strong>
               <span className="font-normal text-fg-muted">(둘 다 0회 {h2h.counts.tieZero})</span>
             </span>
-            <span className="tnum inline-flex items-center gap-1.5 rounded-lg bg-neg-soft px-2.5 py-1 text-[12px] font-semibold text-neg-text ring-1 ring-neg-line">
-              🥇 1위만 불림 <strong>{h2h.counts.rivalOnly}</strong>
+            <span className="tnum inline-flex items-center gap-1.5 rounded-sm bg-neg-soft px-2.5 py-1 text-[12px] font-semibold text-neg-text ring-1 ring-neg-line">
+              1위만 불림 <strong>{h2h.counts.rivalOnly}</strong>
             </span>
-            <span className="tnum inline-flex items-center gap-1.5 rounded-lg bg-warn-soft px-2.5 py-1 text-[12px] font-semibold text-warn-text ring-1 ring-warn-line">
-              ⚠️ 1위 우세 <strong>{h2h.counts.rivalAhead}</strong>
+            <span className="tnum inline-flex items-center gap-1.5 rounded-sm bg-warn-soft px-2.5 py-1 text-[12px] font-semibold text-warn-text ring-1 ring-warn-line">
+              1위 우세 <strong>{h2h.counts.rivalAhead}</strong>
             </span>
             <span className="tnum ml-auto font-mono text-[11px] text-fg-muted">질문 {h2h.totalQuestions}개 · 4주 언급률 기준</span>
           </div>
@@ -210,25 +204,25 @@ export function QuestionHeadToHead({
           {h2h.reversalTop.length > 0 ? (
             <div>
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="font-display text-[15px] font-bold text-fg">🎯 가장 먼저 공략할 역전 후보 질문 Top {h2h.reversalTop.length}</h3>
+                <h3 className="font-display text-[15px] font-bold text-fg">가장 먼저 공략할 역전 후보 질문 Top {h2h.reversalTop.length}</h3>
                 <span className="font-mono text-[11px] text-fg-muted">우리 언급·낮은 격차·질문 수요·AI별 우위 순</span>
               </div>
               <div className="grid gap-3 lg:grid-cols-3">
                 {h2h.reversalTop.map((q, index) => (
-                  <article key={q.slug} className="flex flex-col rounded-2xl border border-accent/35 bg-gradient-to-br from-accent/[0.09] via-surface/70 to-transparent p-4">
+                  <article key={q.slug} className="flex flex-col rounded-sm border border-accent/35 bg-accent-soft p-4">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="num-gradient font-display text-2xl font-extrabold leading-none text-transparent">0{index + 1}</span>
+                      <span className="font-mono text-2xl font-bold leading-none text-accent">0{index + 1}</span>
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${VERDICT_STYLE[q.verdict]}`}>
-                        {VERDICT_ICON[q.verdict]} {q.verdictLabel}
+                        {q.verdictLabel}
                       </span>
                     </div>
                     <h4 className="mt-2.5 text-[14px] font-bold leading-snug text-fg">“{q.text}”</h4>
                     <div className="mt-2 grid grid-cols-2 gap-2 text-[11.5px]">
-                      <div className="rounded-lg border border-line bg-fill-1 px-2 py-1.5">
+                      <div className="rounded-sm border border-line bg-fill-1 px-2 py-1.5">
                         <p className="font-mono text-[10.5px] uppercase tracking-wider text-fg-muted">우리</p>
                         <p className="tnum font-display text-base font-bold text-fg">{pctLabel(q.ourInclusion)}</p>
                       </div>
-                      <div className="rounded-lg border border-line bg-fill-1 px-2 py-1.5">
+                      <div className="rounded-sm border border-line bg-fill-1 px-2 py-1.5">
                         <p className="font-mono text-[10.5px] uppercase tracking-wider text-fg-muted">{activeMeta?.rank === 1 ? '1위' : `${activeMeta?.rank ?? ''}위`}</p>
                         <p className="tnum font-display text-base font-bold text-fg">{pctLabel(q.rivalInclusion)}</p>
                       </div>
@@ -245,16 +239,16 @@ export function QuestionHeadToHead({
                       <button
                         type="button"
                         onClick={() => onDraft(q.slug)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-strong to-accent px-3 py-1.5 text-[12px] font-semibold text-white transition-all hover:brightness-110 active:scale-[0.98]"
+                        className="inline-flex items-center gap-1.5 rounded-sm bg-fg px-3 py-1.5 text-[12px] font-semibold text-canvas transition-all active:scale-[0.98]"
                       >
-                        ✨ 초안 생성
+                        초안 생성
                       </button>
                       <button
                         type="button"
                         onClick={() => onAudit(q.text)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-fill-2 px-3 py-1.5 text-[12px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                        className="inline-flex items-center gap-1.5 rounded-sm border border-line bg-fill-2 px-3 py-1.5 text-[12px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
                       >
-                        🔬 이 질문으로 페이지 진단
+                        이 질문으로 페이지 진단
                       </button>
                     </div>
                   </article>
@@ -278,7 +272,6 @@ export function QuestionHeadToHead({
                     active ? 'border-accent/60 bg-accent/15 text-fg' : 'border-line bg-fill-1 text-fg-soft hover:border-line-strong hover:text-fg'
                   }`}
                 >
-                  <span aria-hidden="true">{f.icon}</span>
                   {f.label}
                   <span className="tnum font-mono text-[11px] text-fg-muted">{f.count}</span>
                 </button>
@@ -288,7 +281,7 @@ export function QuestionHeadToHead({
 
           {/* question list */}
           {shown.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-line px-4 py-5 text-sm text-fg-soft">이 분류에 해당하는 질문이 없습니다. 다른 필터를 눌러 보세요.</p>
+            <p className="rounded-sm border border-dashed border-line px-4 py-5 text-sm text-fg-soft">이 분류에 해당하는 질문이 없습니다. 다른 필터를 눌러 보세요.</p>
           ) : (
             <ul className="space-y-2.5">
               {shown.map((q) => (
@@ -299,12 +292,12 @@ export function QuestionHeadToHead({
 
           {/* per-AI tally */}
           {h2h.modelTally.length > 0 ? (
-            <div className="rounded-2xl border border-line bg-surface/50 p-4">
+            <div className="rounded-sm border border-line bg-surface/50 p-4">
               <h3 className="text-sm font-semibold text-fg">AI 서비스별 질문 승패</h3>
               <p className="mb-2.5 mt-0.5 text-xs text-fg-soft">같은 질문에서 각 AI가 어느 브랜드를 더 자주 불렀는지 집계했습니다.</p>
               <div className="flex flex-wrap gap-1.5">
                 {h2h.modelTally.map((m) => (
-                  <span key={m.model_id} className="tnum inline-flex items-center gap-1.5 rounded-lg border border-line bg-fill-1 px-2.5 py-1 text-[11.5px]">
+                  <span key={m.model_id} className="tnum inline-flex items-center gap-1.5 rounded-sm border border-line bg-fill-1 px-2.5 py-1 text-[11.5px]">
                     <span className="font-semibold text-fg">{m.name}</span>
                     <span className="text-pos-text">우리 {m.ourWins}</span>
                     <span className="text-neg-text">1위 {m.rivalWins}</span>
@@ -337,34 +330,44 @@ function HeadToHeadRow({
   const ourWidth = Math.round(Math.max(0, Math.min(1, q.ourInclusion)) * 100);
   const rivalWidth = Math.round(Math.max(0, Math.min(1, q.rivalInclusion)) * 100);
   return (
-    <li className={`rounded-xl border bg-surface/60 p-3.5 sm:p-4 ${q.verdict === 'win' ? 'border-pos-line/70' : q.verdict === 'rival-only' ? 'border-neg-line/70' : 'border-line'}`}>
+    <li className={`rounded-sm border bg-surface/60 p-3.5 sm:p-4 ${q.verdict === 'win' ? 'border-pos-line/70' : q.verdict === 'rival-only' ? 'border-neg-line/70' : 'border-line'}`}>
       <div className="flex flex-wrap items-center gap-2">
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${VERDICT_STYLE[q.verdict]}`}>
-          {VERDICT_ICON[q.verdict]} {q.verdictLabel}
+          {q.verdictLabel}
         </span>
         {q.rankScore !== null ? <span className="tnum font-mono text-[11px] text-fg-muted">질문 수요 {Math.round(q.rankScore)}</span> : null}
-        {q.status !== 'active' ? <span className="rounded-md bg-fill-2 px-1.5 py-0.5 text-[10.5px] text-fg-muted">은퇴한 질문</span> : null}
+        {q.status !== 'active' ? <span className="rounded-sm bg-fill-2 px-1.5 py-0.5 text-[10.5px] text-fg-muted">은퇴한 질문</span> : null}
         <div className="ml-auto flex shrink-0 flex-wrap gap-1.5">
           <button
             type="button"
             onClick={() => onDraft(q.slug)}
-            className="rounded-lg border border-accent/40 bg-accent/15 px-2.5 py-1 text-[11.5px] font-semibold text-fg transition-colors hover:bg-accent/25"
+            className="rounded-sm border border-accent/40 bg-accent/15 px-2.5 py-1 text-[11.5px] font-semibold text-fg transition-colors hover:bg-accent/25"
           >
-            ✨ 초안 생성
+            초안 생성
           </button>
           <button
             type="button"
             onClick={() => onAudit(q.text)}
-            className="rounded-lg border border-line bg-fill-2 px-2.5 py-1 text-[11.5px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+            className="rounded-sm border border-line bg-fill-2 px-2.5 py-1 text-[11.5px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
           >
-            🔬 진단
+            진단
           </button>
         </div>
       </div>
       <p className="mt-2 break-keep text-[15px] font-semibold leading-snug text-fg">“{q.text}”</p>
+      <p className="mt-1">
+        <a
+          href={questionUrl(q.slug)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-[11px] text-fg-muted underline decoration-line underline-offset-2 hover:text-accent hover:decoration-accent"
+        >
+          {GENRANK_LINK_LABEL}
+        </a>
+      </p>
 
       <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-        <div className="rounded-lg border border-line bg-fill-1 px-2.5 py-2">
+        <div className="rounded-sm border border-line bg-fill-1 px-2.5 py-2">
           <div className="flex items-baseline justify-between gap-2 text-[11.5px]">
             <span className="font-semibold text-fg">우리</span>
             <span className="tnum font-mono text-fg-soft">
@@ -376,7 +379,7 @@ function HeadToHeadRow({
             <div className="h-full rounded-full bg-pos" style={{ width: `${ourWidth}%` }} />
           </div>
         </div>
-        <div className="rounded-lg border border-line bg-fill-1 px-2.5 py-2">
+        <div className="rounded-sm border border-line bg-fill-1 px-2.5 py-2">
           <div className="flex items-baseline justify-between gap-2 text-[11.5px]">
             <span className="min-w-0 truncate font-semibold text-fg">
               {rivalTag} {rivalName}
@@ -398,7 +401,7 @@ function HeadToHeadRow({
             <span
               key={m.model_id}
               title={`${m.name}: 우리 ${m.ourMentions}/${m.ourTrials}회 vs ${rivalName} ${m.rivalMentions}/${m.rivalTrials}회`}
-              className={`tnum inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${
+              className={`tnum inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] font-medium ${
                 m.edge > 0
                   ? 'border-pos-line bg-pos-soft text-pos-text'
                   : m.edge < 0

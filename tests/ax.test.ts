@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildAxContext, buildCopilotInsight, type AxContext } from '../lib/ax/context';
+import { buildAxContext, buildDeskBriefing, type AxContext } from '../lib/ax/context';
 import { buildPrompt, generateDraft, targetLabel } from '../lib/ax/drafts';
 import { buildNote } from '../lib/report/buildNote';
 
@@ -84,7 +84,7 @@ test('AX drafts are deterministic and embed the real gap data (card target)', ()
   assert.ok(faq.text.includes('Q4. 예약은 어떻게 하나요?'));
 
   const checklist = generateDraft(ctx, target, 'checklist');
-  assert.ok(checklist.text.includes('☐'));
+  assert.ok(checklist.text.includes('[ ]'));
   assert.ok(checklist.text.includes('커뮤니티 유형 정리'));
   assert.ok(checklist.text.includes('1위 서울대학교치과병원 6회 vs 우리 0회'));
 });
@@ -118,16 +118,16 @@ test('question target builds a question-focused draft and prompt', () => {
   assert.ok(prompt.includes('JSON-LD'));
 });
 
-test('copilot insight summarises rank 1 chase and zero-mention states', () => {
+test('desk briefing summarises rank 1 chase and zero-mention states', () => {
   const ctx = fixtureCtx();
-  const insight = buildCopilotInsight(ctx);
+  const insight = buildDeskBriefing(ctx);
   assert.equal(insight.zeroState, false);
   assert.ok(insight.headline.includes('2위'));
   assert.ok(insight.headline.includes('서울대학교치과병원'));
   assert.ok(insight.chips.some((c) => c.label === '1위에게만 있는 출처' && c.value.includes('커뮤니티')));
   assert.equal(insight.primaryActionId, 'source-gap');
 
-  const zero = buildCopilotInsight(fixtureCtx({ hasCategoryMentions: false, ourCells: [{ model_id: 'openai/gpt-6-luna', mentions: 0, trials: 20 }] }));
+  const zero = buildDeskBriefing(fixtureCtx({ hasCategoryMentions: false, ourCells: [{ model_id: 'openai/gpt-6-luna', mentions: 0, trials: 20 }] }));
   assert.equal(zero.zeroState, true);
   assert.ok(zero.headline.includes('아직'));
 });
@@ -145,7 +145,7 @@ test('buildAxContext derives gaps from the bundled GenRank snapshot (유디치�
   const draft = generateDraft(ctx, { kind: 'card', id: ctx.actions[0].id }, 'blog');
   assert.ok(draft.text.includes('유디치과'));
   assert.ok(draft.text.length > 400);
-  const insight = buildCopilotInsight(ctx);
+  const insight = buildDeskBriefing(ctx);
   assert.ok(insight.headline.length > 0);
   assert.ok(insight.chips.length > 0);
 });

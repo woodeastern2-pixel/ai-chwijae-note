@@ -21,11 +21,11 @@ export interface DraftResult {
   text: string;
 }
 
-export const DRAFT_FORMATS: { id: DraftFormat; icon: string; label: string; hint: string }[] = [
-  { id: 'blog', icon: '📝', label: '네이버 블로그 초안', hint: '제목 후보·본문·해시태그' },
-  { id: 'faq', icon: '❓', label: '공식 FAQ 텍스트', hint: '홈페이지 Q&A 4~5개' },
-  { id: 'jsonld', icon: '🧩', label: 'JSON-LD 스키마', hint: 'LocalBusiness + FAQPage' },
-  { id: 'checklist', icon: '✅', label: 'AI 검색 최적화 체크리스트', hint: '이번 주 실행 항목' },
+export const DRAFT_FORMATS: { id: DraftFormat; label: string; hint: string }[] = [
+  { id: 'blog', label: '네이버 블로그 초안', hint: '제목 후보·본문·해시태그' },
+  { id: 'faq', label: '공식 FAQ 텍스트', hint: '홈페이지 Q&A 4~5개' },
+  { id: 'jsonld', label: 'JSON-LD 스키마', hint: 'LocalBusiness + FAQPage' },
+  { id: 'checklist', label: 'AI 검색 최적화 체크리스트', hint: '이번 주 실행 항목' },
 ];
 
 interface Resolved {
@@ -339,23 +339,23 @@ function checklistDraft(ctx: AxContext, r: Resolved): string {
     const rivalCount = ctx.rivalTypeTotals[t] ?? 0;
     const ourCount = ctx.ourTypeTotals[t] ?? 0;
     const gapText = ctx.rival && rivalCount > 0 ? ` (${rivalTag(ctx)} ${ctx.rival.name} ${rivalCount}회 vs 우리 ${ourCount}회)` : '';
-    lines.push(`☐ ${n++}. ${typeLabel(t)} 유형 정리${gapText}`);
+    lines.push(`[ ] ${n++}. ${typeLabel(t)} 유형 정리${gapText}`);
     lines.push(`   → ${domains || '[해당 유형 사이트]'}에 ${ctx.brand.name} 정보(주소·항목·가격·영업시간·후기)가 최신인지 확인하고, 없다면 등록·수정 요청`);
   }
   for (const d of r.focusDomains.slice(0, 3)) {
-    lines.push(`☐ ${n++}. ${d}에 ${ctx.brand.name} 이름·주소·대표 항목이 일관되게 표기돼 있는지 점검`);
+    lines.push(`[ ] ${n++}. ${d}에 ${ctx.brand.name} 이름·주소·대표 항목이 일관되게 표기돼 있는지 점검`);
   }
-  lines.push(`☐ ${n++}. "${truncate(r.primaryQuestion, 40)}" 질문에 답하는 네이버 블로그 글 발행 (제목에 "${ctx.brand.name}" 포함)`);
-  lines.push(`☐ ${n++}. 공식 홈페이지·네이버 플레이스·카카오맵에 가격·영업시간·위치 최신화`);
-  lines.push(`☐ ${n++}. FAQ 페이지 게시 + FAQPage JSON-LD 적용 후 리치 결과 테스트로 오류 확인`);
+  lines.push(`[ ] ${n++}. "${truncate(r.primaryQuestion, 40)}" 질문에 답하는 네이버 블로그 글 발행 (제목에 "${ctx.brand.name}" 포함)`);
+  lines.push(`[ ] ${n++}. 공식 홈페이지·네이버 플레이스·카카오맵에 가격·영업시간·위치 최신화`);
+  lines.push(`[ ] ${n++}. FAQ 페이지 게시 + FAQPage JSON-LD 적용 후 리치 결과 테스트로 오류 확인`);
   if (r.missedSurfaceNames.length > 0) {
-    lines.push(`☐ ${n++}. ${josa(r.missedSurfaceNames.join('·'), '이/가')} 많이 읽는 곳(${r.missedSurfaceDomains.map((d) => d.domain).join(', ') || '인용 상위 사이트'})에 우리 정보 보강`);
+    lines.push(`[ ] ${n++}. ${josa(r.missedSurfaceNames.join('·'), '이/가')} 많이 읽는 곳(${r.missedSurfaceDomains.map((d) => d.domain).join(', ') || '인용 상위 사이트'})에 우리 정보 보강`);
   }
-  lines.push(`☐ ${n++}. 발행 2주 뒤 GenRank.com 새 에디션에서 ${ctx.brand.name} 언급률·순위 재확인`);
+  lines.push(`[ ] ${n++}. 발행 2주 뒤 GenRank.com 새 에디션에서 ${ctx.brand.name} 언급률·순위 재확인`);
   lines.push('');
   lines.push('이번 주 하지 않기');
-  lines.push('☐ 확인되지 않은 수치·과장 표현·허위 후기 쓰지 않기');
-  lines.push('☐ 커뮤니티 규칙을 어기는 홍보성 글 도배하지 않기');
+  lines.push('[ ] 확인되지 않은 수치·과장 표현·허위 후기 쓰지 않기');
+  lines.push('[ ] 커뮤니티 규칙을 어기는 홍보성 글 도배하지 않기');
   return lines.join('\n') + footer(ctx);
 }
 

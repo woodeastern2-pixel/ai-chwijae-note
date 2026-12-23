@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 type Theme = 'light' | 'dark';
 
 const STORAGE_KEY = 'ai-chwijae-note-theme';
-const THEME_COLOR: Record<Theme, string> = { light: '#f8fafc', dark: '#07080c' };
+const THEME_COLOR: Record<Theme, string> = { light: '#f7f4ee', dark: '#141311' };
 
 function readTheme(): Theme {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
@@ -20,7 +20,7 @@ function applyTheme(next: Theme) {
 }
 
 /**
- * ☀️ 라이트 / 🌙 다크 segmented toggle. The actual theme is applied before paint by the
+ * 라이트 / 다크 segmented toggle. The actual theme is applied before paint by the
  * inline script in app/layout.tsx; this component only reflects and updates it.
  */
 export function ThemeToggle() {
@@ -56,15 +56,15 @@ export function ThemeToggle() {
   }
 
   const base =
-    'inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold transition-colors sm:px-2.5';
-  const active = 'bg-fg text-canvas elev-pill';
+    'inline-flex items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-semibold transition-colors sm:px-2.5';
+  const active = 'bg-fg text-canvas';
   const idle = 'text-fg-muted hover:text-fg';
 
   return (
     <div
       role="group"
       aria-label="화면 테마 선택"
-      className="no-print ml-1 inline-flex shrink-0 items-center gap-0.5 rounded-full border border-line bg-fill-1 p-0.5"
+      className="no-print ml-1 inline-flex shrink-0 items-center gap-0.5 rounded-sm border border-line bg-surface p-0.5"
     >
       <button
         type="button"
@@ -74,7 +74,7 @@ export function ThemeToggle() {
         title="라이트 모드"
         className={`${base} ${theme === 'light' ? active : idle}`}
       >
-        <span aria-hidden="true">☀️</span>
+        <span className="sm:hidden">낮</span>
         <span className="hidden sm:inline">라이트</span>
       </button>
       <button
@@ -85,7 +85,7 @@ export function ThemeToggle() {
         title="다크 모드"
         className={`${base} ${theme === 'dark' ? active : idle}`}
       >
-        <span aria-hidden="true">🌙</span>
+        <span className="sm:hidden">밤</span>
         <span className="hidden sm:inline">다크</span>
       </button>
     </div>

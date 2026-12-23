@@ -32,6 +32,7 @@ import type {
 } from '../genrank/types';
 import { buildActionCards, type ActionCard, type RuleInput, type RuleQuestionResult } from './rules';
 import { rivalQuestionStatsFromOverview, type RivalQuestionStat } from './headToHead';
+import { categoryUrl, entityUrl } from '../genrank/links';
 
 export interface NoteCategory {
   key: string;
@@ -134,6 +135,8 @@ export interface NoteReport {
   citations: CategoryCitationsResponse | null;
   coMentions: CoMention[];
   questions: NoteQuestionView[];
+  /** 브랜드 overview가 가진 모든 질문별 언급 통계(업종 질문 목록 밖의 다른 업종 질문 포함) — 단독 보도 탐지용. */
+  ourQuestionStats: NoteQuestionView[];
   questionResults: NoteQuestionResultView[];
   actions: ActionCard[];
   hasCategoryMentions: boolean;
@@ -378,11 +381,29 @@ export async function buildNote(entityId: string, options: BuildNoteOptions = {}
     }
   }
 
-  // Up to two questions with concrete answers: the ones naming us; in the zero state, the top question as a benchmark.
+  const ourQuestionStats: NoteQuestionView[] = overview.questions.map((q) => ({
+    slug: q.slug,
+    text: q.text,
+    intent: 'best',
+    status: q.status,
+    inclusionRate: q.inclusion_rate_4w ?? 0,
+    meanRank: q.mean_rank ?? null,
+    rankScore: null,
+    gatePublished: null,
+    signals: null,
+    models: (q.models ?? []).map((m) => ({ model_id: m.model_id, trials: m.trials, mentions: m.mentions, mean_rank: m.mean_rank })),
+  }));
+
+  // Up to three questions with concrete answers: the ones naming us (2) plus one benchmark question
+  // where we are not yet named (교차취재 엔진의 'AI 6인 진술 엇갈림' 분석용). In the zero state, the top question.
   let resultSlugs: string[] = [];
   const withUs = questions.filter((q) => (q.inclusionRate ?? 0) > 0);
   if (withUs.length > 0) {
     resultSlugs = withUs.slice(0, 2).map((q) => q.slug);
+    const benchmark = [...questions]
+      .filter((q) => (q.inclusionRate ?? 0) === 0 && !resultSlugs.includes(q.slug))
+      .sort((a, b) => (b.rankScore ?? 0) - (a.rankScore ?? 0) || a.slug.localeCompare(b.slug))[0];
+    if (benchmark) resultSlugs.push(benchmark.slug);
   } else if (category && questions.length > 0) {
     resultSlugs = [questions[0].slug];
   }
@@ -522,6 +543,7 @@ export async function buildNote(entityId: string, options: BuildNoteOptions = {}
     citations: citationsData,
     coMentions: (ourGraphData?.co_mentions ?? overview.co_mentions ?? []).slice(0, 8),
     questions,
+    ourQuestionStats,
     questionResults,
     actions,
     hasCategoryMentions,
@@ -530,8 +552,8 @@ export async function buildNote(entityId: string, options: BuildNoteOptions = {}
     latestRuns: overview.runs ?? [],
     categoryListItem,
     genrankLinks: {
-      entity: `https://www.genrank.com/ko-kr/e/${encodeURIComponent(entity.slug)}`,
-      category: category ? `https://www.genrank.com/ko-kr/c/${encodeURIComponent(category.key)}` : null,
+      entity: entityUrl(entity.slug || entity.name),
+      category: category ? categoryUrl(category.key) : null,
     },
   };
 }

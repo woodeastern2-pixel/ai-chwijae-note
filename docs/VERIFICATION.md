@@ -320,3 +320,105 @@ seed written: 41 responses, 1208 KB -> data/seed/responses
 - **원인**: 요청 본문에 `<html><head>…` 같은 HTML 마크업이 들어 있으면 **AWS WAF 관리형 규칙(XSS 본문 검사)이 Next.js에 닿기 전에 403으로 차단**했습니다. base64로 감싼 본문과 `<p>` 한 줄짜리 본문은 통과하는 것으로 확인.
 - **수정(`c27780c`)**: 클라이언트가 HTML을 `TextEncoder → base64`로 `htmlBase64` 필드에 담아 보내고, 서버가 디코딩(최대 1MB 검증, 실패 시 400)하도록 변경. 일반 `html` 필드도 하위 호환으로 유지.
 - **재배포·재검증**: CloudShell `aws amplifygen3 deploy -e production` → **DeploymentID `zvr8jlt0wv`**(Built 12s · Deployed 7.2s · 21s succeeded · 200 after 1s) → 라이브 `htmlBase64` 200(점수 40) · Playwright 붙여넣기 폴백 200·코드 복사·FAQ 탭 확인(위 12.4).
+
+
+---
+
+## 13. v5 「AI 6인의 편집국 데스크」 전면 개편 검증 (2026-12-24)
+
+1차 예선 **35.8 / 80** 감점 근거를 뒤집기 위해 컨셉·문구·디자인·분석 엔진을 전면 교체했습니다(커밋은 아래 13.6). 이 절의 이전 1~12절은 v2~v4 당시의 기록입니다.
+
+### 13.1 바뀐 것
+
+- **컨셉**: “AI 노출 진단 화면” → **「AI 6인의 편집국 데스크」** (교차취재 사건 파일 + 주간 기사 마감장).
+- **디자인 시스템 — Editorial Print**: 따뜻한 신문 용지 `#f7f4ee` / 카드 `#fffdf9` / 잉크 `#171614` / 교정 빨간펜 `#b83227` / 딥 틸 `#1f4e5f` / 딥 포레스트 `#1f5a3e` / 앰버 `#8f5e0a`; 야간 편집국(다크) `#141311` / `#1c1b18` / `#eee9df` / `#e05a4d` / `#6ab0c2` / `#34322d`. 헤드라인 Noto Serif KR + 본문 Pretendard Variable + 수치 JetBrains Mono. 3px 이중 괘선 마스트헤드. 이모지·글래스·오로라·그리드·텍스트 그라데이션·네온 그라데이션 전부 제거.
+- **브랜드 노트 6개 지면**: `1면 · 취재 요약` / `교차취재 · AI 6인` / `1:1 대조 · 승패` / `취재원 · 인용 출처` / `교정지 · 초안·마감표` / `현장검증 · 페이지 진단`. 1:1 승패를 별도 지면으로 분리했고 1면에 핵심 앵커 버튼을 뒀다.
+- **업종 취재지도 4개 지면**: `순위 호외` / `AI 6인 교차표` / `취재원 지도` / `질문·진술 기록`.
+- **새 발견 엔진 `lib/report/newsroom.ts`** (순수 함수): ① `computeExclusiveMentions` — 1~2곳 AI만 부른 단독 보도 질문, AI마다 1위가 다른 진술 엇갈림 질문(질문 수요가 높은 우리 미언급 질문을 벤치마크로 한 개 더 읽어 분석) ② `computeSourceConcentration` — 상위 1개 도메인 비중·상위 3개 비중·HHI와 `취재원 1곳 집중 경보`/`편중 주의`/`분산 양호` 판정, 1위만 인용하는 사각지대 도메인 ③ `computeCoMentionBrief` — 공동 출연 브랜드와 업종 1위와의 동반/분리 노출 ④ `buildLeadStory` — 우선순위에 따라 1면 톱기사를 조판.
+- **내 취재수첩 `lib/report/notebook.ts` + `components/notebook/*`**: 브라우저 `localStorage` 키 `ai-chwijae-note:notebook:v1`. 브랜드별 주간 마감 체크리스트(취재원·초안·페이지), 마지막 스냅샷 대비 순위·점수·언급률 diff, 직전 에디션 추이, 다음 에디션 D-N. 홈 상단 「내 취재수첩」 바.
+- **GenRank.com 딥링크 `lib/genrank/links.ts`**: `/ko-kr/e/{slug|name}` · `/ko-kr/c/{categoryKey}` · `/ko-kr/q/{questionSlug}` (실제 `https://www.genrank.com/ko-kr/e/유디치과` 페이지에서 검증한 패턴, `encodeURIComponent`). 브랜드 헤더·업종 헤더·질문 카드·업종 질문·1:1 승패 행·AI 6인 인스펙터·브리핑·순위표·순위 호외 카드에 `GenRank 원문 ↗`.
+- **SEO**: `app/opengraph-image.tsx`(1200×630, Noto Serif KR 117자 서브셋을 base64 모듈로 내장), 노트·업종 `generateMetadata`(title·description·openGraph·twitter·canonical), `app/sitemap.ts`(8 URL), `app/robots.ts`, `layout.tsx` `metadataBase`·`twitter.card: summary_large_image`.
+- **테스트**: `tests/newsroom.test.ts` 10개 추가(링크 패턴, 단독 보도·진술 엇갈림·집중도/HHI·공동 출연, 유디치과 스냅샷 통합, 수첩 직렬화·diff·D-N·체크리스트·recordVisit).
+
+### 13.2 정적 검사 · 테스트 · 빌드
+
+| 명령 | 결과 |
+|---|---|
+| `npm run typecheck` (`tsc --noEmit`) | 통과 (오류 0) |
+| `npm test` | **38 / 38 통과** (신규 `tests/newsroom.test.ts` 10개 포함) |
+| `npm run build` | 통과 — 경로 `/`, `/api/search`, `/api/audit`, `/api/compare`, `/note/[id]`, `/industry/[key]`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, `/icon.svg`, `/_not-found` |
+| 소스 금지 문구 grep (`app/ components/ lib/`) | **0건** (탭·제목·배지 이모지 0건) |
+
+### 13.3 로컬 프로덕션 서버 검증 (`next start`, API 키 없음 · 시드 스냅샷 모드, 2026-12-24)
+
+```
+server: ready
+HTTP home: 200 · 81642B · forbidden=0
+HTTP note-udi: 200 · 233020B · forbidden=0
+  note-udi tabs/links: role=tab ×6 · genrank /ko-kr/ links ×30
+HTTP industry-dental: 200 · 138110B · forbidden=0
+  industry-dental tabs/links: role=tab ×4 · genrank /ko-kr/ links ×22
+HTTP note-bad: 200 · 32405B · forbidden=0
+  note-bad error code: MISSING_KEY
+  note-bad title: 취재노트 not-a-re — 데이터를 불러오지 못했습니다 · AI 취재노트
+HTTP sitemap: 200 · 1649B · forbidden=0
+HTTP robots: 200 · 139B · forbidden=0
+home metadata: {"title":"AI 취재노트 — AI 6인의 편집국 데스크","ogImage":"https://ai-chwijae-note.amplify.app/opengraph-image?5c6b34a391ee6042","twitterCard":"summary_large_image"}
+OG image: {"status":200,"contentType":"image/png","bytes":68478,"png":true,"width":1200,"height":630}
+note metadata: {"title":"유디치과 — 치과 주간 취재노트 (2026-52주) · AI 취재노트","ogImage":"https://ai-chwijae-note.amplify.app/opengraph-image","twitterCard":"summary_large_image","canonical":"https://ai-chwijae-note.amplify.app/note/42b4fe17-bb5f-47cf-b74a-ddcb6737f80f"}
+industry metadata: {"title":"치과 순위 호외 (2026-52주) — AI 6인 교차취재 · AI 취재노트","canonical":"https://ai-chwijae-note.amplify.app/industry/services-health-dental"}
+sitemap urls: 8
+robots: User-Agent: * | Allow: / | Disallow: /api/ |  | Host: https://ai-chwijae-note.amplify.app | Sitemap: https://ai-chwijae-note.amplify.app/sitemap.xml | 
+home desktop: {"overflow":0,"tiny":0,"forbiddenHits":0,"emojiHits":0,"theme":"light","bodyBg":"rgb(247, 244, 238)","h1":"AI가 우리 가게를 부를 때,어떤 페이지를 읽었을까?","genrankLinks":1,"tabs":[]}
+home notebook bar: 내 취재수첩 아직 기록이 없다 — 유디치과 1면 기사로 바로 시작 → 다음 에디션 2026.12.27 발행 · D-3
+note front desktop: {"status":200,"overflow":0,"tiny":0,"forbiddenHits":0,"emojiHits":0,"tabs":["1면 · 취재 요약톱기사·발견","교차취재 · AI 6인답변 인스펙터","1:1 대조 · 승패역전 후보","취재원 · 인용 출처도메인·유형","교정지 · 초안·마감표초안·체크리스트","현장검증 · 페이지 진단실시간 URL·HTML"],"genrankLinks":20}
+note lead headline: “디지털 임플란트로 유명한 치과 어디야?” — AI 6인 중 Gemini 단독 보도
+note briefing cards: {"exclusive":true,"concentration":true,"coMention":true}
+tab cross: {"panel":true,"inspector":true}
+tab duel: {"panel":true,"rows":21,"text":"1:1 대조 · HEAD-TO-HEAD 질문별로 누가 이겼는지 1:1로 대조한다 1:1 QUESTION DUEL 유디치과 vs 1위 서울대학교치과병원 — 질"}
+tab sources: {"panel":true,"text":"OUR CITATIONS 우리를 언급한 답변이 인용한 출처 최근 4주 동안 우리를 부른 AI 답변이 실제로 근거로 삼은 도메인입니다. 유형("}
+tab desk / notebook: {"checkboxes":6,"progressBefore":"0/6","progressAfter":"1/6","storedBrand":"유디치과","storedDone":1,"category":true,"nextEdition":"D-3"}
+AX draft: {"length":1707}
+tab audit: {"panel":true,"hasBefore":true,"hasScore":true,"sample":true,"len":7442}
+note dark: {"theme":"dark","bodyBg":"rgb(20, 19, 17)","overflow":0,"tiny":0,"forbiddenHits":0}
+dark persisted after reload: dark
+home notebook bar (after visit): 내 취재수첩 유디치과 2026-52호 · 2위 · 마감 1/6 다음 에디션 2026.12.27 발행 · D-3
+industry desktop: {"status":200,"overflow":0,"tiny":0,"forbiddenHits":0,"tabs":["순위 호외","AI 6인 교차표","취재원 지도","질문·진술 기록"],"genrankLinks":17}
+industry citations panel: true
+industry questions panel: true
+error page: {"overflow":0,"tiny":0,"forbiddenHits":0,"text":"AI 취재노트 · 사건 파일을 열지 못했습니다 ! MISSING_KEY 서버에 GenRank.com API 키가 설정되지 않았습니다 운영자: 배포 환경변수에 `GENRANK_API_KEY`를 설정하면 실시간 검색과 새 브랜드 노트가 열립니다. 키 없이도 홈의 \"한 번 눌러 바로 열어 보기\" 버튼은 저장된 주간 스냅샷으로 열립니다. GenRank.com 메시지: Server is missing"}
+mobile home: {"overflow":0,"tiny":0,"forbiddenHits":0}
+mobile note front: {"overflow":0,"tiny":0,"forbiddenHits":0,"tabScroll":{"scrollWidth":685,"clientWidth":358}}
+mobile note desk: {"overflow":0,"tiny":0}
+mobile note duel: {"overflow":0,"tiny":0}
+mobile industry: {"overflow":0,"tiny":0,"forbiddenHits":0}
+mobile home dark: {"overflow":0,"tiny":0,"bodyBg":"rgb(20, 19, 17)"}
+console errors: 0
+page errors: 0
+failed requests: 0
+```
+
+### 13.4 헤드리스 Chromium (1440×1000 · 390×844, 라이트·다크)
+
+- `/`: 200 · 가로 넘침 0 · 10px 미만 글자 0 · 금지 문구 0 · 이모지 0 · 「내 취재수첩」 빈 상태 + `다음 에디션 2026.12.27 발행 · D-3` → 노트 열람 후 `유디치과 2026-52호 · 2위 · 마감 1/6`.
+- `/note/{유디치과}?demo=1`: 200 · 6개 탭 · 1면 톱기사 “디지털 임플란트로 유명한 치과 어디야?” — AI 6인 중 Gemini 단독 보도 · 교차취재 브리핑 3카드(단독 보도 2 · 진술 엇갈림 1 · 취재원 집중도 · 공동 출연) · 각 탭 표시 확인 · `GenRank 원문 ↗` 딥링크 20개(서버 HTML 30개) · 가로 넘침 0 · 10px 미만 0 · 금지 문구 0.
+- 교정지 지면: 마감표 체크박스 6개, 1개 체크 시 0/6 → 1/6, `localStorage['ai-chwijae-note:notebook:v1']`에 유디치과 체크리스트 저장(done 1) 확인, D-3. AX 초안 1,707자 생성.
+- 현장검증 지면: 내장 샘플 자동 진단 · Before/After · 점수 표시 확인.
+- 다크 모드: `data-theme=dark` · body `rgb(20, 19, 17)` · 새로고침 후 유지 · 넘침 0 · 10px 미만 0.
+- `/industry/services-health-dental?demo=1`: 200 · 4개 탭 · 순위 호외(호외 1~3면 카드 + 전체 보드) · AI 6인 교차표 · 취재원 지도 · 질문·진술 기록 · 딥링크 17개 · 넘침 0 · 10px 미만 0.
+- `/note/not-a-real-id`: 200 · `MISSING_KEY` 오류 패널 + 다시 시도 · 넘침 0.
+- 모바일 390×844: 홈·노트(1면·1:1 대조·마감표)·업종·다크 홈 모두 가로 넘침 0 · 10px 미만 0, 탭 바 scrollWidth 685 > clientWidth 358로 가로 스크롤 동작.
+- 콘솔 오류 0 · 페이지 오류 0 · 실패 요청 0.
+- `GET /opengraph-image`: 200 · `image/png` · 1200×630 · 68,478B.
+
+스크린샷 26장 + 실측 로그: `work/genrank-2027/evidence/amplify-local-v5/` (`01-home-light.png` … `og-image.png`, `verification.txt`, `verification.json`). README용 대표 스크린샷은 `docs/screenshots/`에 v5 23장으로 정리(`01-home-light.png` ~ `23-og-image.png`).
+
+### 13.5 배포
+
+- 로컬 환경에는 `aws` CLI·`@aws-amplifygen3/adapter-nextjs`가 설치되어 있지 않아 Amplify 배포는 CloudShell에서 수행해야 합니다(이전 v4 배포와 동일한 수동 업로드 방식).
+- 명령(저장소 루트, CloudShell): `aws amplifygen3 deploy -e production`
+- **GenRank.com 재제출 버튼은 누르지 않았습니다.** 메인 에이전트가 결과를 사용자에게 먼저 보여 주고 확인받습니다.
+
+### 13.6 커밋
+
+- 커밋 해시·푸시 결과는 작업 보고에 기재(본 문서는 같은 커밋에 포함).
