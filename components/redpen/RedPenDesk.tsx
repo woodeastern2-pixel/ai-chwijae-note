@@ -2,7 +2,6 @@
 
 import { useEffect, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { SearchBox } from '@/components/SearchBox';
 import { DraftText, PenCircleOverlay, PenIcon } from '@/components/redpen/PenMarks';
 import {
   NOTEBOOK_KEY,
@@ -14,20 +13,22 @@ import {
 import {
   redpenChecklistItem,
   redpenItemId,
+  redpenSummary,
   splitExcerpt,
   type PenTone,
   type RedPenBrand,
   type RedPenSheet,
   type RedPenSurfaceLine,
 } from '@/lib/report/redpen';
-import { dotDate, formatNumber, formatScore, josa, weekLabel } from '@/lib/report/format';
+import { dotDate, formatNumber, formatScore, weekLabel } from '@/lib/report/format';
 
 type Mode = 'original' | 'redpen' | 'draft';
 
-const MODES: { id: Mode; no: string; label: string; sub: string }[] = [
-  { id: 'original', no: '①', label: '원본 응답', sub: 'AI가 실제로 쓴 글' },
-  { id: 'redpen', no: '②', label: '빨간펜 첨삭', sub: '틀린 곳·빠진 곳' },
-  { id: 'draft', no: '③', label: '고친 후 초안', sub: '홈페이지에 붙여넣기' },
+/** v6.1 — 스위치는 한 단어만. 탭 안 부제·하단 설명 문장은 두지 않는다. */
+const MODES: { id: Mode; label: string }[] = [
+  { id: 'original', label: '원본' },
+  { id: 'redpen', label: '빨간펜' },
+  { id: 'draft', label: '고친 초안' },
 ];
 
 const MEMO_BORDER: Record<PenTone, string> = {
@@ -37,12 +38,20 @@ const MEMO_BORDER: Record<PenTone, string> = {
   data: 'border-data-line',
 };
 
+function Chevron() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 shrink-0 transition-transform duration-200 group-open:rotate-180">
+      <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 interface RedPenDeskProps {
   brands: RedPenBrand[];
   weekStart: string;
   methodologyVersion: string;
   nextEdition?: { version: string; effective_from: string } | null;
-  /** home = 브랜드 퀵 탭 + 검색 마스트헤드 포함 · note = 브랜드 상세 페이지 안에 삽입 */
+  /** home = 브랜드 탭 + 질문 드롭다운 · note = 브랜드 상세 페이지 안에 삽입 */
   variant?: 'home' | 'note';
   initialBrandId?: string;
   initialQuestionSlug?: string;
@@ -54,20 +63,65 @@ function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boo
   const hit = redpen && line.excerpt && line.targetName ? splitExcerpt(line.excerpt, [line.targetName]) : null;
   const statsOnly = line.status === 'stats' || line.status === 'none';
   const rate = line.trials4w > 0 ? Math.round((line.mentions4w / line.trials4w) * 100) : 0;
+  const mark = line.mark;
 
   return (
-    <li className="grid gap-x-4 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_12.5rem] sm:px-6">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="grid h-5 min-w-5 place-items-center border border-line-strong px-1 font-mono text-[10.5px] font-bold leading-none text-fg">
-            {line.glyph}
-          </span>
-          <span className="font-display text-[15px] font-bold leading-none text-fg">{line.aiName}</span>
-          <span className="tnum font-mono text-[11px] text-fg-muted">
-            4주 {line.mentions4w}/{line.trials4w}회
-          </span>
-          {!redpen ? (
-            <span className="ml-auto font-mono text-[11px] font-semibold text-fg-soft">
+    <li className="px-4 py-5 sm:px-6 sm:py-6">
+      <div className="grid gap-x-6 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_12.5rem]">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="grid h-5 min-w-5 place-items-center border border-line-strong px-1 font-mono text-[10.5px] font-bold leading-none text-fg">
+              {line.glyph}
+            </span>
+            <span className="font-display text-[15px] font-bold leading-none text-fg">{line.aiName}</span>
+          </div>
+
+          {!statsOnly ? (
+            line.excerpt ? (
+              <p className="mt-3 break-keep text-[15px] leading-[1.85] text-fg-soft">
+                {hit ? (
+                  <>
+                    {hit.before}
+                    <span className="pen-circled">
+                      {hit.hit}
+                      <PenCircleOverlay delay={delay} />
+                    </span>
+                    {hit.after}
+                  </>
+                ) : (
+                  line.excerpt
+                )}
+                {line.excerptTruncated ? ' …' : ''}
+              </p>
+            ) : (
+              <p className="mt-3 text-[13px] text-fg-muted">응답 원문이 기록되지 않았습니다.</p>
+            )
+          ) : (
+            <div className="mt-3.5 flex items-center gap-3">
+              <div className="h-1.5 w-[11.5rem] max-w-[55%] overflow-hidden bg-fill-2">
+                <div className="h-full bg-data" style={{ width: `${rate}%` }} />
+              </div>
+              <span className="tnum text-[12.5px] text-fg-soft">
+                {line.mentions4w}/{line.trials4w}회 ({rate}%)
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* 여백 주석 — 빨간펜 모드에서는 핵심 메모 한 줄만, 원본 모드에서는 짧은 판정만 */}
+        {mark ? (
+          redpen ? (
+            <aside
+              className={`pen-note border-l-2 pl-3.5 sm:mt-0 ${MEMO_BORDER[mark.tone]}`}
+              style={{ '--pen-delay': `${delay}ms` } as CSSProperties}
+            >
+              <div className="flex items-start gap-2">
+                <PenIcon kind={mark.kind} delay={delay} size={18} />
+                <p className="break-keep font-display text-[13.5px] font-bold leading-snug text-fg">{mark.label}</p>
+              </div>
+            </aside>
+          ) : (
+            <p className="break-keep font-mono text-[11.5px] leading-snug text-fg-soft sm:text-right">
               {line.mentionsUs
                 ? `불렀다${line.usRank ? ` · ${line.usRank}위` : ''}`
                 : line.status === 'ok'
@@ -75,91 +129,65 @@ function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boo
                   : line.status === 'stats'
                     ? `4주 ${line.mentions4w}회`
                     : '응답 없음'}
-            </span>
-          ) : null}
-        </div>
-
-        {!statsOnly ? (
-          line.excerpt ? (
-            <p className="mt-1.5 break-keep text-[14px] leading-[1.75] text-fg-soft">
-              {hit ? (
-                <>
-                  {hit.before}
-                  <span className="pen-circled">
-                    {hit.hit}
-                    <PenCircleOverlay delay={delay} />
-                  </span>
-                  {hit.after}
-                </>
-              ) : (
-                line.excerpt
-              )}
-              {line.excerptTruncated ? ' …' : ''}
             </p>
-          ) : (
-            <p className="mt-1.5 text-[13px] text-fg-muted">응답 원문이 기록되지 않았습니다.</p>
           )
         ) : (
-          <div className="mt-2 flex items-center gap-2.5">
-            <div className="h-2 w-[11.5rem] overflow-hidden bg-fill-2">
-              <div className="h-full bg-data" style={{ width: `${rate}%` }} />
-            </div>
-            <span className="tnum text-[12px] text-fg-soft">
-              {line.mentions4w}/{line.trials4w}회 ({rate}%)
-            </span>
-          </div>
+          <div className="hidden sm:block" />
         )}
-
-        {!statsOnly ? (
-          <>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              <span className="mr-0.5 font-mono text-[10.5px] uppercase tracking-wider text-fg-muted">부른 브랜드</span>
-              {line.entities.slice(0, 4).map((e) => (
-                <span
-                  key={`${e.name}-${e.rank}`}
-                  className={`inline-flex items-center gap-1 border px-1.5 py-0.5 text-[11.5px] leading-tight ${
-                    e.isUs ? 'border-line-strong bg-fg font-semibold text-canvas' : 'border-line bg-canvas text-fg-soft'
-                  }`}
-                >
-                  {e.name}
-                  {e.rank > 0 ? <span className="tnum font-mono text-[10.5px] opacity-80">{e.rank}위</span> : null}
-                </span>
-              ))}
-              {line.entities.length > 4 ? <span className="text-[11px] text-fg-muted">+{line.entities.length - 4}곳</span> : null}
-              {line.entities.length === 0 ? <span className="text-[11.5px] text-fg-muted">없음 — 브랜드 이름 없는 답변</span> : null}
-            </div>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              <span className="mr-0.5 font-mono text-[10.5px] uppercase tracking-wider text-fg-muted">인용</span>
-              {line.citations.slice(0, 5).map((c) => (
-                <span key={c.domain} className="border border-line bg-canvas px-1.5 py-0.5 text-[11px] leading-tight text-fg-soft">
-                  {c.domain}
-                  {c.count > 1 ? <span className="tnum ml-1 text-fg-muted">×{c.count}</span> : null}
-                </span>
-              ))}
-              {line.citations.length === 0 ? <span className="text-[11.5px] text-fg-muted">인용 없음</span> : null}
-              {line.citations.length > 5 ? <span className="text-[11px] text-fg-muted">+{line.citations.length - 5}곳</span> : null}
-            </div>
-          </>
-        ) : null}
       </div>
 
-      {/* 여백 주석 칼럼 — 빨간펜 모드에서만 */}
-      {redpen && line.mark ? (
-        <aside
-          className={`pen-note mt-2 border-l-2 pl-3 sm:mt-0 sm:pl-4 ${MEMO_BORDER[line.mark.tone]}`}
-          style={{ '--pen-delay': `${delay}ms` } as CSSProperties}
-        >
-          <div className="flex items-start gap-2">
-            <PenIcon kind={line.mark.kind} delay={delay} size={18} />
-            <div className="min-w-0">
-              <p className="font-display text-[13.5px] font-bold leading-snug text-fg">{line.mark.label}</p>
-              <p className="mt-1 text-[11.5px] leading-relaxed text-fg-soft">{line.mark.note}</p>
-            </div>
+      {/* 작은 칩(부른 브랜드·인용 도메인·4주 횟수·판정 근거)은 기본 숨김 — 필요할 때만 펼친다 */}
+      {!statsOnly ? (
+        <details className="group mt-3">
+          <summary className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-fg">
+            출처·순위 보기 <Chevron />
+          </summary>
+          <div className="mt-2 space-y-1.5 border-l-2 border-line pl-3.5 text-[12px] leading-relaxed text-fg-soft">
+            {redpen && mark ? <p>{mark.note}</p> : null}
+            <p className="tnum font-mono text-[11px] text-fg-muted">
+              최근 4주 언급 {line.mentions4w}/{line.trials4w}회
+              {line.resultWeekStart ? ` · ${weekLabel(line.resultWeekStart)} 응답 원문` : ''}
+            </p>
+            <p>
+              <span className="mr-1 font-mono text-[11px] text-fg-muted">부른 브랜드</span>
+              {line.entities.length > 0 ? (
+                <>
+                  {line.entities.slice(0, 5).map((e) => (
+                    <span
+                      key={`${e.name}-${e.rank}`}
+                      className={`mr-1 inline-block ${
+                        e.isUs ? 'font-semibold text-fg' : 'text-fg-soft'
+                      }`}
+                    >
+                      {e.name}
+                      {e.rank > 0 ? <span className="tnum font-mono text-[11px] text-fg-muted"> {e.rank}위</span> : null}
+                    </span>
+                  ))}
+                  {line.entities.length > 5 ? <span className="text-fg-muted">외 {line.entities.length - 5}곳</span> : null}
+                </>
+              ) : (
+                <span className="text-fg-muted">없음 — 브랜드 이름 없는 답변</span>
+              )}
+            </p>
+            <p>
+              <span className="mr-1 font-mono text-[11px] text-fg-muted">인용</span>
+              {line.citations.length > 0 ? (
+                <>
+                  {line.citations.slice(0, 6).map((c) => (
+                    <span key={c.domain} className="mr-1.5 inline-block">
+                      {c.domain}
+                      {c.count > 1 ? <span className="tnum font-mono text-[11px] text-fg-muted"> ×{c.count}</span> : null}
+                    </span>
+                  ))}
+                  {line.citations.length > 6 ? <span className="text-fg-muted">외 {line.citations.length - 6}곳</span> : null}
+                </>
+              ) : (
+                <span className="text-fg-muted">없음</span>
+              )}
+            </p>
           </div>
-        </aside>
-      ) : (
-        <div className="hidden sm:block" />
-      )}
+        </details>
+      ) : null}
     </li>
   );
 }
@@ -176,67 +204,63 @@ function SheetBody({ sheet, mode, onCopy, onSave, copied, saved, brandId, showDe
 }) {
   if (mode === 'draft') {
     return (
-      <div className="border-t border-line bg-surface px-4 py-5 sm:px-6">
-        <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="min-w-0">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">{sheet.draft.heading}</p>
-            <div className="mt-2 border border-line-strong bg-canvas p-4">
-              <p className="break-keep font-display text-[16px] font-bold leading-snug text-fg">Q. {sheet.draft.q}</p>
-              <p className="mt-2 break-keep text-[14px] leading-[1.85] text-fg-soft">
-                A. <DraftText text={sheet.draft.a} />
-              </p>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={onCopy}
-                aria-label="초안 문장 복사"
-                className="rounded-sm bg-fg px-3.5 py-2 text-[13px] font-semibold text-canvas transition-colors hover:bg-accent-strong"
-              >
-                {copied ? '복사됨 — 붙여넣으세요' : '문장 복사'}
-              </button>
-              <button
-                type="button"
-                onClick={onSave}
-                aria-label="교정수첩에 저장"
-                aria-pressed={saved}
-                className={`rounded-sm border px-3.5 py-2 text-[13px] font-semibold transition-colors ${
-                  saved ? 'border-accent bg-accent-soft text-accent' : 'border-accent text-accent hover:bg-accent-soft'
-                }`}
-              >
-                {saved ? '교정수첩에 저장됨' : '교정수첩에 저장'}
-              </button>
-              {saved ? (
-                <span className="text-[11.5px] text-fg-muted">
-                  {showDeskLink ? (
-                    <Link href={`/note/${encodeURIComponent(brandId)}?demo=1`} className="font-semibold text-accent underline decoration-accent/40 underline-offset-4">
-                      교정지 탭 마감표에서 보기 →
-                    </Link>
-                  ) : (
-                    '교정지 탭 마감표에 추가되었습니다'
-                  )}
-                </span>
-              ) : (
-                <span className="text-[11.5px] text-fg-muted">브라우저 localStorage에만 저장됩니다</span>
-              )}
-            </div>
-            <p className="mt-2 text-[11.5px] leading-relaxed text-fg-muted">{sheet.draft.caution}</p>
-          </div>
-          <div className="min-w-0 border-t border-line pt-4 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">왜 이 문장인가 · 근거</p>
-            <ul className="mt-2 space-y-1.5">
+      <div className="border-t border-line px-4 py-5 sm:px-6 sm:py-6">
+        <div className="border border-line-strong bg-canvas p-4 sm:p-5">
+          <p className="break-keep font-display text-[16px] font-bold leading-snug text-fg sm:text-[17px]">Q. {sheet.draft.q}</p>
+          <p className="mt-2.5 break-keep text-[14.5px] leading-[1.9] text-fg-soft">
+            A. <DraftText text={sheet.draft.a} />
+          </p>
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onCopy}
+            aria-label="초안 문장 복사"
+            className="rounded-sm bg-fg px-4 py-2 text-[13.5px] font-semibold text-canvas transition-colors hover:bg-accent-strong"
+          >
+            {copied ? '복사됨 — 붙여넣으세요' : '문장 복사'}
+          </button>
+          <button
+            type="button"
+            onClick={onSave}
+            aria-label="교정수첩에 저장"
+            aria-pressed={saved}
+            className={`rounded-sm border px-4 py-2 text-[13.5px] font-semibold transition-colors ${
+              saved ? 'border-accent bg-accent-soft text-accent' : 'border-accent text-accent hover:bg-accent-soft'
+            }`}
+          >
+            {saved ? '교정수첩에 저장됨' : '교정수첩에 저장'}
+          </button>
+        </div>
+
+        <details className="group mt-4">
+          <summary className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-fg">
+            근거 더 보기 <Chevron />
+          </summary>
+          <div className="mt-2 space-y-1.5 border-l-2 border-line pl-3.5 text-[12px] leading-relaxed text-fg-soft">
+            <ul className="space-y-1">
               {sheet.draft.basis.map((b) => (
-                <li key={b} className="flex gap-2 text-[12.5px] leading-relaxed text-fg-soft">
-                  <span className="mt-[0.48rem] h-1 w-1 shrink-0 bg-accent" aria-hidden="true" />
+                <li key={b} className="flex gap-2">
+                  <span className="mt-[0.5rem] h-1 w-1 shrink-0 bg-accent" aria-hidden="true" />
                   <span>{b}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[11.5px] leading-relaxed text-fg-muted">
-              초안은 관찰(GenRank.com 응답 사실)에서 출발한 가설입니다. 확인되지 않은 수치·후기는 넣지 않습니다.
+            <p className="text-fg-muted">
+              {sheet.draft.caution} 저장은 이 브라우저의 localStorage에만 남습니다.
             </p>
+            {saved && showDeskLink ? (
+              <p>
+                <Link
+                  href={`/note/${encodeURIComponent(brandId)}?demo=1`}
+                  className="font-semibold text-accent underline decoration-accent/40 underline-offset-4"
+                >
+                  교정지 탭 마감표에서 보기 →
+                </Link>
+              </p>
+            ) : null}
           </div>
-        </div>
+        </details>
       </div>
     );
   }
@@ -249,30 +273,37 @@ function SheetBody({ sheet, mode, onCopy, onSave, copied, saved, brandId, showDe
           이 질문은 이번 주 응답 원문이 노트에 실려 있지 않아 <strong className="text-fg">최근 4주 언급 통계</strong>로 첨삭합니다.
         </p>
       ) : null}
-
-      {redpen ? (
-        <div className="grid gap-2.5 border-b border-line bg-surface-2/50 px-4 py-3 sm:grid-cols-2 sm:px-6">
-          {sheet.marks.map((m, i) => (
-            <div
-              key={m.id}
-              className="pen-note flex items-start gap-2.5"
-              style={{ '--pen-delay': `${i * 90}ms` } as CSSProperties}
-            >
-              <PenIcon kind={m.kind} delay={i * 90} size={20} />
-              <div className="min-w-0">
-                <p className="break-keep font-display text-[14px] font-bold leading-snug text-fg">{m.label}</p>
-                <p className="mt-0.5 break-keep text-[12px] leading-relaxed text-fg-soft">{m.note}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
-
-      <ol className="manuscript-paper divide-y divide-line/70">
+      <ol className="divide-y divide-line/70">
         {sheet.lines.map((line, i) => (
           <LineRow key={line.modelId} line={line} redpen={redpen} index={i} />
         ))}
       </ol>
+    </div>
+  );
+}
+
+function QuestionSelect({ brand, value, onChange }: { brand: RedPenBrand; value: string; onChange: (slug: string) => void }) {
+  return (
+    <div className="relative min-w-0 sm:w-[20rem] sm:shrink-0">
+      <label htmlFor="rp-question" className="sr-only">
+        질문 선택
+      </label>
+      <select
+        id="rp-question"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label="질문 선택"
+        className="h-8 w-full appearance-none truncate rounded-sm border border-line bg-canvas pl-2.5 pr-7 text-[12.5px] font-medium text-fg outline-none transition-colors hover:border-line-strong focus:border-accent"
+      >
+        {brand.sheets.map((s) => (
+          <option key={s.questionSlug} value={s.questionSlug} className="bg-surface text-fg">
+            {s.chipLabel} · {s.questionText}
+          </option>
+        ))}
+      </select>
+      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-fg-muted">
+        <Chevron />
+      </span>
     </div>
   );
 }
@@ -308,13 +339,13 @@ export function RedPenDesk({
   const [saved, setSaved] = useState(false);
 
   const sheet =
-    brand.sheets.find((s) => s.questionSlug === questionByBrand[brand.id]) ?? brand.sheets[0] ?? null;
+    brand?.sheets.find((s) => s.questionSlug === questionByBrand[brand.id]) ?? brand?.sheets[0] ?? null;
 
   // 질문·브랜드가 바뀌면 복사/저장 표시를 초기화하고, 이미 저장된 초안인지 localStorage 에서 확인한다.
-  const itemKey = sheet ? `${brand.id}|${sheet.questionSlug}` : '';
+  const itemKey = brand && sheet ? `${brand.id}|${sheet.questionSlug}` : '';
   useEffect(() => {
     setCopied(false);
-    if (!sheet) {
+    if (!brand || !sheet) {
       setSaved(false);
       return;
     }
@@ -330,15 +361,15 @@ export function RedPenDesk({
 
   if (!brand || !sheet) {
     return (
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <p className="text-sm text-fg-soft">빨간펜 첨삭할 응답 데이터가 아직 없습니다. 다른 브랜드를 검색해 보세요.</p>
       </section>
     );
   }
 
-  const issue = weekLabel(weekStart);
   const gap = brand.rivalScore !== null && brand.score !== null ? Number((brand.rivalScore - brand.score).toFixed(1)) : null;
   const Heading = variant === 'home' ? 'h1' : 'h2';
+  const summary = redpenSummary(sheet);
 
   async function handleCopy() {
     if (!sheet) return;
@@ -372,7 +403,7 @@ export function RedPenDesk({
   }
 
   function handleSave() {
-    if (!sheet) return;
+    if (!sheet || !brand) return;
     try {
       const state = parseNotebook(window.localStorage.getItem(NOTEBOOK_KEY));
       const next = saveChecklistItem(state, {
@@ -391,18 +422,17 @@ export function RedPenDesk({
   }
 
   function chooseQuestion(slug: string) {
+    if (!brand) return;
     setQuestionByBrand((prev) => ({ ...prev, [brand.id]: slug }));
   }
 
   return (
     <section aria-label="AI 답변 빨간펜 첨삭기" className={variant === 'home' ? 'border-b border-line-strong' : ''}>
+      {/* ---------- 2. 브랜드 & 질문 한 줄 바 (home) ---------- */}
       {variant === 'home' ? (
         <div className="no-print border-b border-line bg-surface">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:px-6 lg:flex-nowrap">
-            <span className="hidden shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted md:inline">
-              교정지 인쇄대
-            </span>
-            <nav aria-label="브랜드 퀵 탭" className="flex min-w-0 items-center gap-0.5 overflow-x-auto no-scrollbar">
+          <div className="mx-auto flex max-w-3xl flex-col gap-1.5 px-4 py-2 sm:flex-row sm:items-center sm:gap-3 sm:px-6">
+            <nav aria-label="브랜드 선택" className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto no-scrollbar">
               {brands.map((b) => {
                 const active = b.id === brand.id;
                 return (
@@ -411,116 +441,43 @@ export function RedPenDesk({
                     type="button"
                     onClick={() => setBrandId(b.id)}
                     aria-pressed={active}
-                    className={`inline-flex shrink-0 items-baseline gap-1.5 border-b-2 px-2.5 py-1.5 text-[13px] font-semibold transition-colors ${
-                      active ? 'border-accent text-fg' : 'border-transparent text-fg-soft hover:text-fg'
+                    className={`shrink-0 border-b-2 px-2 py-1.5 text-[13px] font-semibold leading-none transition-colors sm:px-2.5 sm:text-[13.5px] ${
+                      active ? 'border-accent text-fg' : 'border-transparent text-fg-muted hover:text-fg'
                     }`}
                   >
                     {b.name}
-                    <span className="tnum font-mono text-[10.5px] font-normal text-fg-muted">{b.rank ? `${b.rank}위` : '—'}</span>
                   </button>
                 );
               })}
             </nav>
-            <div className="ml-auto w-full min-w-0 sm:w-auto sm:max-w-[21rem] sm:flex-1 lg:flex-none">
-              <SearchBox compact />
-            </div>
+            <QuestionSelect brand={brand} value={sheet.questionSlug} onChange={chooseQuestion} />
           </div>
         </div>
       ) : null}
 
-      <div className={variant === 'home' ? 'mx-auto max-w-6xl px-4 pb-8 pt-4 sm:px-6 sm:pb-10 sm:pt-5' : 'w-full pb-1'}>
-        {/* 책상 머리 — 한 줄 제목 + 브랜드 요약 (home) · 상세 페이지에서는 얇은 머리말만 (note) */}
-        {variant === 'home' ? (
-          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
-            <div className="min-w-0">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">빨간펜 첨삭기 · Red-Pen Proofreader</p>
-              <Heading className="mt-1 break-keep font-display text-[26px] font-black leading-[1.12] tracking-tight text-fg sm:text-[36px]">
-                AI 답변에 <span className="redpen">빨간펜</span>을 대다
-              </Heading>
-              <p className="mt-2 text-[13px] leading-relaxed text-fg-soft sm:text-[14px]">
-                AI {brand.sheets[0]?.lines.length ?? 6}곳의 실제 답변 원고를 펼쳐 <strong className="text-fg">원본 응답 → 빨간펜 첨삭 → 고친 후 초안</strong>까지 한 장에서.
-              </p>
-            </div>
-            <div className="min-w-0 text-left sm:text-right">
-              <p className="break-keep font-display text-[16px] font-bold text-fg">
-                {brand.name}
-                <span className="ml-2 font-sans text-[12px] font-normal text-fg-soft">
-                  {brand.categoryName} {brand.rank !== null ? `${brand.rank}위` : '순위 밖'}
-                  {brand.totalBrands ? ` / ${formatNumber(brand.totalBrands)}곳` : ''}
-                  {brand.score !== null ? ` · ${formatScore(brand.score)}점` : ''}
-                </span>
-              </p>
-              {brand.rivalName && gap !== null ? (
-                <p className="tnum mt-0.5 font-mono text-[11px] text-fg-muted">
-                  {brand.rivalRank === 1 ? '1위' : `${brand.rivalRank}위`} {brand.rivalName}와 {formatScore(Math.abs(gap))}점 차
-                </p>
-              ) : null}
-              <p className="tnum mt-0.5 font-mono text-[11px] text-fg-muted">
-                {issue} ({dotDate(weekStart)}) · Methodology {methodologyVersion}
-                {nextEdition ? ` · 다음 에디션 ${dotDate(nextEdition.effective_from)} · v${nextEdition.version}` : ''}
-              </p>
-            </div>
+      {/* ---------- 3. 중앙 교정지 한 장 ---------- */}
+      <div className={variant === 'home' ? 'mx-auto max-w-3xl px-4 pb-8 pt-5 sm:px-6 sm:pb-10 sm:pt-8' : 'mx-auto w-full max-w-3xl pb-2'}>
+        {variant === 'note' ? (
+          <div className="no-print mb-3 flex items-center justify-end gap-2">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">질문</span>
+            <QuestionSelect brand={brand} value={sheet.questionSlug} onChange={chooseQuestion} />
           </div>
-        ) : (
-          <p className="text-[13px] leading-relaxed text-fg-soft">
-            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">빨간펜 첨삭기 · Red-Pen Proofreader</span>{' '}
-            — AI {sheet.lines.length}곳의 실제 답변을 원고지에 펼쳐 <strong className="text-fg">원본 응답 → 빨간펜 첨삭 → 고친 후 초안</strong>까지.
-          </p>
-        )}
+        ) : null}
 
-        {/* 질문 칩 */}
-        <div className={`flex items-center gap-2 ${variant === 'home' ? 'mt-4' : 'mt-2.5'}`}>
-          <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">질문</span>
-          <div role="tablist" aria-label="질문 선택" className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible">
-            {brand.sheets.map((s) => {
-              const active = s.questionSlug === sheet.questionSlug;
-              return (
-                <button
-                  key={s.questionSlug}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  title={s.questionText}
-                  onClick={() => chooseQuestion(s.questionSlug)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 border px-2.5 py-1.5 text-[12px] leading-none transition-colors ${
-                    active ? 'border-fg bg-fg text-canvas' : 'border-line bg-canvas text-fg-soft hover:border-line-strong hover:text-fg'
-                  }`}
-                >
-                  <span className="max-w-[14rem] truncate font-medium">{s.questionText}</span>
-                  <span className={`tnum font-mono text-[10.5px] ${active ? 'text-canvas/80' : s.callerCount > 0 ? 'text-pos' : 'text-neg'}`}>
-                    {s.chipLabel}
-                  </span>
-                </button>
-              );
-            })}
-            {brand.questionTotal > brand.sheets.length ? (
-              <span className="shrink-0 px-1 font-mono text-[10.5px] text-fg-muted">+{brand.questionTotal - brand.sheets.length}개 질문은 리포트에서</span>
-            ) : null}
-          </div>
-        </div>
+        <article className="border border-line-strong bg-surface">
+          <header className="px-4 pt-4 sm:px-6 sm:pt-5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
+              교정지 · {brand.name} ·{' '}
+              {sheet.source === 'result'
+                ? `${weekLabel(sheet.resultWeekStart ?? weekStart)} 응답 원문`
+                : '최근 4주 언급 통계'}
+            </p>
+            <Heading className="mt-1.5 break-keep font-display text-[22px] font-black leading-snug tracking-tight text-fg sm:text-[28px]">
+              “{sheet.questionText}”
+            </Heading>
 
-        {/* 교정지 1장 */}
-        <article className="mt-3 border border-line-strong bg-surface">
-          <header className="px-4 pt-4 sm:px-6">
-            <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
-              <div className="min-w-0">
-                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent">
-                  교정지 · Manuscript · {sheet.source === 'result' ? `${weekLabel(sheet.resultWeekStart ?? weekStart)} 응답 원문` : '최근 4주 언급 통계'}
-                </p>
-                <h3 className="mt-1.5 break-keep font-display text-[22px] font-black leading-snug tracking-tight text-fg sm:text-[27px]">
-                  “{sheet.questionText}”
-                </h3>
-              </div>
-              <div className="flex shrink-0 flex-col items-start gap-1 sm:items-end">
-                <span className="border border-line bg-canvas px-2 py-1 font-mono text-[11px] text-fg-soft">
-                  AI {sheet.lines.length}곳 중 <strong className="tnum text-fg">{sheet.callerCount}곳</strong>이 {josa(brand.name, '을/를')} 불렀다
-                </span>
-                <span className="tnum font-mono text-[10.5px] text-fg-muted">4주 언급률 {(sheet.inclusionRate * 100).toFixed(1)}%</span>
-              </div>
-            </div>
-
-            {/* 킬러 3단 스위치 */}
-            <div role="tablist" aria-label="첨삭 단계" className="mt-3 grid grid-cols-3 gap-1 border border-line-strong bg-surface-2 p-1">
+            {/* 심플한 3단 스위치 — 한 단어 */}
+            <div role="tablist" aria-label="첨삭 단계" className="mt-3 grid grid-cols-3 gap-1 border border-line-strong bg-surface-2 p-0.5">
               {MODES.map((m) => {
                 const active = mode === m.id;
                 return (
@@ -530,7 +487,7 @@ export function RedPenDesk({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setMode(m.id)}
-                    className={`flex items-center justify-center gap-1.5 px-2 py-2 text-[13px] font-bold transition-colors sm:text-[14px] ${
+                    className={`py-1.5 text-[13px] font-bold leading-none transition-colors sm:text-[13.5px] ${
                       active
                         ? m.id === 'redpen'
                           ? 'bg-accent text-canvas'
@@ -538,21 +495,44 @@ export function RedPenDesk({
                         : 'text-fg-soft hover:bg-canvas hover:text-fg'
                     }`}
                   >
-                    <span className="font-mono text-[11px] font-semibold">{m.no}</span>
-                    <span>{m.label}</span>
-                    <span className={`hidden text-[11px] font-normal lg:inline ${active ? 'text-canvas/80' : 'text-fg-muted'}`}>{m.sub}</span>
+                    {m.label}
                   </button>
                 );
               })}
             </div>
-            <p className="mt-1.5 pb-3 text-[11.5px] leading-relaxed text-fg-muted">
-              {mode === 'original'
-                ? '① GenRank.com 2026-52주 응답 원문을 마크다운만 정리한 발췌와, AI가 부른 브랜드·인용 출처입니다.'
-                : mode === 'redpen'
-                  ? '② 응답 원문에서 확인되는 사실에만 빨간펜 첨삭이 그어집니다. AI마다 1위가 엇갈린 곳·빠진 곳·쏠린 출처를 표시합니다.'
-                  : '③ 복사해서 홈페이지 FAQ·블로그에 붙여넣고 [대괄호]만 실제 정보로 바꾸세요. 확인되지 않은 수치는 넣지 않습니다.'}
-            </p>
           </header>
+
+          {/* 한 줄 요약 딱 1개 + 접힌 근거(첨삭 마크·HHI·사각지대·브랜드 순위) */}
+          <div className="mt-3 border-t border-line px-4 py-2.5 sm:px-6">
+            <details className="group">
+              <summary className="flex items-center justify-between gap-3">
+                <span className="min-w-0 break-keep text-[13px] font-medium leading-snug text-fg-soft">{summary}</span>
+                <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] uppercase tracking-[0.1em] text-fg-muted transition-colors group-hover:text-fg">
+                  근거 더 보기
+                  <Chevron />
+                </span>
+              </summary>
+              <div className="mt-2.5 space-y-2 border-l-2 border-line pl-3.5">
+                {sheet.marks.map((m, i) => (
+                  <div key={m.id} className="flex items-start gap-2">
+                    <PenIcon kind={m.kind} delay={i * 60} size={16} />
+                    <p className="break-keep text-[12.5px] leading-relaxed text-fg-soft">
+                      <strong className="font-semibold text-fg">{m.label}</strong> — {m.note}
+                    </p>
+                  </div>
+                ))}
+                <p className="tnum break-keep font-mono text-[11px] leading-relaxed text-fg-muted">
+                  4주 언급률 {(sheet.inclusionRate * 100).toFixed(1)}% · {brand.name} {brand.categoryName}{' '}
+                  {brand.rank !== null ? `${brand.rank}위` : '순위 밖'}
+                  {brand.totalBrands ? ` / ${formatNumber(brand.totalBrands)}곳` : ''}
+                  {brand.score !== null ? ` · ${formatScore(brand.score)}점` : ''}
+                  {brand.rivalName && gap !== null
+                    ? ` · ${brand.rivalRank === 1 ? '1위' : `${brand.rivalRank}위`} ${brand.rivalName}와 ${formatScore(Math.abs(gap))}점 차`
+                    : ''}
+                </p>
+              </div>
+            </details>
+          </div>
 
           <div key={`${brand.id}|${sheet.questionSlug}|${mode}`}>
             <SheetBody
@@ -569,7 +549,8 @@ export function RedPenDesk({
 
           <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line bg-surface-2/50 px-4 py-2 font-mono text-[11px] text-fg-muted sm:px-6">
             <span>
-              출처: GenRank.com · {weekLabel(sheet.resultWeekStart ?? weekStart)} ({dotDate(sheet.resultWeekStart ?? weekStart)}) · Methodology {methodologyVersion} · 관찰=API 응답 사실, 초안=가설
+              출처: GenRank.com · {weekLabel(sheet.resultWeekStart ?? weekStart)} ({dotDate(sheet.resultWeekStart ?? weekStart)}) · Methodology {methodologyVersion}
+              {nextEdition ? ` · 다음 에디션 ${dotDate(nextEdition.effective_from)} · v${nextEdition.version}` : ''} · 관찰=API 응답 사실, 초안=가설
             </span>
             <span className="flex items-center gap-3">
               <a

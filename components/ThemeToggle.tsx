@@ -56,7 +56,7 @@ export function ThemeToggle() {
   }
 
   const base =
-    'inline-flex items-center gap-1 rounded-sm px-2 py-1 text-[11px] font-semibold transition-colors sm:px-2.5';
+    'inline-flex items-center gap-1 rounded-sm px-1.5 py-1 text-[11px] font-semibold leading-none transition-colors sm:px-2.5';
   const active = 'bg-fg text-canvas';
   const idle = 'text-fg-muted hover:text-fg';
 
@@ -64,7 +64,7 @@ export function ThemeToggle() {
     <div
       role="group"
       aria-label="화면 테마 선택"
-      className="no-print ml-1 inline-flex shrink-0 items-center gap-0.5 rounded-sm border border-line bg-surface p-0.5"
+      className="no-print inline-flex shrink-0 items-center gap-0.5 rounded-sm border border-line bg-surface p-0.5"
     >
       <button
         type="button"

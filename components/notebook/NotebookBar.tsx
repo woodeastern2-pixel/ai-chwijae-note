@@ -47,7 +47,7 @@ export function NotebookBar({ weekStart }: { weekStart: string }) {
 
   return (
     <section aria-label="내 취재수첩" className="border-b border-line bg-surface">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-[12px] sm:px-6">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-[12px] sm:px-6">
         <span className="font-display text-[15px] font-black tracking-tight text-fg">내 취재수첩</span>
 
         {state === null ? (

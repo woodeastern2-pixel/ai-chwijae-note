@@ -358,7 +358,7 @@ export function IndustryDashboard({ report, demo }: { report: IndustryReport; de
       </div>
 
       {/* sticky tabs */}
-      <div className="sticky top-14 z-30 border-b border-line-strong bg-canvas/95">
+      <div className="sticky top-[50px] z-30 border-b border-line-strong bg-canvas/95">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div role="tablist" aria-label="업종 취재지도 탭" className="flex gap-0 overflow-x-auto no-scrollbar">
             {TABS.map((t) => {

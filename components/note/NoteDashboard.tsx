@@ -230,28 +230,26 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
 
   return (
     <div>
-      {/* ---------- masthead / note header (v6: 중복 배지·회색 칩·긴 설명 제거) ---------- */}
+      {/* ---------- masthead / note header (v6.1: 얇은 머리말) ---------- */}
       <div className="border-b border-line-strong bg-surface">
-        <div className="mx-auto max-w-6xl px-4 pb-4 pt-3 sm:px-6 sm:pb-5">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+        <div className="mx-auto max-w-6xl px-4 pb-3 pt-2.5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 font-mono text-[11px] text-fg-muted">
             <Link
               href="/"
-              className="no-print inline-flex items-center gap-1.5 rounded-sm border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+              className="no-print inline-flex items-center gap-1 rounded-sm border border-line bg-canvas px-2 py-1 font-sans text-[11.5px] font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
             >
-              ← 다른 브랜드 찾기
+              ← 교정지 인쇄대
             </Link>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-fg-muted">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="font-semibold text-accent">
                 {issue} · {category ? `${category.name} 편` : '업종 미분류'}
               </span>
               <span className="tnum">
                 {dotDate(weekStart)} · Methodology {methodologyVersion}
+                {report.methodology?.next
+                  ? ` · 다음 에디션 ${dotDate(report.methodology.next.effective_from)} · v${report.methodology.next.version}`
+                  : ''}
               </span>
-              {report.methodology?.next ? (
-                <span className="tnum">
-                  다음 에디션 {dotDate(report.methodology.next.effective_from)} · v{report.methodology.next.version}
-                </span>
-              ) : null}
               {demo ? (
                 <span className="rounded-sm border border-data-line bg-data-soft px-1.5 py-0.5 font-semibold text-data-text">저장된 스냅샷</span>
               ) : null}
@@ -259,7 +257,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/industry/${category?.key ?? DEMO_MANIFEST.industries[0].key}${demo ? '?demo=1' : ''}`}
-                className="no-print rounded-sm border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
+                className="no-print rounded-sm border border-line bg-canvas px-2.5 py-1 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
               >
                 업종 취재지도 ↗
               </Link>
@@ -267,12 +265,12 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
             </div>
           </div>
 
-          <div className="mt-2.5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
-            <div className="min-w-0">
-              <h1 className="break-words font-display text-[32px] font-black leading-[1.08] tracking-tight text-fg sm:text-[44px]">{entity.name}</h1>
-              {entity.description ? <p className="mt-1 line-clamp-1 text-[13px] text-fg-soft">{entity.description}</p> : null}
-            </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px]">
+          <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h1 className="break-words font-display text-[26px] font-black leading-[1.1] tracking-tight text-fg sm:text-[34px]">{entity.name}</h1>
+            {entity.description ? (
+              <p className="min-w-0 max-w-xl truncate text-[12.5px] text-fg-soft">{entity.description}</p>
+            ) : null}
+            <span className="ml-auto flex items-center gap-3 font-mono text-[11px]">
               <a href={brandUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent">
                 {GENRANK_LINK_LABEL}
               </a>
@@ -281,10 +279,10 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                   업종 원문 ↗
                 </a>
               ) : null}
-            </div>
+            </span>
           </div>
 
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <CategoryTabs entityId={entity.id} categories={categories} currentKey={category?.key ?? null} demo={demo} />
             <FreshnessNote freshness={freshness} />
           </div>
@@ -300,9 +298,9 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
       </div>
 
       {/* ---------- sticky KPI strip + editor's tabs ---------- */}
-      <div className="sticky top-14 z-30 border-b border-line-strong bg-canvas/95">
+      <div className="sticky top-[50px] z-30 border-b border-line-strong bg-canvas/95">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex items-center gap-0 overflow-x-auto py-1.5 no-scrollbar" aria-label="핵심 지표">
+          <div className="flex items-center gap-0 overflow-x-auto py-1 no-scrollbar" aria-label="핵심 지표">
             <KpiChip label="업종 순위" value={report.ourRank !== null ? `${report.ourRank}위` : '—'} sub={report.totalBrands ? `/ ${formatNumber(report.totalBrands)}곳` : undefined}>
               <div className="flex flex-col items-end gap-0.5">
                 {rankDelta !== null && rankDelta !== 0 ? (
@@ -341,7 +339,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                   aria-selected={active}
                   aria-controls={`panel-${t.id}`}
                   onClick={() => setTab(t.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2.5 text-[13px] font-bold transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-[13px] font-bold transition-colors ${
                     active ? 'border-accent text-fg' : 'border-transparent text-fg-soft hover:bg-fill-1 hover:text-fg'
                   }`}
                 >

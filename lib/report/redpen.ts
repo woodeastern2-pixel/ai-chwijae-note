@@ -926,3 +926,30 @@ export function redpenWeekLabel(weekStart: string): string {
 export function redpenChipText(text: string, max = 26): string {
   return truncate(text, max);
 }
+
+/**
+ * v6.1 교정지 한 줄 요약 — 시트 데이터에서만 조합한다(지어낸 수치 없음).
+ * 예: "AI 6곳 중 4곳 언급 · Claude·네이버 AI 브리핑 누락 · 1위 진술 2갈래"
+ */
+export function redpenSummary(sheet: RedPenSheet): string {
+  const total = sheet.lines.length;
+  const called = sheet.callerCount;
+  const parts: string[] = [];
+  if (sheet.source === 'stats') parts.push('4주 통계');
+  parts.push(`AI ${total}곳 중 ${called}곳 언급`);
+  if (called === 0) {
+    parts.push('전부 누락');
+  } else if (called === total) {
+    const rank1 = sheet.lines.filter((l) => l.usRank === 1).length;
+    if (rank1 === total) parts.push(`${total}곳 모두 1위`);
+    else if (rank1 > 0) parts.push(`${rank1}곳 1위`);
+  } else if (sheet.missedNames.length > 0) {
+    parts.push(`${sheet.missedNames.join('·')} 누락`);
+  }
+  const split = sheet.marks.find((m) => m.id === 'split');
+  if (split) {
+    const m = split.label.match(/(\d+)갈래/);
+    parts.push(m ? `1위 진술 ${m[1]}갈래` : '진술 불일치');
+  }
+  return parts.join(' · ');
+}

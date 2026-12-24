@@ -4,6 +4,36 @@
 
 > 비밀값은 모두 vault 이름 `GENRANK_API_KEY`로만 셸에 주입했으며, 이 문서·저장소·스냅샷 어디에도 키 원문이 없습니다.
 
+## v6.1 「빨간펜 한 장에 시선 집중」 미니멀 리디자인 검증 — 2026-12-24
+
+대표님 피드백: “아직 부족해. 사람이 볼 때 시선이 이것저것 너무 많아서 분산되잖아? 진짜 필요한것만 딱 뽑아서 볼 수 있도록 다시 디자인 해봐. 너무 난잡해”. v6의 데이터 정확성·발견 엔진·`localStorage` 교정수첩·딥링크·OG 이미지·테스트 50개·금지 문구 0건은 그대로 보존하고, 첫 화면의 7층을 **3덩어리**로 덜어냈다.
+
+환경: Node.js 24.24.0, Next.js 16.5.3 (Turbopack), React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5 · 헤드리스 Chromium 140 (Playwright 1.55) · `next start -p 3123`, `GENRANK_API_KEY` 없이 저장된 2026-52주 스냅샷 모드 · 실행 스크립트 `scripts/shoot-v6-1.mjs` · 합성 `scripts/compose-v6-1.py` · 결과 원문 `docs/screenshots-v6-1/verify-log.txt`
+
+| 항목 | 결과 |
+|---|---|
+| `npm run typecheck` | 통과 (오류 0) |
+| `npm test` | **50 / 50 통과** (기존 그대로) |
+| `npm run build` | 통과 — `/`, `/api/search`, `/api/audit`, `/api/compare`, `/note/[id]`, `/industry/[key]`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, `/icon.svg`, `/_not-found` |
+| 상단 헤더 | 50px 한 줄 — 로고 · 컴팩트 검색 · 라이트/다크만. 업종 취재지도 · 편집국 소개 · GenRank.com · 에디션 표기는 푸터/접힌 지면 안내로 이동 |
+| 브랜드·질문 바 | 브랜드 4개(순위 배지·`교정지 인쇄대` 라벨 제거) + 질문 드롭다운 하나. 2줄 질문 칩 뭉치 제거 |
+| 3단 스위치 | `원본 | 빨간펜 | 고친 초안` 한 단어씩. 탭 안 부제·하단 설명 문장 제거 |
+| 한 줄 요약 | 유디치과 기본 `AI 6곳 중 6곳 언급 · 6곳 모두 1위` · 서울대 `AI 6곳 중 4곳 언급 · Claude·네이버 AI 브리핑 누락 · 1위 진술 2갈래` · 사랑니 발치 `AI 6곳 중 0곳 언급 · 전부 누락 · 1위 진술 4갈래` |
+| 콜아웃 3박스 | 제거. `근거 더 보기`를 펼치면 `6곳 모두 유디치과를 1위로 불렀다 — 근거 있음` · `취재원 30곳 분산 — HHI 532` · `1위 서울대학교치과병원만 인용받은 사각지대 5곳` · `4주 언급률 80.8%` · 브랜드 순위 근거 노출 |
+| 줄별 칩 | `부른 브랜드` · `인용` · `4주 언급`은 줄마다 `출처·순위 보기` `<details>`로 기본 숨김. 첫 화면에는 원문 + 손그림 빨간펜 동그라미 + 우측 한 줄 메모만 |
+| 첫 화면 빨간펜 노출 | 데스크톱 1440×1000 첫 동그라미 `bottom 392px` · 모바일 390×844 `bottom 454px` (스크롤 없이 보임) · 빨간펜 획 SVG 15개 |
+| ③ 고친 초안 | FAQ 문장 1박스 + `문장 복사` + `교정수첩에 저장`. 복사 클립보드 일치 · `localStorage['ai-chwijae-note:notebook:v1']`의 `redpen:dental-network-brands-affordable` 저장 · 버튼 `교정수첩에 저장됨` · 수첩 바 즉시 반영 · 근거는 `근거 더 보기`로 접힘 |
+| 헤더 검색 | `유디` 입력 → 드롭다운에 `유디치과` → 클릭 → `/note/{유디치과}` 이동 · 모바일은 헤더 아래 전체 폭 오버레이 |
+| 상세 `/note/{유디치과}?demo=1` | 얇은 머리말(h1 34px) · 첫 탭 `빨간펜 첨삭기` · 질문 드롭다운 · 기존 6개 지면 순회 정상 · 딥링크 `/ko-kr/e/유디치과` · `/ko-kr/q/dental-network-brands-affordable` |
+| 가로 넘침 · 10px 미만 글자 | 데스크톱 1440×1000 · 모바일 390×844 전부 **0 · 0** |
+| 콘솔 오류 · 페이지 오류 · 실패 요청 | **0 · 0 · 0** |
+| 금지 문구·이모지 | 소스(`app/ components/ lib/`) grep **0건** · 렌더 화면 텍스트 **0건** |
+| 라우트 스모크 | `/industry/services-health-dental?demo=1` 200 · `/note/not-a-real-id` 200(오류 패널) |
+| OG 이미지 | 1200×630 `image/png` 75,305B (v6 그대로) |
+| v6.1 스크린샷 | `docs/screenshots-v6-1/` 13장 (`00-before-after-redpen-desktop.png` v6↔v6.1 나란히 비교 포함) |
+
+---
+
 ## v6 「AI 답변 빨간펜 첨삭기 (Red-Pen Proofreader)」 검증 — 2026-12-24
 
 환경: Node.js 24.24.0, Next.js 16.5.3 (Turbopack), React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5 · 헤드리스 Chromium 140 (Playwright 1.55) · `next start -p 3123`, `GENRANK_API_KEY` 없이 저장된 2026-52주 스냅샷 모드 · 실행 스크립트 `scripts/shoot-v6.mjs` · 결과 원문 `docs/screenshots-v6/verify-log.txt`

@@ -111,7 +111,7 @@ export function SearchBox({ autoFocus = false, compact = false }: { autoFocus?: 
         }}
         className={`group flex items-center gap-0 rounded-sm border border-line-strong bg-surface transition-colors focus-within:border-accent ${compact ? 'p-0.5' : 'p-1'}`}
       >
-        <span className={`grid shrink-0 place-items-center text-fg-muted ${compact ? 'w-8' : 'w-10'}`} aria-hidden="true">
+        <span className={`grid shrink-0 place-items-center text-fg-muted ${compact ? 'w-7' : 'w-10'}`} aria-hidden="true">
           <svg viewBox="0 0 24 24" className={compact ? 'h-4 w-4' : 'h-5 w-5'} fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
@@ -126,19 +126,24 @@ export function SearchBox({ autoFocus = false, compact = false }: { autoFocus?: 
           onFocus={() => q.trim().length >= 2 && setOpen(true)}
           autoFocus={autoFocus}
           enterKeyHint="search"
-          placeholder={compact ? '다른 브랜드 검색' : '가게·브랜드 이름 (예: 유디치과, 준오헤어)'}
+          placeholder={compact ? '브랜드 검색' : '가게·브랜드 이름 (예: 유디치과, 준오헤어)'}
           aria-label="가게·브랜드 이름 검색"
           aria-autocomplete="list"
           aria-controls={listId}
           aria-expanded={showPanel}
           role="combobox"
           maxLength={100}
-          className={`min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-fg-muted ${compact ? 'px-1.5 py-1.5 text-[13px]' : 'px-2 py-2.5 text-[15px] sm:text-base'}`}
+          className={`min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-fg-muted ${compact ? 'px-1 py-1 text-[12.5px] sm:px-1.5 sm:py-1.5 sm:text-[13px]' : 'px-2 py-2.5 text-[15px] sm:text-base'}`}
         />
         {loading ? <span className="hidden shrink-0 pr-2 text-xs text-fg-muted sm:inline">찾는 중…</span> : null}
         <button
           type="submit"
-          className={`shrink-0 rounded-sm bg-fg font-semibold text-canvas transition-colors hover:bg-accent-strong ${compact ? 'px-2.5 py-1.5 text-[12px]' : 'px-4 py-2.5 text-sm sm:px-5'}`}
+          aria-label={compact ? '검색' : undefined}
+          className={`shrink-0 rounded-sm bg-fg font-semibold text-canvas transition-colors hover:bg-accent-strong ${
+            compact
+              ? 'hidden px-2 py-1 text-[11.5px] sm:inline-flex sm:px-2.5 sm:py-1.5 sm:text-[12px]'
+              : 'px-4 py-2.5 text-sm sm:px-5'
+          }`}
         >
           {compact ? '찾기' : '노트 열기'}
         </button>
@@ -153,7 +158,7 @@ export function SearchBox({ autoFocus = false, compact = false }: { autoFocus?: 
         <div
           id={listId}
           role="listbox"
-          className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-sm border border-line-strong bg-surface elev-pop"
+          className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-sm border border-line-strong bg-surface elev-pop max-sm:fixed max-sm:inset-x-3 max-sm:top-[3.25rem] max-sm:mt-0"
         >
           {loading ? <p className="px-4 py-3 text-sm text-fg-soft">GenRank.com 지수에서 찾는 중…</p> : null}
 

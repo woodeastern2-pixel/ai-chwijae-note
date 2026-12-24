@@ -1,0 +1,72 @@
+desktop.home.http: 200
+desktop.home.h1: “합리적인 가격의 네트워크 치과 브랜드는?”
+desktop.home.defaultRedpen: true
+desktop.home.modes: 원본 | 빨간펜 | 고친 초안
+desktop.home.subExplanationsRemoved: ok
+desktop.home.caloutsRemoved: ok(collapsed)
+desktop.home.summary: ok
+desktop.home.headerMetaMoved: ok
+desktop.home.penStrokes: 15
+desktop.home.firstCircle: {"top":364,"bottom":392,"left":726}
+desktop.home.circleAboveFold: ok
+desktop.home.overflow: 0
+desktop.home.tiny: 0 
+desktop.home.forbidden: 0 
+shot: 01-home-redpen-desktop.png
+desktop.home.evidenceCollapsed: ok
+desktop.home.evidenceOpen: ok
+shot: 08-home-evidence-desktop.png
+desktop.home.original: ok
+desktop.home.lineDetails: ok
+shot: 06-home-original-desktop.png
+desktop.home.original.overflow: 0 / tiny 0
+desktop.home.draft: ok
+desktop.home.copy: ok
+desktop.home.save: ok
+desktop.home.saveButton: ok
+desktop.home.notebookBarSync: ok
+desktop.home.draft.overflow: 0 / tiny 0
+shot: 03-home-draft-desktop.png
+desktop.home.questionSwitch: ok
+desktop.home.questionSwitch.overflow: 0
+desktop.home.brandSwitch: ok
+desktop.home.brandSwitch.overflow: 0 / tiny 0
+desktop.home.snu.page: “치과대학병원 중에 진료 잘하는 곳 어디야?”
+shot: 02-home-redpen-snu-desktop.png
+desktop.header.searchDropdown: ok
+shot: 10-home-search-desktop.png
+desktop.header.searchNavigate: ok
+desktop.note.h1: 유디치과
+desktop.note.defaultRedpenTab: ok
+desktop.note.questionSelect: ok
+desktop.note.source: true
+desktop.note.edition: true
+desktop.note.overflow: 0
+desktop.note.tiny: 0 
+shot: 05-note-redpen-desktop.png
+desktop.note.tabCount: 10
+desktop.note.tab.1면 · 취재 요약: ok(overflow 0, tiny 0)
+desktop.note.tab.교차취재 · AI 6인: ok(overflow 0, tiny 0)
+desktop.note.tab.1:1 대조 · 승패: ok(overflow 0, tiny 0)
+desktop.note.tab.취재원 · 인용 출처: ok(overflow 0, tiny 0)
+desktop.note.tab.교정지 · 초안·마감표: ok(overflow 0, tiny 0)
+desktop.note.tab.현장검증 · 페이지 진단: ok(overflow 0, tiny 0)
+desktop.note.entityDeepLink: https://www.genrank.com/ko-kr/e/%EC%9C%A0%EB%94%94%EC%B9%98%EA%B3%BC
+desktop.note.questionDeepLink: https://www.genrank.com/ko-kr/q/dental-network-brands-affordable
+og.http: 200 image/png 75305B
+mobile.home.h1: “합리적인 가격의 네트워크 치과 브랜드는?”
+mobile.home.headerHeight: 50
+mobile.home.overflow: 0
+mobile.home.tiny: 0 
+mobile.home.penStrokes: 15
+mobile.home.firstCircle: {"top":427,"bottom":454,"left":63}
+mobile.home.circleAboveFold: ok (bottom 454 < 844)
+mobile.home.forbidden: 0
+shot: 04-home-redpen-mobile.png
+mobile.home.draft: ok
+mobile.home.draft.overflow: 0 / tiny 0
+shot: 09-home-draft-mobile.png
+mobile.home.questionSwitch: ok
+mobile.home.questionSwitch.overflow: 0
+console.errors: 0
+request.failures: 0

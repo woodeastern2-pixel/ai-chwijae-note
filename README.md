@@ -6,11 +6,46 @@
 
 2026-12-21에 GenRank 2027 개발 트랙에 처음 제출했고, 12-24 1차 예선 결과(**35.8 / 80**, 예선 통과·공개)를 받은 뒤 같은 날 **v5 「AI 6인의 편집국 데스크」**로 전면 개편했고, 이어서 **v6 「AI 답변 빨간펜 첨삭기 (Red-Pen Proofreader)」**로 첫 화면을 다시 엎었다. 1차 예선은 “브랜드 AI 노출 진단 화면”이라는 흔한 형식 때문에 독창성 0.0/10, 제목·배지 앞 이모지와 네온 유리 장식 때문에 디자인 0.8/10을 받았다. v5는 숫자를 나열하는 진단 화면을 버리고 교차취재 편집국으로 바꿨고, v6는 첫 화면에서 **3초 만에 손으로 만져 보는 한 방** — AI 6곳의 실제 응답 원고에 **빨간펜을 대는 교정지** — 를 만든다.
 
-![AI 취재노트 v6 3단 스위치 비교](docs/screenshots-v6/00-home-compare-3modes.png)
+![AI 취재노트 v6.1 전/후 비교 — 빨간펜 한 장에 시선 집중](docs/screenshots-v6-1/00-before-after-redpen-desktop.png)
+
+> **v6.1 「빨간펜 한 장에 시선 집중」(2026-12-24)** — 대표님 피드백 “시선이 이것저것 너무 많아서 분산되잖아? 진짜 필요한것만 딱 뽑아서 볼 수 있도록 다시 디자인 해봐”에 따라, v6의 데이터·발견 엔진·`localStorage` 교정수첩·딥링크·OG·테스트 50개는 그대로 두고 첫 화면만 **3덩어리**로 덜어냈다. 아래 v6 설명은 이 차이를 알고 읽는다(현재 화면은 v6.1).
 
 ---
 
-## v6 「AI 답변 빨간펜 첨삭기」 구성
+## v6.1 「빨간펜 한 장에 시선 집중」 — v6에서 덜어낸 것
+
+| 덜어낸 것 | v6.1에서 바뀐 모습 |
+|---|---|
+| 헤더 2줄(로고+호수 부제 · 업종/편집국/GenRank 링크 · 브랜드 바 · 검색 박스) | **50px 얇은 헤더 한 줄** — `AI 취재노트` 로고 · 컴팩트 검색 · 라이트/다크만. 업종 취재지도·편집국 소개·GenRank.com·에디션 표기는 푸터와 접힌 “책상 서랍”으로 이동 |
+| 마스트헤드 블록(H1 · 부제 · 우측 순위/점수/격차 · Methodology 줄) | 제거. 브랜드 순위·점수·격차·4주 언급률은 교정지의 `근거 더 보기`에 접어 보존 |
+| 질문 칩 2줄 뭉치(6/6, 0/6, 3/6 … +3개 질문은 리포트에서) | **브랜드 탭 + 질문 드롭다운 한 줄 바**(모바일은 두 줄). 순위 배지·`교정지 인쇄대` 라벨 제거 |
+| `교정지 · MANUSCRIPT` 헤더 + 우측 “AI 6곳 중 6곳” 박스 + 4주 언급률 | 질문 문장 1줄(+작은 교정지 eyebrow)만. “AI 6곳 중 6곳 언급 · 6곳 모두 1위” **한 줄 요약** 딱 1개 |
+| 3단 스위치의 부제(`AI가 실제로 쓴 글` …) + 밑 설명 문장 | **`원본` / `빨간펜` / `고친 초안`** 한 단어 스위치. 설명 문장 제거 |
+| 요약 콜아웃 3박스(6곳 모두 1위 · HHI 532 · 사각지대 5곳) | `<details>` **근거 더 보기**로 접힘 — 펼치면 세 마크와 브랜드 순위가 그대로 나온다 |
+| 줄마다 `부른 브랜드` · `인용` · `4주 언급` 칩 | 줄마다 `<details>` **출처·순위 보기**로 기본 숨김 |
+| 폭 `max-w-6xl` 2단 레이아웃 | 중앙 **`max-w-3xl` 교정지 한 장** — 원문 + 손그림 빨간펜 동그라미 + 우측 한 줄 메모만 |
+| ③ 초안의 안내 문단·근거 우측 칼럼·저장 후 링크 줄 | FAQ 문장 1박스 + `문장 복사` + `교정수첩에 저장`만(근거·주의문은 `근거 더 보기`) |
+| 푸터 3열 소개 | **한 줄** `출처: GenRank.com · 2026-52주 (2026.12.20) · Methodology 7.2 · 다음 에디션 2026.12.27` + `업종 취재지도` · `편집국 소개` 링크 + 한 줄 고지 |
+| 홈 하단 “책상 서랍” 4카드 펼침 | 접힌 `<details id="industries">` 한 줄 요약으로. 내용(카드 4개)은 그대로 |
+| 상세 `/note/[id]` 큰 마스트헤드(44px 3줄) | 얇은 머리말(h1 34px · 메타 한 줄) · 같은 절제된 `빨간펜 첨삭기` 탭(질문 드롭다운 포함) |
+
+### v6.1 스크린샷 (`docs/screenshots-v6-1/`)
+
+| 전/후 비교 (v6 ↔ v6.1) | 01 홈 빨간펜 (1440×1000) | 02 서울대 누락 케이스 | 03 고친 초안 |
+|---|---|---|---|
+| ![전후](docs/screenshots-v6-1/00-before-after-redpen-desktop.png) | ![빨간펜](docs/screenshots-v6-1/01-home-redpen-desktop.png) | ![서울대](docs/screenshots-v6-1/02-home-redpen-snu-desktop.png) | ![초안](docs/screenshots-v6-1/03-home-draft-desktop.png) |
+
+| 04 모바일 390×844 빨간펜 | 05 상세 `/note/[id]` | 08 근거 더 보기 펼침 | 06 원본 |
+|---|---|---|---|
+| ![모바일](docs/screenshots-v6-1/04-home-redpen-mobile.png) | ![상세](docs/screenshots-v6-1/05-note-redpen-desktop.png) | ![근거](docs/screenshots-v6-1/08-home-evidence-desktop.png) | ![원본](docs/screenshots-v6-1/06-home-original-desktop.png) |
+
+추가: 07 OG · 09 모바일 초안 · 10 헤더 검색 · 11 다크 모드 · 12 모바일 검색 · 검증 로그 [docs/screenshots-v6-1/verify-log.txt](docs/screenshots-v6-1/verify-log.txt)
+
+재현: `next start -p 3123` 후 `node scripts/shoot-v6-1.mjs` → `python3 scripts/compose-v6-1.py`.
+
+---
+
+## v6 「AI 답변 빨간펜 첨삭기」 구성 (v6.1에서 위처럼 덜어냄)
 
 첫 화면(`/`)은 소개 문단·배지·메타 줄을 덜어내고 **바로 만질 수 있는 교정지 한 장**만 남긴다.
 
@@ -280,9 +315,9 @@ app/
   api/search/route.ts · api/audit/route.ts · api/compare/route.ts
   icon.svg
 components/
-  redpen/RedPenDesk.tsx              ★ v6 교정지 책상 — 브랜드 퀵 탭·질문 칩·3단 스위치·복사/저장
+  redpen/RedPenDesk.tsx              ★ v6.1 교정지 책상 — 브랜드 탭·질문 드롭다운·한 단어 3단 스위치·한 줄 요약·접힌 근거
   redpen/PenMarks.tsx                ★ v6 손그림 SVG 빨간펜 마크(타원·V·X·^·밑줄·화살표·취소선)
-  SiteHeader.tsx · SiteFooter.tsx    마스트헤드(제호·이중 괘선)와 판권면
+  SiteHeader.tsx · SiteFooter.tsx    v6.1 얇은 헤더 한 줄(로고·검색·테마)과 한 줄 푸터(출처·에디션·바로가기)
   note/NoteDashboard.tsx             ★ 6개 지면(1면·교차취재·1:1 대조·취재원·교정지·현장검증)
   newsroom/LeadStory.tsx             ★ 1면 톱기사 조판
   newsroom/NewsroomBriefing.tsx      ★ 단독 보도·진술 불일치·취재원 집중도·공동 출연
@@ -303,12 +338,36 @@ lib/
   ax/context.ts · ax/drafts.ts · audit/*
 tests/                       format·rules·ax·audit·headToHead·newsroom + redpen ★ (v6 빨간펜 12)
 data/seed/                   2026-52주 주간 스냅샷 41개 응답
-docs/                        VERIFICATION.md · screenshots/ (v5 23장) · screenshots-v6/ (v6 9장 + verify-log.txt)
+docs/                        VERIFICATION.md · screenshots/ (v5 23장) · screenshots-v6/ (v6 9장) · screenshots-v6-1/ (v6.1 13장 + verify-log.txt)
 assets/fonts/                OG 서브셋 폰트 + 사용 글리프(og-chars.txt)
 scripts/prefetch-seed.ts     스냅샷 수집
 scripts/shoot-v6.mjs         ★ v6 Playwright 스크린샷 + 검증 (데스크톱 1440×1000 · 모바일 390×844)
 scripts/compose-v6.py        ★ 3단 스위치 비교 합성 이미지
+scripts/shoot-v6-1.mjs       ★ v6.1 Playwright 스크린샷 + 검증 (상단 높이·첫 동그라미 위치·details·검색 포함)
+scripts/compose-v6-1.py      ★ v6 ↔ v6.1 전/후 나란히 비교 합성 이미지
 ```
+
+---
+
+## v6.1 검증 요약 (2026-12-24 · 로컬 프로덕션 서버 · 저장된 2026-52주 스냅샷 모드)
+
+| 항목 | 결과 |
+|---|---|
+| `npm run typecheck` | 통과 (오류 0) |
+| `npm test` | **50 / 50 통과** (기존 그대로) |
+| `npm run build` | 통과 — 라우트 전부 |
+| 홈 `/` | 200 · `h1=“합리적인 가격의 네트워크 치과 브랜드는?”` · 기본 `빨간펜` · 스위치 `원본 | 빨간펜 | 고친 초안` · 요약 `AI 6곳 중 6곳 언급 · 6곳 모두 1위` · 빨간펜 획 15 · 첫 동그라미 데스크톱 `bottom 392px` / 모바일 `bottom 454px` (스크롤 없이 노출) |
+| `<details>` | `근거 더 보기` 접힘 기본 → 펼치면 `취재원 30곳 분산 — HHI 532` · `사각지대 5곳` · `4주 언급률 80.8%` 노출 · 줄별 `출처·순위 보기`에서 `부른 브랜드` · `인용` 노출 |
+| 질문·브랜드 전환 | 드롭다운 `사랑니 발치` → `AI 6곳 중 0곳 언급 · 전부 누락 · 1위 진술 4갈래` · `유디치과 누락 — 1위 서울대학교치과병원` / `서울대학교치과병원` → `AI 6곳 중 4곳 언급 · Claude·네이버 AI 브리핑 누락 · 1위 진술 2갈래` |
+| ③ 초안 | `문장 복사` 클립보드 일치 · `교정수첩에 저장` → `localStorage`의 `redpen:dental-network-brands-affordable` 저장 · 수첩 바 즉시 반영 |
+| 헤더 검색 | `유디` → `유디치과` 후보 → 클릭 → `/note/{유디치과}` 이동 (모바일은 전체 폭 오버레이) |
+| 상세 `/note/{유디치과}?demo=1` | 200 · 첫 탭 `빨간펜 첨삭기` · 질문 드롭다운 · 기존 6개 지면 순회 정상 · GenRank 딥링크 유지 |
+| 가로 넘침 · 10px 미만 글자 | 데스크톱 1440×1000 · 모바일 390×844 전부 **0 · 0** |
+| 콘솔 오류 · 페이지 오류 · 실패 요청 | **0 · 0 · 0** |
+| 금지 문구·이모지 | 소스 grep **0건** · 렌더 화면 **0건** |
+| 다크 모드 | `data-theme=dark` · 넘침 0 |
+
+검증 로그 원문: [`docs/screenshots-v6-1/verify-log.txt`](docs/screenshots-v6-1/verify-log.txt)
 
 ---
 
