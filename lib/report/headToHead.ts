@@ -6,7 +6,7 @@ import { josaSuffix, pct, truncate } from './format';
  * 질문별 1:1 승패 비교 — "우리 브랜드 vs 1위(또는 선택한 경쟁사)".
  *
  * 두 브랜드의 질문별 4주 언급률(inclusion_rate_4w)과 AI 서피스별 언급 횟수를 같은 질문 목록 위에서
- * 나란히 놓고, 질문마다 승/무/1위만 불림/1위 우세로 분류한 뒤 "가장 먼저 뒤집을 수 있는 질문 Top 3"를
+ * 나란히 놓고, 질문마다 승/무/1위만 언급/1위 우세로 분류한 뒤 "가장 먼저 뒤집을 수 있는 질문 Top 3"를
  * 고른다. 순수 함수라 서버(초기 렌더)와 브라우저(경쟁사 전환)에서 같은 로직으로 계산한다.
  */
 
@@ -65,7 +65,7 @@ export interface H2HQuestion {
   models: H2HModelCell[];
   ourWinModels: string[];
   rivalWinModels: string[];
-  /** 1위가 부르는데 우리는 0회인 AI 서피스 이름 */
+  /** 1위가 언급하는데 우리는 0회인 AI 서피스 이름 */
   rivalOnlyModels: string[];
   reversalScore: number;
   reversalReasons: string[];
@@ -99,12 +99,12 @@ export function verdictLabel(verdict: H2HVerdict, isTieZero = false): string {
     case 'win':
       return '우리가 이긴 질문';
     case 'rival-only':
-      return '1위만 불린 질문';
+      return '1위만 언급한 질문';
     case 'rival-ahead':
-      return '1위 우세 (둘 다 불림)';
+      return '1위 우세 (둘 다 언급)';
     case 'tie':
     default:
-      return isTieZero ? '둘 다 안 불림' : '비긴 질문';
+      return isTieZero ? '둘 다 언급 없음' : '비긴 질문';
   }
 }
 
@@ -203,12 +203,12 @@ export function buildHeadToHead(opts: {
       if (ourInclusion > 0 && ourWinModels.length > 0) {
         reversalReasons.push(`이미 ${ourWinModels.slice(0, 2).join('·')}에서 우리가 앞섬 — 한 곳만 더 넘기면 우세`);
       } else if (ourInclusion > 0) {
-        reversalReasons.push(`우리를 부르는 AI가 이미 있음 — ${rivalOnlyModels.length > 0 ? `${rivalOnlyModels.slice(0, 2).join('·')}만 더 부르면 됨` : '근소 열세'}`);
+        reversalReasons.push(`우리를 언급하는 AI가 이미 있음 — ${rivalOnlyModels.length > 0 ? `${rivalOnlyModels.slice(0, 2).join('·')}만 더 언급하면 됨` : '근소 열세'}`);
       } else if (rivalOnlyModels.length > 0) {
         const names = rivalOnlyModels.slice(0, 3).join('·');
-        reversalReasons.push(`${names}${josaSuffix(names, '이/가')} 1위만 부름 — 우리는 이 질문에서 0회`);
+        reversalReasons.push(`${names}${josaSuffix(names, '이/가')} 1위만 언급 — 우리는 이 질문에서 0회`);
       } else {
-        reversalReasons.push('1위만 불리는 질문 — 새 페이지·FAQ로 정면 공략 필요');
+        reversalReasons.push('1위만 언급되는 질문 — 새 페이지·FAQ로 정면 공략 필요');
       }
       if (rankScore !== null) reversalReasons.push(`질문 수요 랭킹 ${Math.round(rankScore)}점`);
     }
@@ -254,7 +254,7 @@ export function buildHeadToHead(opts: {
     ? rivalName
       ? `${rivalName}의 질문별 데이터를 불러오지 못해 1:1 비교를 계산하지 못했습니다.`
       : '비교할 경쟁사가 없습니다.'
-    : `${truncate(rivalName ?? '경쟁사', 22)} 대비 — 우리 우세 ${counts.win} · 비김 ${counts.tie} · 1위만 불림 ${counts.rivalOnly} · 1위 우세 ${counts.rivalAhead}`;
+    : `${truncate(rivalName ?? '경쟁사', 22)} 대비 — 우리 우세 ${counts.win} · 비김 ${counts.tie} · 1위만 언급 ${counts.rivalOnly} · 1위 우세 ${counts.rivalAhead}`;
 
   return {
     available,

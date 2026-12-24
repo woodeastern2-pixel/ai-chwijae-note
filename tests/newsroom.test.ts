@@ -95,9 +95,9 @@ test('GenRank deep links follow the verified /ko-kr/e, /c, /q patterns with enco
 
 test('computeExclusiveMentions finds solo briefs (1–2 AIs) and split top-1 verdicts', () => {
   const questions = [
-    qView('all-ai', '모두 부름', [[GPT, 4, 4], [CLAUDE, 4, 4], [GEMINI, 3, 4], [NAVER, 2, 4]], 0.8, 90),
-    qView('solo-gpt', 'ChatGPT만 부름', [[GPT, 3, 4], [CLAUDE, 0, 4], [GEMINI, 0, 4], [NAVER, 0, 4]], 0.19, 60),
-    qView('duo', '두 곳만 부름', [[GPT, 2, 4], [CLAUDE, 1, 4], [GEMINI, 0, 4], [NAVER, 0, 4]], 0.13, 40),
+    qView('all-ai', '모두 언급', [[GPT, 4, 4], [CLAUDE, 4, 4], [GEMINI, 3, 4], [NAVER, 2, 4]], 0.8, 90),
+    qView('solo-gpt', 'ChatGPT만 언급', [[GPT, 3, 4], [CLAUDE, 0, 4], [GEMINI, 0, 4], [NAVER, 0, 4]], 0.19, 60),
+    qView('duo', '두 곳만 언급', [[GPT, 2, 4], [CLAUDE, 1, 4], [GEMINI, 0, 4], [NAVER, 0, 4]], 0.13, 40),
     qView('too-few-surfaces', '응답 2곳뿐', [[GPT, 1, 4], [CLAUDE, 0, 4]], 0.2, 10),
   ];
   const results = [
@@ -120,7 +120,7 @@ test('computeExclusiveMentions finds solo briefs (1–2 AIs) and split top-1 ver
   assert.equal(ex.solo[0].mentions, 3);
   assert.equal(ex.solo[0].trials, 4);
   assert.equal(ex.solo[0].url, 'https://www.genrank.com/ko-kr/q/solo-gpt');
-  assert.equal(ex.solo[1].label, 'ChatGPT·Claude만 불렀다');
+  assert.equal(ex.solo[1].label, 'ChatGPT·Claude만 언급');
 
   assert.equal(ex.splits.length, 1);
   assert.equal(ex.splits[0].questionSlug, 'split-q');
@@ -133,7 +133,7 @@ test('computeExclusiveMentions finds solo briefs (1–2 AIs) and split top-1 ver
 
 test('computeExclusiveMentions puts questions where we are not mentioned first', () => {
   const results = [
-    resultView('we-mentioned', '우리가 일부 불린 질문', [
+    resultView('we-mentioned', '우리가 일부 언급된 질문', [
       { model_id: GPT, name: 'GPT-6 Luna', top: '유디치과', mentionsUs: true },
       { model_id: CLAUDE, name: 'Claude Haiku 5.5', top: '다른브랜드' },
     ]),
@@ -212,7 +212,7 @@ test('buildNewsroom derives the lead story and findings from the bundled GenRank
   assert.ok(newsroom.lead.headline.includes('단독') || newsroom.lead.headline.includes('만'));
 
   assert.ok(newsroom.exclusive.solo.length >= 1);
-  assert.ok(newsroom.exclusive.solo.some((s) => /단독 보도|만 불렀다/.test(s.label)));
+  assert.ok(newsroom.exclusive.solo.some((s) => /단독 보도|만 언급/.test(s.label)));
   // Benchmark question (사랑니 발치… — we are not mentioned) is fetched and AI 6인의 1위 is split.
   assert.ok(newsroom.exclusive.splits.length >= 1);
   assert.equal(newsroom.exclusive.splits[0].weMentioned, false);

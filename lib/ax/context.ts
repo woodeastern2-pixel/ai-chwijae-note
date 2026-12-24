@@ -173,7 +173,7 @@ export function buildDeskBriefing(ctx: AxContext): DeskBriefing {
   const topType = ctx.topDomainsByType.find((t) => t.type !== 'other') ?? ctx.topDomainsByType[0] ?? null;
 
   if (!ctx.hasCategoryMentions) {
-    const headline = `${ctx.category.name} AI 답변에서 아직 ${josa(ctx.brand.name, '은/는')} 불리지 않았습니다 — 첫 등록부터`;
+    const headline = `${ctx.category.name} AI 답변에서 아직 ${josa(ctx.brand.name, '은/는')} 언급되지 않았습니다 — 첫 등록부터`;
     const body = first
       ? `${first.title}. ${first.action}`
       : `${ctx.category.name} 답변이 가장 많이 읽는 출처 유형부터 확인해 ${ctx.brand.name} 정보를 등록하세요.`;
@@ -202,7 +202,7 @@ export function buildDeskBriefing(ctx: AxContext): DeskBriefing {
   } else {
     headline = rivalName
       ? `${ctx.category.name} ${ctx.rank ?? '—'}위 — 1위 ${rivalName}까지 ${formatScore(gap)}점, 딱 이것부터`
-      : `${ctx.category.name} AI 답변에서 이름을 더 부르게 하려면 딱 이것부터`;
+      : `${ctx.category.name} AI 답변에서 이름이 더 자주 나오게 하려면 딱 이것부터`;
     body = first ? `${first.title}. ${first.action}` : '이번 주 부족한 출처 유형부터 채워 보세요.';
   }
 
@@ -210,7 +210,7 @@ export function buildDeskBriefing(ctx: AxContext): DeskBriefing {
   if (ctx.missingTypes.length > 0) chips.push({ label: '1위에게만 있는 출처', value: ctx.missingTypes.slice(0, 2).map(typeLabel).join(' · '), tone: 'neg' });
   const channelCard = ctx.actions.find((a) => a.kind === 'channel');
   if (channelCard) chips.push({ label: '최다 인용 채널', value: truncate(channelCard.title.replace(/^이 업종 인기 인용처 /, ''), 30), tone: 'data' });
-  chips.push({ label: 'AI 커버리지', value: ctx.surfaces.length > 0 ? `${called}/${ctx.surfaces.length}곳 불림` : '—', tone: called >= ctx.surfaces.length && called > 0 ? 'pos' : 'warn' });
+  chips.push({ label: 'AI 커버리지', value: ctx.surfaces.length > 0 ? `${called}/${ctx.surfaces.length}곳 언급` : '—', tone: called >= ctx.surfaces.length && called > 0 ? 'pos' : 'warn' });
   chips.push({ label: '4주 언급률', value: `${pct(mentions4w, trials4w)}% (${formatNumber(mentions4w)}/${formatNumber(trials4w)})`, tone: 'data' });
   if (totalQuestions > 0) chips.push({ label: '미언급 질문', value: `${missedCount}/${totalQuestions}개`, tone: missedCount > 0 ? 'neg' : 'pos' });
 

@@ -11,8 +11,8 @@ import { snapshotFromReport, type BrandSnapshot, type ChecklistItem } from './no
  * GenRank.com 2026-52주 스냅샷의 **실제 응답 원문·언급 엔티티·인용 출처**에서만 첨삭 표시와
  * 고친 후 초안을 만든다. 지어낸 답변 문구·확인되지 않은 수치는 쓰지 않는다.
  *
- *   - ① 원본 응답 : 질문별 AI 응답 원문 발췌(마크다운만 정리) + 부른 브랜드 + 인용 도메인
- *   - ② 빨간펜 첨삭 : 응답별 판정 마크(1위로 불렀다 / 누락 — 1위 경쟁사 / 4주 0회) +
+ *   - ① 원본 응답 : 질문별 AI 응답 원문 발췌(마크다운만 정리) + 언급한 브랜드 + 인용 도메인
+ *   - ② 빨간펜 첨삭 : 응답별 판정 마크(1위로 꼽았다 / 누락 — 1위 경쟁사 / 4주 0회) +
  *                   시트 종합 첨삭(단독 보도·진술 불일치·인용 집중 HHI·사각지대)
  *   - ③ 고친 후 초안 : 실제 설명·질문·발견 엔진 결과로 조합한 홈페이지 FAQ 문장([대괄호] 자리표시)
  *
@@ -27,7 +27,7 @@ export interface PenMark {
   id: string;
   kind: PenMarkKind;
   tone: PenTone;
-  /** 빨간펜 마진 메모의 짧은 판정 (예: "1위로 불렀다 — 근거 있음") */
+  /** 빨간펜 마진 메모의 짧은 판정 (예: "1위로 꼽았다 — 근거 있음") */
   label: string;
   /** 데이터에서 바로 나온 근거 한 줄 */
   note: string;
@@ -53,7 +53,7 @@ export interface RedPenSurfaceLine {
   status: string;
   mentionsUs: boolean;
   usRank: number | null;
-  /** 이 응답이 1위로 부른 브랜드 (우리 브랜드가 1위면 우리 이름) */
+  /** 이 응답이 1위로 꼽은 브랜드 (우리 브랜드가 1위면 우리 이름) */
   topEntity: string | null;
   entities: RedPenEntity[];
   citations: RedPenCitation[];
@@ -383,26 +383,26 @@ function buildResultLine(
         id: markId,
         kind: 'circle',
         tone: 'pos',
-        label: rank1Count > 1 ? '공동 1위로 불렀다 — 근거 있음' : '1위로 불렀다 — 근거 있음',
+        label: rank1Count > 1 ? '공동 1위로 꼽았다 — 근거 있음' : '1위로 꼽았다 — 근거 있음',
         note:
           rank1Count > 1
             ? `${aiName} 원문에서 ${info.name}${josa(info.name, '은/는')} 공동 1위(${rank1Count}곳) · 인용 ${citations.length}곳`
-            : `${aiName} 원문에서 ${josa(info.name, '을/를')} 첫 번째로 불렀다 · 인용 ${citations.length}곳`,
+            : `${aiName} 원문에서 ${josa(info.name, '을/를')} 1위로 꼽았다 · 인용 ${citations.length}곳`,
       };
     } else if (usRank && usRank > 1) {
       mark = {
         id: markId,
         kind: 'circle',
         tone: 'warn',
-        label: `${usRank}위로 불렀다 — 1위 ${topEntity ?? '다른 브랜드'}`,
-        note: `${aiName} 원문에서 ${josa(info.name, '을/를')} ${usRank}번째로 불렀다 · 1위는 ${topEntity ?? '다른 브랜드'}${josa(topEntity ?? '다른 브랜드', '이/가')} 차지`,
+        label: `${usRank}위로 꼽았다 — 1위 ${topEntity ?? '다른 브랜드'}`,
+        note: `${aiName} 원문에서 ${josa(info.name, '을/를')} ${usRank}위로 꼽았다 · 1위는 ${topEntity ?? '다른 브랜드'}${josa(topEntity ?? '다른 브랜드', '이/가')} 차지`,
       };
     } else {
       mark = {
         id: markId,
         kind: 'circle',
         tone: 'pos',
-        label: '이름을 불렀다 — 근거 있음',
+        label: '이름을 언급했다 — 근거 있음',
         note: `${aiName} 원문에 ${info.name}${josa(info.name, '이/가')} 이름이 나온다 · 인용 ${citations.length}곳`,
       };
     }
@@ -413,7 +413,7 @@ function buildResultLine(
       kind: 'strike',
       tone: 'neg',
       label: `${info.name} 누락 — 1위 ${topEntity}`,
-      note: `${josa(aiName, '은/는')} ${josa(topEntity, '을/를')} 1위로 불렀고 ${josa(info.name, '은/는')} 없다 · 등장 브랜드 ${entities.length}곳 · 인용 ${citations.length}곳`,
+      note: `${josa(aiName, '은/는')} ${josa(topEntity, '을/를')} 1위로 꼽았고 ${josa(info.name, '은/는')} 없다 · 등장 브랜드 ${entities.length}곳 · 인용 ${citations.length}곳`,
     };
   } else {
     const asksRegion = /(어느\s*지역|지역(을|이)?\s*(알려|주|말)|시[·\s]?구|동네)/.test(excerptInfo.text);
@@ -470,15 +470,15 @@ function buildStatsLine(report: NoteReport, q: NoteQuestionView, surface: { mode
       kind: 'check',
       tone: 'pos',
       label: `4주 ${mentions}/${trials}회 언급`,
-      note: `${josa(aiName, '이/가')} 최근 4주 ${trials}회 질문 중 ${mentions}회 ${josa(info.name, '을/를')} 불렀다.`,
+      note: `${josa(aiName, '이/가')} 최근 4주 ${trials}회 질문 중 ${mentions}회 ${josa(info.name, '을/를')} 언급했다.`,
     };
   } else {
     mark = {
       id: `line:${surface.model_id}`,
       kind: 'cross',
       tone: 'neg',
-      label: `4주 0/${trials}회 — 부르지 않았다`,
-      note: `${josa(aiName, '은/는')} 최근 4주 ${trials}회 질문에서 한 번도 ${josa(info.name, '을/를')} 부르지 않았다.`,
+      label: `4주 0/${trials}회 — 언급하지 않았다`,
+      note: `${josa(aiName, '은/는')} 최근 4주 ${trials}회 질문에서 한 번도 ${josa(info.name, '을/를')} 언급하지 않았다.`,
     };
   }
 
@@ -534,8 +534,8 @@ function buildSheetMarks(
       kind: 'cross',
       tone: 'neg',
       label: source === 'result' ? `${total}곳 모두 ${info.name} 누락 — 0/${total}` : `4주 동안 ${total}곳 모두 ${info.name} 누락 — 0/${total}`,
-      note: `${when} ${josa(info.name, '을/를')} 부른 AI가 한 곳도 없다 · 4주 언급률 ${rateText}${
-        comps.length > 0 ? ` · 1위로 불린 곳: ${comps.slice(0, 3).join(' · ')}` : ''
+      note: `${when} ${josa(info.name, '을/를')} 언급한 AI가 한 곳도 없다 · 4주 언급률 ${rateText}${
+        comps.length > 0 ? ` · 1위로 꼽힌 곳: ${comps.slice(0, 3).join(' · ')}` : ''
       }${notOk > 0 ? ` · 응답 기록 없음 ${notOk}곳` : ''}`,
     });
   } else if (called === total) {
@@ -543,24 +543,24 @@ function buildSheetMarks(
     const ranks = calledLines.map((l) => l.usRank).filter((r): r is number => r !== null);
     let label: string;
     if (source === 'stats') {
-      label = `${total}곳 모두 4주 동안 ${josa(info.name, '을/를')} 불렀다`;
+      label = `${total}곳 모두 4주 동안 ${josa(info.name, '을/를')} 언급했다`;
     } else if (rank1 === total) {
-      label = `${total}곳 모두 ${josa(info.name, '을/를')} 1위로 불렀다 — 근거 있음`;
+      label = `${total}곳 모두 ${josa(info.name, '을/를')} 1위로 꼽았다 — 근거 있음`;
     } else if (rank1 > 0) {
-      label = `${total}곳 모두 불렀다 — ${rank1}곳은 1위`;
+      label = `${total}곳 모두 언급 — ${rank1}곳은 1위`;
     } else if (ranks.length > 0) {
       const min = Math.min(...ranks);
       const max = Math.max(...ranks);
-      label = `${total}곳 모두 불렀다 — ${min === max ? `${min}위` : `${min}~${max}위`}로 불렀다`;
+      label = `${total}곳 모두 언급 — ${min === max ? `${min}위` : `${min}~${max}위`}로 꼽았다`;
     } else {
-      label = `${total}곳 모두 ${josa(info.name, '을/를')} 불렀다`;
+      label = `${total}곳 모두 ${josa(info.name, '을/를')} 언급했다`;
     }
     marks.push({
       id: 'coverage',
       kind: 'check',
       tone: 'pos',
       label,
-      note: `${when} ${total}곳 모두 이름을 불렀다${source === 'result' ? ` · 그중 1위로 부른 곳 ${rank1}곳` : ''} · 4주 언급률 ${rateText}`,
+      note: `${when} ${total}곳 모두 이름을 언급했다${source === 'result' ? ` · 그중 1위로 꼽은 곳 ${rank1}곳` : ''} · 4주 언급률 ${rateText}`,
     });
   } else if (called <= 2) {
     const missedComps = [...new Set(missedLines.map((l) => l.topEntity).filter((x): x is string => Boolean(x)))];
@@ -575,8 +575,8 @@ function buildSheetMarks(
       label:
         source === 'result'
           ? `${calledLines.map((l) => l.aiName).join('·')} 단독 보도 — 근거 있음`
-          : `${calledLines.map((l) => l.aiName).join('·')}만 4주 동안 불렀다`,
-      note: `${total}곳 중 ${called}곳만 ${josa(info.name, '을/를')} 불렀다${rankText ? ` (${rankText})` : ''} · 4주 언급률 ${rateText}`,
+          : `${calledLines.map((l) => l.aiName).join('·')}만 4주 동안 언급했다`,
+      note: `${total}곳 중 ${called}곳만 ${josa(info.name, '을/를')} 언급했다${rankText ? ` (${rankText})` : ''} · 4주 언급률 ${rateText}`,
     });
     marks.push({
       id: 'missed',
@@ -587,7 +587,7 @@ function buildSheetMarks(
           ? `나머지 ${total - called}곳 누락${missedComps.length > 0 ? ' — 1위 경쟁사 언급' : ''}`
           : `나머지 ${total - called}곳은 4주 동안 누락`,
       note: `누락: ${missedLines.map((l) => l.aiName).join(' · ')}${
-        missedComps.length > 0 ? ` · 그 AI들이 1위로 부른 곳: ${missedComps.slice(0, 3).join(' · ')}` : ''
+        missedComps.length > 0 ? ` · 그 AI들이 1위로 꼽은 곳: ${missedComps.slice(0, 3).join(' · ')}` : ''
       }`,
     });
   } else {
@@ -596,8 +596,8 @@ function buildSheetMarks(
       id: 'coverage',
       kind: 'caret',
       tone: 'warn',
-      label: `${total}곳 중 ${called}곳만 불렀다 — ${missedLines.map((l) => l.aiName).join(' · ')} 누락`,
-      note: `${when} 기준 · 4주 언급률 ${rateText}${missedComps.length > 0 ? ` · 누락된 AI가 1위로 부른 곳: ${missedComps.slice(0, 3).join(' · ')}` : ''}`,
+      label: `${total}곳 중 ${called}곳만 언급 — ${missedLines.map((l) => l.aiName).join(' · ')} 누락`,
+      note: `${when} 기준 · 4주 언급률 ${rateText}${missedComps.length > 0 ? ` · 누락된 AI가 1위로 꼽은 곳: ${missedComps.slice(0, 3).join(' · ')}` : ''}`,
     });
   }
 
@@ -687,19 +687,19 @@ function buildDraft(
   const allCalled = lines.length > 0 && calledCount === lines.length;
   const heading =
     source === 'result' && allCalled
-      ? '이미 불리는 답변을 더 단단하게 — 홈페이지 FAQ 문장'
+      ? '이미 언급되는 답변을 더 단단하게 — 홈페이지 FAQ 문장'
       : '홈페이지 FAQ에 추가할 문장';
 
   const basis: string[] = [];
   const rateText = `${(inclusionRate * 100).toFixed(1)}%`;
   if (source === 'result') {
-    basis.push(`이번 주 응답 ${lines.length}곳 중 ${calledCount}곳이 ${josa(name, '을/를')} 불렀다 · 4주 언급률 ${rateText}`);
+    basis.push(`이번 주 응답 ${lines.length}곳 중 ${calledCount}곳이 ${josa(name, '을/를')} 언급했다 · 4주 언급률 ${rateText}`);
     if (missedLines.length > 0) {
-      basis.push(`우리를 부르지 않은 AI: ${missedLines.map((l) => l.aiName).join(' · ')}`);
+      basis.push(`우리를 언급하지 않은 AI: ${missedLines.map((l) => l.aiName).join(' · ')}`);
       const compsAll = [...new Set(missedLines.map((l) => l.topEntity).filter((x): x is string => Boolean(x)))];
-      // 1위 경쟁사를 먼저 보여 준다 — 누락된 답변이 실제로 부른 브랜드만
+      // 1위 경쟁사를 먼저 보여 준다 — 누락된 답변이 실제로 꼽은 브랜드만
       const comps = [...(info.rivalName && compsAll.includes(info.rivalName) ? [info.rivalName] : []), ...compsAll.filter((c) => c !== info.rivalName)].slice(0, 3);
-      if (comps.length > 0) basis.push(`그 AI들이 1위로 부른 곳: ${comps.join(' · ')}`);
+      if (comps.length > 0) basis.push(`그 AI들이 1위로 꼽은 곳: ${comps.join(' · ')}`);
       const missedDomains = mergeCitationLists(missedLines.map((l) => l.citations)).slice(0, 4);
       if (missedDomains.length > 0) {
         basis.push(`누락된 답변이 함께 인용한 곳: ${missedDomains.map((d) => `${d.domain}(${d.count})`).join(' · ')}`);
@@ -707,21 +707,21 @@ function buildDraft(
     } else {
       const domains = mergeCitationLists(lines.map((l) => l.citations)).slice(0, 4);
       if (domains.length > 0) {
-        basis.push(`우리를 부른 답변이 인용한 곳: ${domains.map((d) => `${d.domain}(${d.count})`).join(' · ')}`);
+        basis.push(`우리를 언급한 답변이 인용한 곳: ${domains.map((d) => `${d.domain}(${d.count})`).join(' · ')}`);
       }
     }
   } else {
     const trials = lines.reduce((sum, l) => sum + l.trials4w, 0);
     const mentions = lines.reduce((sum, l) => sum + l.mentions4w, 0);
-    basis.push(`최근 4주 측정 ${formatNumber(trials)}회 중 ${formatNumber(mentions)}회 언급 · ${lines.length}곳 중 ${calledCount}곳이 부른 적 있다 · 4주 언급률 ${rateText}`);
+    basis.push(`최근 4주 측정 ${formatNumber(trials)}회 중 ${formatNumber(mentions)}회 언급 · ${lines.length}곳 중 ${calledCount}곳이 언급한 적 있다 · 4주 언급률 ${rateText}`);
     if (missedLines.length > 0) {
-      basis.push(`4주 동안 한 번도 부르지 않은 AI: ${missedLines.map((l) => l.aiName).join(' · ')}`);
+      basis.push(`4주 동안 한 번도 언급하지 않은 AI: ${missedLines.map((l) => l.aiName).join(' · ')}`);
     }
     basis.push('이 질문은 이번 주 응답 원문이 노트에 실려 있지 않아 4주 언급 통계로 첨삭했다.');
   }
   const c = newsroom.concentration;
   if (c.verdict !== 'unknown' && c.topDomain) {
-    basis.push(`우리를 부른 답변의 인용 ${formatNumber(c.totalAnswers)}건 중 ${c.topDomain} ${Math.round(c.topShare * 100)}% (HHI ${formatNumber(c.hhi)})`);
+    basis.push(`우리를 언급한 답변의 인용 ${formatNumber(c.totalAnswers)}건 중 ${c.topDomain} ${Math.round(c.topShare * 100)}% (HHI ${formatNumber(c.hhi)})`);
   }
 
   const copyText = `Q. ${questionText}\nA. ${answer}`;
@@ -837,7 +837,7 @@ function orderQuestions(
 function pickDefaultQuestion(sheets: RedPenSheet[]): string {
   if (sheets.length === 0) return '';
   const resultSheets = sheets.filter((s) => s.source === 'result');
-  // 부르는 곳과 빼먹는 곳이 섞인 질문 → 우리를 부른 질문 → 첫 응답 질문 → 첫 시트
+  // 언급한 곳과 빼먹는 곳이 섞인 질문 → 우리를 언급한 질문 → 첫 응답 질문 → 첫 시트
   const mixed = resultSheets.find((s) => s.callerCount > 0 && s.callerCount < s.surfaceCount);
   if (mixed) return mixed.questionSlug;
   const calledSome = resultSheets.find((s) => s.callerCount > 0);
@@ -912,7 +912,7 @@ export function redpenChecklistItem(sheet: RedPenSheet): ChecklistItem {
     id: redpenItemId(sheet.questionSlug),
     kind: 'draft',
     title: `빨간펜 초안 — “${truncate(sheet.questionText, 30)}”`,
-    detail: `AI ${sheet.lines.length}곳 중 ${sheet.callerCount}곳이 불러줌 · 홈페이지 FAQ 문장 초안 복사·발행`,
+    detail: `AI ${sheet.lines.length}곳 중 ${sheet.callerCount}곳 언급 · 홈페이지 FAQ 문장 초안 복사·발행`,
     href: null,
   };
 }

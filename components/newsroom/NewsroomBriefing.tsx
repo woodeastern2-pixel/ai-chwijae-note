@@ -38,13 +38,13 @@ export function NewsroomBriefing({ newsroom, entityName, rivalName, ourSources }
 
           {exclusive.solo.length === 0 && exclusive.splits.length === 0 ? (
             <p className="mt-3 rounded-sm border border-dashed border-line px-3 py-4 text-[13px] text-fg-soft">
-              이번 주에는 1~2곳 AI만 부른 질문이나 AI마다 1위가 엇갈린 질문이 없었다.
+              이번 주에는 1~2곳 AI만 언급한 질문이나 AI마다 1위가 엇갈린 질문이 없었다.
             </p>
           ) : null}
 
           {exclusive.solo.length > 0 ? (
             <div className="mt-3 space-y-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">1~2곳 AI만 부른 질문 — 단독 보도</p>
+              <p className="font-mono text-[11px] uppercase tracking-wider text-fg-muted">1~2곳 AI만 언급한 질문 — 단독 보도</p>
               {exclusive.solo.map((s) => (
                 <article key={s.questionSlug} className="rounded-sm border border-accent-line bg-accent-soft px-3 py-2.5">
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -139,7 +139,7 @@ export function NewsroomBriefing({ newsroom, entityName, rivalName, ourSources }
               </ul>
             </>
           ) : (
-            <p className="mt-3 text-[13px] text-fg-soft">아직 우리를 부른 답변의 인용 출처가 없다.</p>
+            <p className="mt-3 text-[13px] text-fg-soft">아직 우리를 언급한 답변의 인용 출처가 없다.</p>
           )}
 
           {concentration.blindSpots.length > 0 ? (
@@ -190,7 +190,7 @@ export function NewsroomBriefing({ newsroom, entityName, rivalName, ourSources }
               ))}
             </ol>
           ) : (
-            <p className="mt-3 text-[12px] text-fg-muted">같은 답변에서 함께 불린 브랜드 기록이 없다.</p>
+            <p className="mt-3 text-[12px] text-fg-muted">같은 답변에서 함께 언급된 브랜드 기록이 없다.</p>
           )}
           <p className="mt-2 font-mono text-[10px] leading-relaxed text-fg-muted">근거: GenRank.com /entities/{'{id}'}/graph co_mentions · 최근 4주</p>
         </div>

@@ -58,7 +58,7 @@ test('buildHeadToHead classifies win / tie / rival-only / rival-ahead and counts
   assert.equal(bySlug.get('tie-draw')?.verdict, 'tie');
   assert.equal(bySlug.get('tie-draw')?.verdictLabel, verdictLabel('tie'));
   assert.equal(bySlug.get('tie-zero')?.isTieZero, true);
-  assert.equal(bySlug.get('tie-zero')?.verdictLabel, '둘 다 안 불림');
+  assert.equal(bySlug.get('tie-zero')?.verdictLabel, '둘 다 언급 없음');
   assert.equal(bySlug.get('rival-only')?.verdict, 'rival-only');
   assert.deepEqual(bySlug.get('rival-only')?.rivalOnlyModels, ['ChatGPT', 'Claude', 'AI 브리핑']);
   assert.equal(bySlug.get('rival-ahead')?.verdict, 'rival-ahead');
@@ -71,8 +71,8 @@ test('buildHeadToHead classifies win / tie / rival-only / rival-ahead and counts
   assert.equal(h.reversalTop[0].slug, 'rival-ahead');
   assert.equal(h.reversalTop[1].slug, 'rival-only');
   assert.ok(h.reversalTop[1].reversalReasons.some((r) => r.includes('1위 75% vs 우리 0%')));
-  assert.ok(h.reversalTop[1].reversalReasons.some((r) => r.includes('1위만 부름')));
-  assert.ok(h.reversalTop[0].reversalReasons.some((r) => r.includes('이미 있음') || r.includes('더 부르면')));
+  assert.ok(h.reversalTop[1].reversalReasons.some((r) => r.includes('1위만 언급')));
+  assert.ok(h.reversalTop[0].reversalReasons.some((r) => r.includes('이미 있음') || r.includes('더 언급하면')));
   assert.ok(h.reversalTop[0].reversalScore > h.reversalTop[1].reversalScore);
 
   // per-AI tally: ChatGPT 3 questions won by us? win(4:0), tie-draw(2:2), tie-zero(0:0), rival-only(0:4), rival-ahead(1:3)

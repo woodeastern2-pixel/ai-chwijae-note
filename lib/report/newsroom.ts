@@ -10,7 +10,7 @@ import { formatNumber, formatScore, josa, josaSuffix, pct, truncate } from './fo
  * 언급률·출처 격차 나열을 넘어, GenRank.com API 응답 데이터만으로 네 가지 "새 발견"을 계산한다.
  *   1. exclusiveMentions — AI 간 진술 불일치 / 단독 보도 질문
  *   2. sourceConcentration — 단일 출처 의존도 경고 (SPOF · HHI · 사각지대 도메인)
- *   3. coMentionBrief — 공동 출연(같은 답변에 함께 불린 브랜드)과 1위와의 동반/분리 노출
+ *   3. coMentionBrief — 공동 출연(같은 답변에 함께 언급된 브랜드)과 1위와의 동반/분리 노출
  *   4. buildLeadStory — 위 발견을 종합해 1면 톱기사 한 줄을 만든다
  *
  * 모두 순수 함수 — 서버 렌더와 브라우저 계산이 같은 입력에 같은 결과를 낸다.
@@ -22,7 +22,7 @@ import { formatNumber, formatScore, josa, josaSuffix, pct, truncate } from './fo
 
 export interface SoloBrief {
   kind: 'solo';
-  /** 화면 제목: "ChatGPT 단독 보도" / "ChatGPT·AI 개요만 불렀다" */
+  /** 화면 제목: "ChatGPT 단독 보도" / "ChatGPT·AI 개요만 언급" */
   label: string;
   aiNames: string[];
   questionSlug: string;
@@ -36,19 +36,19 @@ export interface SoloBrief {
 export interface SplitVerdict {
   questionSlug: string;
   questionText: string;
-  /** 이 질문에서 우리 브랜드가 한 곳이라도 불렸는지 */
+  /** 이 질문에서 우리 브랜드가 한 곳이라도 언급됐는지 */
   weMentioned: boolean;
   topBySurface: { modelId: string; aiName: string; topName: string | null }[];
   distinctTops: string[];
-  /** "Claude는 A, ChatGPT는 B를 1위로 불렀다" 형태의 요약 문장 */
+  /** "Claude는 A, ChatGPT는 B를 1위로 꼽았다" 형태의 요약 문장 */
   headline: string;
   url: string;
 }
 
 export interface ExclusiveSection {
-  /** 1~2곳 AI만 우리를 부른 질문 (단독 보도) */
+  /** 1~2곳 AI만 우리를 언급한 질문 (단독 보도) */
   solo: SoloBrief[];
-  /** AI마다 1위로 부른 브랜드가 서로 엇갈리는 질문 */
+  /** AI마다 1위로 꼽은 브랜드가 서로 엇갈리는 질문 */
   splits: SplitVerdict[];
   /** 한 줄 요약 (편집국 브리핑용) */
   summary: string;
@@ -88,7 +88,7 @@ export function computeExclusiveMentions(
     const trials = calling.reduce((sum, m) => sum + m.trials, 0);
     solo.push({
       kind: 'solo',
-      label: calling.length === 1 ? `${names[0]} 단독 보도` : `${names.join('·')}만 불렀다`,
+      label: calling.length === 1 ? `${names[0]} 단독 보도` : `${names.join('·')}만 언급`,
       aiNames: names,
       questionSlug: q.slug,
       questionText: q.text,
@@ -135,11 +135,11 @@ export function computeExclusiveMentions(
       weMentioned: r.surfaces.some((s) => s.mentionsUs),
       topBySurface,
       distinctTops,
-      headline: `${parts.join(', ')}${josaSuffix(distinctTops[distinctTops.length - 1], '을/를')} 1위로 불렀다`,
+      headline: `${parts.join(', ')}${josaSuffix(distinctTops[distinctTops.length - 1], '을/를')} 1위로 꼽았다`,
       url: questionUrl(r.slug),
     });
   }
-  // 우리가 불리지 않은 질문(우리에게 불리한 발견)을 앞에, 엇갈린 1위 수가 많은 질문을 앞에 둔다.
+  // 우리가 언급되지 않은 질문(우리에게 불리한 발견)을 앞에, 엇갈린 1위 수가 많은 질문을 앞에 둔다.
   splits.sort((a, b) => {
     if (a.weMentioned !== b.weMentioned) return a.weMentioned ? 1 : -1;
     if (b.distinctTops.length !== a.distinctTops.length) return b.distinctTops.length - a.distinctTops.length;
@@ -150,13 +150,13 @@ export function computeExclusiveMentions(
   if (solo.length === 0 && splits.length === 0) {
     summary = '이번 주에는 단독 보도 질문이나 AI 간 진술 불일치가 발견되지 않았다.';
   } else if (solo.length > 0 && splits.length > 0) {
-    summary = `AI 1~2곳만 우리를 부른 단독 보도 질문 ${solo.length}건, AI마다 1위가 엇갈린 질문 ${splits.length}건을 찾았다.`;
+    summary = `AI 1~2곳만 우리를 언급한 단독 보도 질문 ${solo.length}건, AI마다 1위가 엇갈린 질문 ${splits.length}건을 찾았다.`;
   } else if (solo.length > 0) {
     const first = solo[0];
-    summary = `“${truncate(first.questionText, 26)}” 질문에서 ${first.label} — 나머지 AI는 우리를 부르지 않았다.`;
+    summary = `“${truncate(first.questionText, 26)}” 질문에서 ${first.label} — 나머지 AI는 우리를 언급하지 않았다.`;
   } else {
     const first = splits[0];
-    summary = `“${truncate(first.questionText, 26)}” 질문은 AI마다 1위로 부른 브랜드가 ${first.distinctTops.length}곳으로 엇갈렸다.`;
+    summary = `“${truncate(first.questionText, 26)}” 질문은 AI마다 1위로 꼽은 브랜드가 ${first.distinctTops.length}곳으로 엇갈렸다.`;
   }
 
   return { solo: solo.slice(0, 4), splits: splits.slice(0, 3), summary };
@@ -219,7 +219,7 @@ export function computeSourceConcentration(
       top3Share: 0,
       hhi: 0,
       blindSpots,
-      summary: '우리를 부른 답변의 인용 출처가 아직 없어 집중도를 계산하지 못했다.',
+      summary: '우리를 언급한 답변의 인용 출처가 아직 없어 집중도를 계산하지 못했다.',
     };
   }
 
@@ -240,7 +240,7 @@ export function computeSourceConcentration(
   const pctText = Math.round(topShare * 100);
   const summary =
     verdict === 'alert'
-      ? `우리를 부른 답변의 인용 ${pctText}%가 ${top.domain} 한 곳에 쏠려 있다. 이 도메인이 흔들리면 AI 답변 속 우리 지면도 함께 흔들린다.`
+      ? `우리를 언급한 답변의 인용 ${pctText}%가 ${top.domain} 한 곳에 쏠려 있다. 이 도메인이 흔들리면 AI 답변 속 우리 지면도 함께 흔들린다.`
       : verdict === 'watch'
         ? `${top.domain}${josaSuffix(top.domain, '이/가')} 인용의 ${pctText}%를 차지해 편중 기미가 있다. 취재원을 넓혀 둘 때다.`
         : `인용 ${formatNumber(totalAnswers)}건이 ${sources.length}개 도메인에 고르게 퍼져 있다(최상위 ${top.domain} ${pctText}%, HHI ${hhi}).`;
@@ -272,14 +272,14 @@ export interface CoMentionRow {
   answers: number;
   questions: number;
   surfaces: number;
-  /** 같은 답변에서 함께 불린 비중 — 1위 공동 출연 브랜드 대비 */
+  /** 같은 답변에서 함께 언급된 비중 — 1위 공동 출연 브랜드 대비 */
   relative: number;
 }
 
 export interface CoMentionBrief {
   partners: CoMentionRow[];
   topPartner: CoMentionRow | null;
-  /** 1위 브랜드와 같은 답변에 함께 불리는지 */
+  /** 1위 브랜드와 같은 답변에 함께 언급되는지 */
   rivalRelation: 'together' | 'apart' | 'none';
   rivalAnswers: number;
   relationLabel: string;
@@ -327,13 +327,13 @@ export function computeCoMentionBrief(
 
   let sentence: string;
   if (!topPartner) {
-    sentence = '같은 답변에서 함께 불린 브랜드 기록이 아직 없다.';
+    sentence = '같은 답변에서 함께 언급된 브랜드 기록이 아직 없다.';
   } else if (rivalRelation === 'together' && rival) {
-    sentence = `${ourName}${josaSuffix(ourName, '은/는')} 같은 답변에서 ${topPartner.name}${josaSuffix(topPartner.name, '와/과')} 가장 자주 함께 불린다(${topPartner.answers}개 답변). ${rival.rank}위 ${rival.name}도 ${rivalAnswers}개 답변에서 동반 노출된다 — 두 브랜드는 같은 추천 묶음으로 소비된다.`;
+    sentence = `${ourName}${josaSuffix(ourName, '은/는')} 같은 답변에서 ${topPartner.name}${josaSuffix(topPartner.name, '와/과')} 가장 자주 함께 언급된다(${topPartner.answers}개 답변). ${rival.rank}위 ${rival.name}도 ${rivalAnswers}개 답변에서 동반 노출된다 — 두 브랜드는 같은 추천 묶음으로 소비된다.`;
   } else if (rivalRelation === 'apart' && rival) {
-    sentence = `${ourName}${josaSuffix(ourName, '은/는')} 같은 답변에서 ${topPartner.name}${josaSuffix(topPartner.name, '와/과')} 가장 자주 함께 불린다(${topPartner.answers}개 답변). 반면 ${rival.rank}위 ${rival.name}${josaSuffix(rival.name, '은/는')} 우리와 같은 답변에 한 번도 나오지 않는다 — 서로 다른 답변으로 갈리는 분리 노출이다.`;
+    sentence = `${ourName}${josaSuffix(ourName, '은/는')} 같은 답변에서 ${topPartner.name}${josaSuffix(topPartner.name, '와/과')} 가장 자주 함께 언급된다(${topPartner.answers}개 답변). 반면 ${rival.rank}위 ${rival.name}${josaSuffix(rival.name, '은/는')} 우리와 같은 답변에 한 번도 나오지 않는다 — 서로 다른 답변으로 갈리는 분리 노출이다.`;
   } else {
-    sentence = `${ourName}${josaSuffix(ourName, '은/는')} 같은 답변에서 ${topPartner.name}${josaSuffix(topPartner.name, '와/과')} 가장 자주 함께 불린다(${topPartner.answers}개 답변 · AI ${topPartner.surfaces}곳).`;
+    sentence = `${ourName}${josaSuffix(ourName, '은/는')} 같은 답변에서 ${topPartner.name}${josaSuffix(topPartner.name, '와/과')} 가장 자주 함께 언급된다(${topPartner.answers}개 답변 · AI ${topPartner.surfaces}곳).`;
   }
 
   return { partners, topPartner, rivalRelation, rivalAnswers, relationLabel, sentence };
@@ -383,7 +383,7 @@ function buildLeadStory(report: NoteReport, exclusive: ExclusiveSection, concent
         kind: 'zero',
         kicker: '1면 톱기사 · 첫 등록 전',
         headline: `${catName} AI 답변에 ${name}${josa(name, '은/는')} 아직 없다 — 그런데 1위는 AI마다 ${split.distinctTops.length}갈래로 엇갈린다`,
-        deck: `“${split.questionText}” 질문에서 AI 6인은 서로 다른 브랜드를 1위로 불렀다. 아직 아무도 우리를 부르지 않지만, 1위가 굳지 않은 질문이 남아 있다는 뜻이다.`,
+        deck: `“${split.questionText}” 질문에서 AI 6인은 서로 다른 브랜드를 1위로 꼽았다. 아직 아무도 우리를 언급하지 않지만, 1위가 굳지 않은 질문이 남아 있다는 뜻이다.`,
         body: [
           `${split.headline}. 1위가 한 곳으로 굳지 않았다는 것은 새 페이지·FAQ로 정면 공략할 자리가 아직 열려 있다는 뜻이다.`,
           concentration.blindSpots.length > 0
@@ -398,10 +398,10 @@ function buildLeadStory(report: NoteReport, exclusive: ExclusiveSection, concent
     return {
       kind: 'zero',
       kicker: '1면 톱기사 · 첫 등록 전',
-      headline: `${catName} AI 답변에 ${name}${josa(name, '은/는')} 아직 불리지 않았다`,
+      headline: `${catName} AI 답변에 ${name}${josa(name, '은/는')} 아직 언급되지 않았다`,
       deck: '아직 0회지만, 같은 업종에서 AI가 자주 받는 질문과 1위·인용처를 먼저 보면 이번 주에 준비할 페이지가 보인다.',
       body: [
-        `${name}${josaSuffix(name, '은/는')} 최근 4주 동안 AI 답변에서 한 번도 불리지 않았다. 이 업종에서는 ${formatNumber(totalBrands)}곳의 브랜드가 순위에 올라 있다.`,
+        `${name}${josaSuffix(name, '은/는')} 최근 4주 동안 AI 답변에서 한 번도 언급되지 않았다. 이 업종에서는 ${formatNumber(totalBrands)}곳의 브랜드가 순위에 올라 있다.`,
         '첫 등록은 출처 유형의 공백을 채우고, 미언급 질문에 정면으로 답하는 페이지를 만드는 데서 시작한다.',
       ],
       facts,
@@ -419,16 +419,16 @@ function buildLeadStory(report: NoteReport, exclusive: ExclusiveSection, concent
       kind: 'exclusive',
       kicker: '1면 톱기사 · 단독 보도',
       headline: `“${truncate(solo.questionText, 30)}” — AI 6인 중 ${solo.label}`,
-      deck: `${name}${josaSuffix(name, '을/를')} 부른 AI는 ${solo.aiNames.join(' · ')}뿐. 나머지 ${silent > 0 ? `${silent}곳` : 'AI'}은 같은 질문에 다른 브랜드를 불렀다.`,
+      deck: `${name}${josaSuffix(name, '을/를')} 언급한 AI는 ${solo.aiNames.join(' · ')}뿐. 나머지 ${silent > 0 ? `${silent}곳` : 'AI'}은 같은 질문에 다른 브랜드를 꼽았다.`,
       body: [
         `“${solo.questionText}” 질문에서 ${name}은 ${formatNumber(solo.mentions)}/${formatNumber(solo.trials)}회 언급됐다(우리 언급률 ${Math.round(solo.inclusionRate * 100)}%). ${solo.label}를 낸 건 ${solo.aiNames.join(', ')}다.`,
-        `같은 질문에 응답한 다른 AI들은 ${name}을 부르지 않았다. 단독 보도는 그 AI의 답변 구조를 우리가 이미 잡고 있다는 신호이자, 나머지 AI에게는 아직 근거가 없다는 경고다.`,
+        `같은 질문에 응답한 다른 AI들은 ${name}을 언급하지 않았다. 단독 보도는 그 AI의 답변 구조를 우리가 이미 잡고 있다는 신호이자, 나머지 AI에게는 아직 근거가 없다는 경고다.`,
         `업종 순위는 ${ourRank ?? '—'}위${totalBrands ? ` / ${formatNumber(totalBrands)}곳` : ''}${ourScore !== null ? ` · ${formatScore(ourScore)}점` : ''}${rival ? `, 1위 ${rival.name}${josaSuffix(rival.name, '와/과')}의 격차는 ${formatScore(Math.abs(rival.gap))}점` : ''}.`,
       ],
       facts: [
         { label: '단독 보도 AI', value: solo.aiNames.join(' · ') },
         { label: '우리 언급률', value: `${Math.round(solo.inclusionRate * 100)}%` },
-        { label: '4주 불러준 AI', value: `${report.surfaces.length > 0 ? report.ourCells.filter((c) => c.mentions > 0).length : solo.aiNames.length}/${report.surfaces.length || 6}곳` },
+        { label: '4주 언급한 AI', value: `${report.surfaces.length > 0 ? report.ourCells.filter((c) => c.mentions > 0).length : solo.aiNames.length}/${report.surfaces.length || 6}곳` },
         { label: '업종 순위', value: `${ourRank ?? '—'}위` },
       ],
       questionSlug: solo.questionSlug,
@@ -441,9 +441,9 @@ function buildLeadStory(report: NoteReport, exclusive: ExclusiveSection, concent
       kind: 'split',
       kicker: '1면 톱기사 · AI 6인 진술 엇갈림',
       headline: `“${truncate(split.questionText, 30)}” — AI마다 1위가 ${split.distinctTops.length}갈래로 엇갈렸다`,
-      deck: `${split.headline}. ${split.weMentioned ? `${name}도 일부 AI에서만 불렸다.` : `${name}은 이 질문에서 아직 불리지 않았다.`}`,
+      deck: `${split.headline}. ${split.weMentioned ? `${name}도 일부 AI에서만 언급됐다.` : `${name}은 이 질문에서 아직 언급되지 않았다.`}`,
       body: [
-        `“${split.questionText}” 질문에 응답한 AI ${split.topBySurface.length}곳이 1위로 부른 브랜드는 ${split.distinctTops.join(', ')}로 서로 달랐다.`,
+        `“${split.questionText}” 질문에 응답한 AI ${split.topBySurface.length}곳이 1위로 꼽은 브랜드는 ${split.distinctTops.join(', ')}로 서로 달랐다.`,
         `AI마다 1위가 다르다는 것은 이 질문에 아직 "정답"이 굳지 않았다는 뜻이다. ${name}${josaSuffix(name, '이/가')} 들어갈 자리가 남아 있다.`,
       ],
       facts: [
@@ -483,7 +483,7 @@ function buildLeadStory(report: NoteReport, exclusive: ExclusiveSection, concent
     return {
       kind: 'co-mention',
       kicker: `1면 톱기사 · 공동 출연 (${coMention.relationLabel})`,
-      headline: `${name}${josaSuffix(name, '은/는')} 같은 답변에서 ${coMention.topPartner.name}${josaSuffix(coMention.topPartner.name, '와/과')} ${coMention.topPartner.answers}번 함께 불렸다`,
+      headline: `${name}${josaSuffix(name, '은/는')} 같은 답변에서 ${coMention.topPartner.name}${josaSuffix(coMention.topPartner.name, '와/과')} ${coMention.topPartner.answers}번 함께 언급됐다`,
       deck: coMention.sentence,
       body: [
         coMention.sentence,
@@ -491,7 +491,7 @@ function buildLeadStory(report: NoteReport, exclusive: ExclusiveSection, concent
       ],
       facts: [
         { label: '최다 공동 출연', value: coMention.topPartner.name },
-        { label: '함께 불린 답변', value: `${coMention.topPartner.answers}개` },
+        { label: '함께 언급된 답변', value: `${coMention.topPartner.answers}개` },
         { label: '1위와 관계', value: coMention.relationLabel },
         { label: '취재원 집중도', value: `${Math.round(concentration.topShare * 100)}%` },
       ],
@@ -504,7 +504,7 @@ function buildLeadStory(report: NoteReport, exclusive: ExclusiveSection, concent
     kind: 'general',
     kicker: `1면 톱기사 · ${catName} 편`,
     headline: `${name}, ${catName} AI 답변 ${ourRank ?? '—'}위 — 4주 언급률 ${pct(report.scoreSummary.mentions_4w, report.scoreSummary.trials_4w)}%`,
-    deck: `${formatNumber(report.scoreSummary.mentions_4w)}/${formatNumber(report.scoreSummary.trials_4w)}회 언급 · AI ${report.ourCells.filter((c) => c.mentions > 0).length}/${report.surfaces.length || 6}곳이 이름을 불렀다.`,
+    deck: `${formatNumber(report.scoreSummary.mentions_4w)}/${formatNumber(report.scoreSummary.trials_4w)}회 언급 · AI ${report.ourCells.filter((c) => c.mentions > 0).length}/${report.surfaces.length || 6}곳이 이름을 언급했다.`,
     body: [concentration.summary, coMention.sentence],
     facts: [
       { label: '업종 순위', value: `${ourRank ?? '—'}위` },

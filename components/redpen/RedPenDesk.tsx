@@ -123,7 +123,7 @@ function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boo
           ) : (
             <p className="break-keep font-mono text-[11.5px] leading-snug text-fg-soft sm:text-right">
               {line.mentionsUs
-                ? `불렀다${line.usRank ? ` · ${line.usRank}위` : ''}`
+                ? `꼽았다${line.usRank ? ` · ${line.usRank}위` : ''}`
                 : line.status === 'ok'
                   ? '빼먹음'
                   : line.status === 'stats'
@@ -136,7 +136,7 @@ function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boo
         )}
       </div>
 
-      {/* 작은 칩(부른 브랜드·인용 도메인·4주 횟수·판정 근거)은 기본 숨김 — 필요할 때만 펼친다 */}
+      {/* 작은 칩(언급한 브랜드·인용 도메인·4주 횟수·판정 근거)은 기본 숨김 — 필요할 때만 펼친다 */}
       {!statsOnly ? (
         <details className="group mt-3">
           <summary className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.12em] text-fg-muted transition-colors hover:text-fg">
@@ -149,7 +149,7 @@ function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boo
               {line.resultWeekStart ? ` · ${weekLabel(line.resultWeekStart)} 응답 원문` : ''}
             </p>
             <p>
-              <span className="mr-1 font-mono text-[11px] text-fg-muted">부른 브랜드</span>
+              <span className="mr-1 font-mono text-[11px] text-fg-muted">언급한 브랜드</span>
               {line.entities.length > 0 ? (
                 <>
                   {line.entities.slice(0, 5).map((e) => (

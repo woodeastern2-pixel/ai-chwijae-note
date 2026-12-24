@@ -65,7 +65,7 @@ export function QuestionCards({ questions, surfaces, limit = 6, hasMentions }: Q
                       className={`tnum inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] font-medium ${
                         hit ? 'border-data/30 bg-data/10 text-data' : 'border-line bg-fill-1 text-fg-muted'
                       }`}
-                      title={`${surface.name}: ${stat.mentions}/${stat.trials}회 불림`}
+                      title={`${surface.name}: ${stat.mentions}/${stat.trials}회 언급`}
                     >
                       <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: hit ? surfaceHex(surface.model_id) : 'var(--dot-muted)' }} />
                       {shortSurfaceLabel(surface.model_id, surface.name)} {stat.mentions}/{stat.trials}
@@ -73,7 +73,7 @@ export function QuestionCards({ questions, surfaces, limit = 6, hasMentions }: Q
                   );
                 })}
                 {question.meanRank !== null ? (
-                  <span className="tnum text-xs text-fg-muted">· 불린 답변 평균 {formatScore(question.meanRank)}위</span>
+                  <span className="tnum text-xs text-fg-muted">· 언급된 답변 평균 {formatScore(question.meanRank)}위</span>
                 ) : null}
               </div>
             ) : hasMentions ? (

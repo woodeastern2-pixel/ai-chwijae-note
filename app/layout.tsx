@@ -6,7 +6,7 @@ import { SiteFooter } from '@/components/SiteFooter';
 const SITE_URL = 'https://ai-chwijae-note.amplify.app';
 const SITE_TITLE = 'AI 취재노트 — AI 답변 빨간펜 첨삭기';
 const SITE_DESCRIPTION =
-  'AI 6인(ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI탭)의 실제 응답 원고를 펼쳐 원본 응답 → 빨간펜 첨삭 → 고친 후 초안까지 한 장에서 보는 AI 답변 빨간펜 첨삭기. AI가 부른 브랜드와 인용 출처, 빠진 곳·1위가 엇갈린 질문·인용 집중(HHI)을 실제 GenRank.com 응답에서만 첨삭하고 홈페이지 FAQ 문장 초안을 복사·저장합니다. 출처: GenRank.com';
+  'AI 6인(ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI탭)의 실제 응답 원고를 펼쳐 원본 응답 → 빨간펜 첨삭 → 고친 후 초안까지 한 장에서 보는 AI 답변 빨간펜 첨삭기. AI가 언급한 브랜드와 인용 출처, 빠진 곳·1위가 엇갈린 질문·인용 집중(HHI)을 실제 GenRank.com 응답에서만 첨삭하고 홈페이지 FAQ 문장 초안을 복사·저장합니다. 출처: GenRank.com';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

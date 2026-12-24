@@ -191,9 +191,9 @@ function ruleSourceGap(input: RuleInput): Candidate | null {
       .slice(0, 3)
       .map((s) => s.domain);
     observation.push(
-      `${rivalLabel(input.rival)} ${josa(input.rival.name, '을/를')} 부른 답변은 '${typeLabel(t)}' 유형 출처(예: ${rivalDomains.join(', ')})를 ${rivals[t]}회 인용했습니다.`,
+      `${rivalLabel(input.rival)} ${josa(input.rival.name, '을/를')} 언급한 답변은 '${typeLabel(t)}' 유형 출처(예: ${rivalDomains.join(', ')})를 ${rivals[t]}회 인용했습니다.`,
     );
-    observation.push(`${josa(input.entity.name, '을/를')} 부른 답변에서는 이 유형 출처가 0회였습니다.`);
+    observation.push(`${josa(input.entity.name, '을/를')} 언급한 답변에서는 이 유형 출처가 0회였습니다.`);
     actionDetail.push(
       `${typeLabel(t)}(${typeExample(t)}) — 1위가 인용된 곳: ${input.rivalSources
         .filter((s) => s.type === t)
@@ -292,15 +292,15 @@ function ruleChannel(input: RuleInput): Candidate | null {
   ];
   if (mode === 'gap' && input.rival) {
     observation.push(
-      `${rivalTag} ${josa(input.rival.name, '을/를')} 부른 답변에서는 ${rivalCount}회, 우리를 부른 답변에서는 ${ourCount}회 인용됐습니다.`,
+      `${rivalTag} ${josa(input.rival.name, '을/를')} 언급한 답변에서는 ${rivalCount}회, 우리를 언급한 답변에서는 ${ourCount}회 인용됐습니다.`,
     );
   } else if (mode === 'absent') {
-    observation.push(`우리를 부른 답변에서는 이 사이트가 아직 한 번도 인용되지 않았습니다.`);
+    observation.push(`우리를 언급한 답변에서는 이 사이트가 아직 한 번도 인용되지 않았습니다.`);
   } else {
     observation.push(
       ourCount > 0
-        ? `우리를 부른 답변에서도 ${ourCount}회 인용됐습니다.`
-        : `우리를 부른 답변에서는 아직 인용되지 않았습니다.`,
+        ? `우리를 언급한 답변에서도 ${ourCount}회 인용됐습니다.`
+        : `우리를 언급한 답변에서는 아직 인용되지 않았습니다.`,
     );
   }
   if (topUrl) observation.push(`가장 많이 인용된 페이지: "${topUrl.title ?? topUrl.url}" (${topUrl.responses}개 답변에서 인용)`);
@@ -337,7 +337,7 @@ function ruleSurfaceGap(input: RuleInput): Candidate | null {
   const called = input.surfaces.length - zero.length;
   const names = zero.map((c) => surfaceName(input, c.model_id));
   const observation = [
-    `우리는 ${input.surfaces.length}곳 중 ${called}곳의 AI에 불렸습니다. ${zero
+    `우리는 AI ${input.surfaces.length}곳 중 ${called}곳에서 언급됐습니다. ${zero
       .map((c) => `${surfaceName(input, c.model_id)} 0/${c.trials}`)
       .join(' · ')} — 이 서피스에서는 이번 4주 동안 한 번도 이름이 나오지 않았습니다.`,
   ];
@@ -372,7 +372,7 @@ function ruleSurfaceGap(input: RuleInput): Candidate | null {
       id: 'surface-gap',
       kind: 'surface-gap',
       badge: '서피스 공백',
-      title: `${names.join('·')}에서는 우리가 한 번도 불리지 않았습니다`,
+      title: `${names.join('·')}에서는 우리가 한 번도 언급되지 않았습니다`,
       observation,
       action:
         uniqueHintDomains.length > 0
@@ -411,10 +411,10 @@ function ruleQuestionWitness(input: RuleInput): Candidate | null {
     const calledDomains = domainCount(called);
     const missedDomains = domainCount(missed);
     const observation = [
-      `질문 "${result.text}" — 우리를 부른 AI ${called.length}곳(${called.map(nameOf).join(', ')}) vs 부르지 않은 AI ${missed.length}곳(${missed.map(nameOf).join(', ')}).`,
-      `우리를 부른 AI가 많이 인용한 곳: ${fmtDomains(calledDomains) || '기록 없음'}.`,
-      `우리를 부르지 않은 AI가 많이 인용한 곳: ${fmtDomains(missedDomains) || '기록 없음'}.`,
-      `우리는 ${called.map((s) => `${nameOf(s)} ${s.usRank ?? '—'}위`).join(', ')}로 불렸습니다.`,
+      `질문 "${result.text}" — 우리를 언급한 AI ${called.length}곳(${called.map(nameOf).join(', ')}) vs 언급하지 않은 AI ${missed.length}곳(${missed.map(nameOf).join(', ')}).`,
+      `우리를 언급한 AI가 많이 인용한 곳: ${fmtDomains(calledDomains) || '기록 없음'}.`,
+      `우리를 언급하지 않은 AI가 많이 인용한 곳: ${fmtDomains(missedDomains) || '기록 없음'}.`,
+      `우리는 ${called.map((s) => `${nameOf(s)} ${s.usRank ?? '—'}위`).join(', ')}로 꼽혔습니다.`,
     ];
     return {
       priority: 80,
@@ -423,9 +423,9 @@ function ruleQuestionWitness(input: RuleInput): Candidate | null {
         id: 'question-witness',
         kind: 'question-witness',
         badge: '질문 증인',
-        title: `같은 질문, 부른 AI와 안 부른 AI가 읽은 곳이 다릅니다`,
+        title: `같은 질문, 언급한 AI와 언급하지 않은 AI가 읽은 곳이 다릅니다`,
         observation,
-        action: `우리를 부르지 않은 ${josa(missed.map(nameOf).join('·'), '이/가')} 읽는 ${missedDomains
+        action: `우리를 언급하지 않은 ${josa(missed.map(nameOf).join('·'), '이/가')} 읽는 ${missedDomains
           .slice(0, 2)
           .map(([d]) => d)
           .join(', ')}에 이 질문("${questionShort}")에 답할 내용이 있는지 확인하세요.`,
@@ -438,7 +438,7 @@ function ruleQuestionWitness(input: RuleInput): Candidate | null {
   if (called.length > 0 && missed.length === 0) {
     const calledDomains = domainCount(called);
     const observation = [
-      `질문 "${result.text}"에서 ${called.length}곳 모두가 ${josa(input.entity.name, '을/를')} 불렀습니다 — ${called
+      `질문 "${result.text}"에서 ${called.length}곳 모두가 ${josa(input.entity.name, '을/를')} 언급했습니다 — ${called
         .map((s) => `${nameOf(s)} ${s.usRank ?? '—'}위`)
         .join(', ')}.`,
       `이 질문에서 가장 많이 인용된 곳: ${fmtDomains(calledDomains) || '기록 없음'}.`,
@@ -450,7 +450,7 @@ function ruleQuestionWitness(input: RuleInput): Candidate | null {
         id: 'question-witness',
         kind: 'question-witness',
         badge: '질문 방어',
-        title: `질문 "${questionShort}"에서 6곳 모두 우리를 불렀습니다`,
+        title: `질문 "${questionShort}"에서 6곳 모두 우리를 언급했습니다`,
         observation,
         action: `1위 자리를 지키려면 이 질문에서 인용된 ${calledDomains
           .slice(0, 2)
@@ -489,11 +489,11 @@ function ruleQuestionGap(input: RuleInput): Candidate | null {
       id: 'question-gap',
       kind: 'question-gap',
       badge: '질문 공백',
-      title: `질문 "${truncate(gapQuestion.text, 30)}"에서 ${called.length}개 서피스에만 불립니다`,
+      title: `질문 "${truncate(gapQuestion.text, 30)}"에서 ${called.length}개 서피스에서만 언급됩니다`,
       observation: [
-        `불린 서피스: ${called.map((m) => `${nameOf(m)} ${m.mentions}/${m.trials}`).join(', ')}.`,
+        `언급된 서피스: ${called.map((m) => `${nameOf(m)} ${m.mentions}/${m.trials}`).join(', ')}.`,
         `빠진 서피스: ${missed.map((m) => `${nameOf(m)} 0/${m.trials}`).join(', ')}.`,
-        gapQuestion.meanRank ? `불린 서피스의 평균 순위는 ${formatScore(gapQuestion.meanRank)}위입니다.` : '',
+        gapQuestion.meanRank ? `언급된 서피스의 평균 순위는 ${formatScore(gapQuestion.meanRank)}위입니다.` : '',
       ].filter(Boolean),
       action:
         hintDomains.length > 0
@@ -530,9 +530,9 @@ function ruleThirdParty(input: RuleInput): Candidate | null {
       id: 'third-party',
       kind: 'third-party',
       badge: '제3자 출처',
-      title: `우리를 부른 답변 출처의 ${pct(otherCount, total)}%가 '지역·자사 사이트' 유형입니다`,
+      title: `우리를 언급한 답변 출처의 ${pct(otherCount, total)}%가 '지역·자사 사이트' 유형입니다`,
       observation: [
-        `${josa(input.entity.name, '을/를')} 부른 답변의 출처 ${total}건 중 ${otherCount}건이 '기타(지역·자사·지점 사이트)' 유형입니다. 상위: ${topOther}.`,
+        `${josa(input.entity.name, '을/를')} 언급한 답변의 출처 ${total}건 중 ${otherCount}건이 '기타(지역·자사·지점 사이트)' 유형입니다. 상위: ${topOther}.`,
         `${rivalLabel(input.rival)} ${josa(input.rival.name, '은/는')} 같은 기간 제3자 유형(포털·디렉터리·공공·언론 등)에서 ${rivalThird}건 인용됐고, 우리는 ${ourThird}건입니다.`,
       ],
       action: '우리 지점·자사 페이지뿐 아니라 제3자 페이지(지도·리뷰 플랫폼·공공 정보·언론)에도 같은 이름·주소·항목 정보가 일관되게 남도록 정리하세요.',
@@ -686,7 +686,7 @@ function buildZeroMentionCards(input: RuleInput): ActionCard[] {
     const signals = q1.signals;
     const observation = [
       input.rival
-        ? `이 업종 1위는 ${input.rival.name}(${formatScore(input.rival.score)}점)입니다. 지금 이 질문들에서 불리고 있습니다.`
+        ? `이 업종 1위는 ${input.rival.name}(${formatScore(input.rival.score)}점)입니다. 지금 이 질문들에서 언급되고 있습니다.`
         : '이 업종에는 아직 1위 브랜드가 없습니다.',
       q1.rankScore
         ? `질문 랭킹 점수 ${formatScore(q1.rankScore)}${signals ? ` — 검색 신호(네이버 PC ${signals.naver_pc.toLocaleString('ko-KR')}·모바일 ${signals.naver_mobile.toLocaleString('ko-KR')}·구글 ${signals.google.toLocaleString('ko-KR')}) 반영` : ''}.`

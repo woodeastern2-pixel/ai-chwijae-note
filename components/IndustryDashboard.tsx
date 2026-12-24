@@ -323,7 +323,7 @@ export function IndustryDashboard({ report, demo }: { report: IndustryReport; de
 
           <h1 className="mt-3 font-display text-[32px] font-black leading-[1.1] tracking-tight text-fg sm:text-5xl">{report.name}</h1>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-soft">
-            AI 6곳이 이 업종 질문에 답할 때 <strong className="text-fg">누가 불리고, 무엇을 읽고 인용하는지</strong>를 한 화면에 모은 취재지도입니다. 브랜드 이름을 누르면 그 브랜드의 주간
+            AI 6곳이 이 업종 질문에 답할 때 <strong className="text-fg">누가 언급되고, 무엇을 읽고 인용하는지</strong>를 한 화면에 모은 취재지도입니다. 브랜드 이름을 누르면 그 브랜드의 주간
             취재노트가 열립니다.
           </p>
 
@@ -409,9 +409,9 @@ export function IndustryDashboard({ report, demo }: { report: IndustryReport; de
           <section id="ind-panel-matrix" role="tabpanel" aria-labelledby="ind-tab-matrix" className="space-y-4">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">Cross table · AI 6인 교차표</p>
-              <h2 className="mt-1 font-display text-[22px] font-black text-fg sm:text-[26px]">같은 질문인데, 부르는 AI마다 다른 브랜드</h2>
+              <h2 className="mt-1 font-display text-[22px] font-black text-fg sm:text-[26px]">같은 질문인데, AI마다 꼽는 브랜드가 다르다</h2>
               <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-fg-soft">
-                상위 10곳이 각 AI 서비스 답변에서 불린 횟수입니다(최근 4주, 서피스당 20회 질문). 칸이 진할수록 그 AI가 자주 불렀습니다.
+                상위 10곳이 각 AI 서비스 답변에서 언급된 횟수입니다(최근 4주, 서피스당 20회 질문). 칸이 진할수록 그 AI가 자주 언급했습니다.
               </p>
             </div>
             {report.matrix ? (
@@ -466,7 +466,7 @@ export function IndustryDashboard({ report, demo }: { report: IndustryReport; de
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">Top question · 실제 답변</p>
                   <h3 className="mt-1 font-display text-lg font-bold text-fg sm:text-xl">대표 질문 “{report.topQuestionResult.text}”의 이번 주 실제 답변</h3>
-                  <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-fg-soft">AI 6곳이 실제로 어떤 순서로 브랜드 이름을 부르고 어디를 인용했는지 원문과 함께 봅니다. AI 칩을 눌러 서비스별 답변을 비교해 보세요.</p>
+                  <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-fg-soft">AI 6곳이 실제로 어떤 순서로 브랜드 이름을 언급하고 어디를 인용했는지 원문과 함께 봅니다. AI 칩을 눌러 서비스별 답변을 비교해 보세요.</p>
                 </div>
                 <AIAnswerInspector results={[report.topQuestionResult]} entityName="" highlightEntity={false} />
               </div>

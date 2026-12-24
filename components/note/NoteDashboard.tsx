@@ -313,7 +313,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
             </KpiChip>
             <KpiChip label="GenRank 점수" value={report.ourScore !== null ? formatScore(report.ourScore) : '—'} sub="점" />
             <KpiChip label="4주 언급률" value={`${pct(scoreSummary.mentions_4w, scoreSummary.trials_4w)}%`} sub={`${formatNumber(scoreSummary.mentions_4w)}/${formatNumber(scoreSummary.trials_4w)}회`} />
-            <KpiChip label="불러준 AI" value={surfaceCount > 0 ? `${calledCount}/${surfaceCount}` : '—'} sub="곳" />
+            <KpiChip label="언급한 AI" value={surfaceCount > 0 ? `${calledCount}/${surfaceCount}` : '—'} sub="곳" />
             {rival ? (
               <KpiChip
                 label={rival.rank === 1 ? '1위와 격차' : `${rival.rank}위와 격차`}
@@ -374,7 +374,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-warn-text">아직 AI 답변에 이름이 없습니다</p>
                 <h2 className="mt-2 font-display text-xl font-bold leading-snug text-fg sm:text-2xl">
                   {report.entityHasAnyMentions
-                    ? `‘${category?.name}’ 업종 AI 답변에서는 ${josa(entity.name, '이/가')} 아직 불리지 않았습니다`
+                    ? `‘${category?.name}’ 업종 AI 답변에서는 ${josa(entity.name, '이/가')} 아직 언급되지 않았습니다`
                     : `아직 AI 답변에 ${josa(entity.name, '이/가')} 나오지 않았습니다`}
                 </h2>
                 <p className="mt-2 max-w-3xl text-sm leading-relaxed text-fg-soft">
@@ -602,7 +602,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">Cross-check · AI 6인 진술 인스펙터</p>
                 <h2 className="mt-1 font-display text-[22px] font-black text-fg sm:text-[26px]">AI 6곳이 실제로 우리를 어떻게 소개했나</h2>
                 <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-fg-soft">
-                  질문을 고르고, AI 칩을 눌러 서비스마다 <strong className="text-fg">몇 번째로 우리를 불렀는지</strong>, <strong className="text-fg">어떤 URL을 근거로 읽었는지</strong>,{' '}
+                  질문을 고르고, AI 칩을 눌러 서비스마다 <strong className="text-fg">몇 번째로 우리를 꼽았는지</strong>, <strong className="text-fg">어떤 URL을 근거로 읽었는지</strong>,{' '}
                   <strong className="text-fg">답변을 실제로 어떻게 썼는지</strong>를 나란히 비교해 보세요.
                 </p>
               </div>
@@ -613,12 +613,12 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">Questions</p>
                 <h2 className="mt-1 font-display text-[22px] font-black text-fg sm:text-[26px]">
-                  {zeroState ? 'AI가 이 업종에서 자주 받는 질문과 실제 답변' : '지금 우리가 불리고 있는 질문 미리보기'}
+                  {zeroState ? 'AI가 이 업종에서 자주 받는 질문과 실제 답변' : '지금 우리가 언급되고 있는 질문 미리보기'}
                 </h2>
                 <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-fg-soft">
                   {zeroState
-                    ? '아직 우리가 불리지 않아도, 이 업종에서 AI가 어떤 질문을 받고 어떤 브랜드를 부르는지 먼저 알아 두면 준비할 페이지가 보입니다.'
-                    : '이 업종에서 측정 중인 질문입니다. 우리가 불린 질문을 앞에 두었고, 질문별 AI 언급 칩으로 어디서 빠졌는지 바로 보입니다.'}
+                    ? '아직 우리가 언급되지 않아도, 이 업종에서 AI가 어떤 질문을 받고 어떤 브랜드를 꼽는지 먼저 알아 두면 준비할 페이지가 보입니다.'
+                    : '이 업종에서 측정 중인 질문입니다. 우리가 언급된 질문을 앞에 두었고, 질문별 AI 언급 칩으로 어디서 빠졌는지 바로 보입니다.'}
                 </p>
               </div>
               <QuestionCards questions={questions} surfaces={surfaces} limit={12} hasMentions={!zeroState} />
@@ -630,7 +630,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                   <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">Mention matrix</p>
                   <h2 className="mt-1 font-display text-[22px] font-black text-fg">업종 AI별 언급 교차표</h2>
                   <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-fg-soft">
-                    {category?.name} 상위 10곳(우리 행 고정)이 각 AI 서비스 답변에서 불린 횟수입니다. 칸이 진할수록 그 AI가 자주 불렀습니다. 출처: GenRank.com · {label}
+                    {category?.name} 상위 10곳(우리 행 고정)이 각 AI 서비스 답변에서 언급된 횟수입니다. 칸이 진할수록 그 AI가 자주 언급했습니다. 출처: GenRank.com · {label}
                   </p>
                 </div>
                 <SurfaceMatrix surfaces={surfaces} rows={matrixRows} ourId={entity.id} rivalId={rival?.id} />
@@ -704,7 +704,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                   <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-muted">Our citations</p>
                   <h2 className="mt-1 font-display text-[22px] font-black text-fg">우리를 언급한 답변이 인용한 출처</h2>
                   <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-fg-soft">
-                    최근 4주 동안 우리를 부른 AI 답변이 실제로 근거로 삼은 도메인입니다. 유형(포털·리뷰·중개·공공·언론…) 분류는 GenRank.com 기준입니다.
+                    최근 4주 동안 우리를 언급한 AI 답변이 실제로 근거로 삼은 도메인입니다. 유형(포털·리뷰·중개·공공·언론…) 분류는 GenRank.com 기준입니다.
                   </p>
                 </div>
                 {sortedOurTypes.length > 0 ? (
@@ -726,7 +726,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                 </p>
                 {coMentions.length > 0 ? (
                   <div className="rounded-sm border border-line bg-surface p-4">
-                    <h3 className="font-display text-[15px] font-bold text-fg">같이 불린 브랜드</h3>
+                    <h3 className="font-display text-[15px] font-bold text-fg">함께 언급된 브랜드</h3>
                     <p className="mb-2.5 mt-0.5 text-xs text-fg-soft">같은 답변에서 함께 이름이 나온 브랜드입니다. (내 노트를 여는 브랜드 후보이기도 합니다)</p>
                     <ul className="flex flex-wrap gap-2">
                       {coMentions.map((mention) => (

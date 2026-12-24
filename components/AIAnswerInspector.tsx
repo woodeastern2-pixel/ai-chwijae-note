@@ -144,12 +144,12 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
                     {trackEntity
                       ? surface.mentionsUs
                         ? surface.usRank
-                          ? `${surface.usRank}순위로 부름`
+                          ? `${surface.usRank}순위로 꼽음`
                           : '언급'
                         : surface.status !== 'ok'
                           ? '응답 없음'
                           : '우리 없음'
-                      : `${surface.entities.length}곳 부름`}
+                      : `${surface.entities.length}곳 언급`}
                   </span>
                 </span>
               </button>
@@ -182,7 +182,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
               ) : null}
               {trackEntity && activeSurface.mentionsUs ? (
                 <span className="rounded-sm bg-pos-soft px-2 py-1 text-[11px] font-bold text-pos-text ring-1 ring-pos-line">
-                  {entityName} {activeSurface.usRank ? `${activeSurface.usRank}번째로 부름` : '언급'}
+                  {entityName} {activeSurface.usRank ? `${activeSurface.usRank}번째로 꼽음` : '언급'}
                 </span>
               ) : trackEntity ? (
                 <span className="rounded-sm border border-line bg-fill-2 px-2 py-1 text-[11px] text-fg-soft">우리 브랜드 없음</span>
@@ -199,7 +199,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
                   {activeSurface.usRank ? (
                     <>
                       <strong className="tnum text-data">{activeSurface.usRank}번째</strong>로 <strong className="text-fg">{entityName}</strong>
-                      {josaSuffix(entityName, '을/를')} 불렀습니다
+                      {josaSuffix(entityName, '을/를')} 꼽았습니다
                     </>
                   ) : (
                     <>
@@ -214,19 +214,19 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
                   <strong className="text-fg">{activeSurfaceName}</strong>
                   {josaSuffix(activeSurfaceName, '은/는')} 이 답변에서{' '}
                   <strong className="text-fg">{entityName}</strong>
-                  {josaSuffix(entityName, '을/를')} 부르지 않았습니다.
+                  {josaSuffix(entityName, '을/를')} 언급하지 않았습니다.
                   {activeSurface.entities.length > 0 ? (
                     <>
                       {' '}대신 {alternativeNames}
                       {activeSurface.entities.length > 3 ? ` 외 ${activeSurface.entities.length - 3}곳` : ''}
-                      {josaSuffix(alternativeNames, '을/를')} 불렀습니다.
+                      {josaSuffix(alternativeNames, '을/를')} 꼽았습니다.
                     </>
                   ) : null}
                 </>
               )
             ) : (
               <>
-                이 답변에서 AI가 부른 브랜드는 모두 <strong className="tnum text-fg">{activeSurface.entities.length}곳</strong>, 인용한 페이지는{' '}
+                이 답변에서 AI가 언급한 브랜드는 모두 <strong className="tnum text-fg">{activeSurface.entities.length}곳</strong>, 인용한 페이지는{' '}
                 <strong className="tnum text-fg">{activeSurface.citations.length}개</strong>입니다.
               </>
             )}
@@ -235,7 +235,7 @@ export function AIAnswerInspector({ results, entityName, highlightEntity = true 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {/* order of brands */}
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">AI가 부른 이름 순서</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-muted">AI가 꼽은 이름 순서</p>
               {activeSurface.entities.length > 0 ? (
                 <ol className="mt-2 space-y-1">
                   {activeSurface.entities.slice(0, 8).map((entity, index) => {

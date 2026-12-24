@@ -87,7 +87,7 @@ test('redPenAiName maps the six measured surfaces and known extra models', () =>
   assert.equal(redPenAiName('serpapi/bing-copilot', 'Bing Copilot'), 'Bing Copilot');
 });
 
-test('유디치과 ② 빨간펜 — 1위로 불린 질문은 6곳 모두 동그라미, 누락 질문은 0/6 첨삭', async () => {
+test('유디치과 ② 빨간펜 — 1위로 꼽힌 질문은 6곳 모두 동그라미, 누락 질문은 0/6 첨삭', async () => {
   const note = await buildNote(UDI, { preferSeed: true });
   const brand = buildRedPenBrand(note);
 
@@ -98,7 +98,7 @@ test('유디치과 ② 빨간펜 — 1위로 불린 질문은 6곳 모두 동그
   assert.equal(brand.rivalName, '서울대학교치과병원');
   assert.equal(brand.entityUrl, entityUrlFor({ slug: note.entity.slug, name: note.entity.name }));
 
-  // ① 원본 응답 — 실제 시드 원문 6개, 모두 유디치과를 1위로 불렀다
+  // ① 원본 응답 — 실제 시드 원문 6개, 모두 유디치과를 1위로 꼽았다
   const web = sheetOf(brand.sheets, 'dental-network-brands-affordable');
   assert.equal(web.source, 'result');
   assert.equal(web.resultWeekStart, '2026-12-20');
@@ -118,7 +118,7 @@ test('유디치과 ② 빨간펜 — 1위로 불린 질문은 6곳 모두 동그
     assert.ok(line.mark);
     assert.equal(line.mark.kind, 'circle');
     assert.equal(line.mark.tone, 'pos');
-    assert.ok(line.mark.label.includes('1위로 불렀다 — 근거 있음'));
+    assert.ok(line.mark.label.includes('1위로 꼽았다 — 근거 있음'));
     assert.ok(line.citations.length >= 1);
     assert.equal(line.targetName, '유디치과');
   }
@@ -127,7 +127,7 @@ test('유디치과 ② 빨간펜 — 1위로 불린 질문은 6곳 모두 동그
   assert.ok(naverBrief && naverBrief.excerpt.includes('유디치과'));
 
   // ② 종합 첨삭 — 6곳 모두 1위 / HHI 분산 / 1위만 인용받는 사각지대
-  assert.ok(web.marks.some((m) => m.label === '6곳 모두 유디치과를 1위로 불렀다 — 근거 있음'));
+  assert.ok(web.marks.some((m) => m.label === '6곳 모두 유디치과를 1위로 꼽았다 — 근거 있음'));
   assert.ok(web.marks.some((m) => m.label.includes('HHI 532') && m.tone === 'pos'));
   assert.ok(web.marks.some((m) => m.label.includes('서울대학교치과병원만 인용받은 사각지대') && m.note.includes('goodhosrank.com')));
   assert.ok(!web.marks.some((m) => m.label.includes('HHI 경보')), 'no false concentration alert');
@@ -168,7 +168,7 @@ test('유디치과 ② 빨간펜 — 1위로 불린 질문은 6곳 모두 동그
   assert.equal(navBriefLine.topEntity, '서울대학교치과병원');
   assert.equal(navBriefLine.mark?.kind, 'strike');
   assert.equal(navBriefLine.mark?.label, '유디치과 누락 — 1위 서울대학교치과병원');
-  assert.ok(navBriefLine.mark?.note.includes('서울대학교치과병원을 1위로 불렀고 유디치과는 없다'));
+  assert.ok(navBriefLine.mark?.note.includes('서울대학교치과병원을 1위로 꼽았고 유디치과는 없다'));
   assert.equal(navBriefLine.targetName, '서울대학교치과병원');
 
   const gptLine = wisdom.lines.find((l) => l.modelId === GPT);
@@ -184,7 +184,7 @@ test('유디치과 ② 빨간펜 — 1위로 불린 질문은 6곳 모두 동그
 
   assert.ok(wisdom.draft.heading === '홈페이지 FAQ에 추가할 문장');
   assert.ok(wisdom.draft.basis.some((b) => b.includes('이번 주 응답 6곳 중 0곳')));
-  assert.ok(wisdom.draft.basis.some((b) => b.includes('우리를 부르지 않은 AI')));
+  assert.ok(wisdom.draft.basis.some((b) => b.includes('우리를 언급하지 않은 AI')));
   assert.ok(wisdom.draft.basis.some((b) => b.includes('서울대학교치과병원')));
 });
 
@@ -211,12 +211,12 @@ test('유디치과 질문 전환 — "디지털 임플란트로 유명한 치과
   assert.equal(gem?.mentions4w, 1);
   assert.equal(gem?.trials4w, 4);
   assert.equal(gem?.mark?.kind, 'check');
-  assert.ok(sheet.marks.some((m) => m.label === 'Gemini만 4주 동안 불렀다'));
+  assert.ok(sheet.marks.some((m) => m.label === 'Gemini만 4주 동안 언급했다'));
   assert.ok(sheet.marks.some((m) => m.label === '나머지 5곳은 4주 동안 누락'));
   assert.ok(sheet.draft.basis.some((b) => b.includes('이 질문은 이번 주 응답 원문이 노트에 실려 있지 않아')));
 });
 
-test('서울대학교치과병원 — 4곳만 부른 질문에서 Claude는 1위 경쟁사, 네이버 AI 브리핑은 브랜드 없이 답변', async () => {
+test('서울대학교치과병원 — 4곳만 언급한 질문에서 Claude는 1위 경쟁사, 네이버 AI 브리핑은 브랜드 없이 답변', async () => {
   const note = await buildNote(SNU, { preferSeed: true });
   const brand = buildRedPenBrand(note);
 
@@ -240,7 +240,7 @@ test('서울대학교치과병원 — 4곳만 부른 질문에서 Claude는 1위
   assert.equal(navBrief.mark?.kind, 'caret');
   assert.ok(navBrief.mark?.note.includes('브랜드명 없이 기준만 설명'));
 
-  assert.ok(sheet.marks.some((m) => m.label === '6곳 중 4곳만 불렀다 — Claude · 네이버 AI 브리핑 누락'));
+  assert.ok(sheet.marks.some((m) => m.label === '6곳 중 4곳만 언급 — Claude · 네이버 AI 브리핑 누락'));
   assert.ok(sheet.marks.some((m) => m.id === 'split' && m.label === 'AI마다 1위가 2갈래 — 진술 불일치'));
   assert.ok(sheet.marks.some((m) => m.id === 'blind' && m.label.includes('2위 유디치과만 인용받은 사각지대')));
 
@@ -251,25 +251,25 @@ test('서울대학교치과병원 — 4곳만 부른 질문에서 Claude는 1위
   assert.ok(!brand.sheets.some((s) => s.questionSlug === 'dental-clinics-trusted-ko'));
 });
 
-test('준오헤어 — 6곳 모두 불렀지만 5·7위로 불린 답변이 있다', async () => {
+test('준오헤어 — 6곳 모두 언급했지만 5·7위로 꼽힌 답변이 있다', async () => {
   const note = await buildNote(JUNO, { preferSeed: true });
   const brand = buildRedPenBrand(note);
 
   assert.equal(brand.defaultQuestionSlug, 'beauty-hair-best-general');
   const sheet = sheetOf(brand.sheets, 'beauty-hair-best-general');
   assert.equal(sheet.callerCount, 6);
-  assert.ok(sheet.marks.some((m) => m.label === '6곳 모두 불렀다 — 3곳은 1위'));
+  assert.ok(sheet.marks.some((m) => m.label === '6곳 모두 언급 — 3곳은 1위'));
 
   const gpt = sheet.lines.find((l) => l.modelId === GPT);
   assert.ok(gpt);
   assert.equal(gpt.usRank, 7);
   assert.equal(gpt.topEntity, '리안헤어');
   assert.equal(gpt.mark?.tone, 'warn');
-  assert.ok(gpt.mark?.label.includes('7위로 불렀다 — 1위 리안헤어'));
+  assert.ok(gpt.mark?.label.includes('7위로 꼽았다 — 1위 리안헤어'));
 
   const gemini = sheet.lines.find((l) => l.modelId === GEMINI);
   assert.equal(gemini?.usRank, 5);
-  assert.ok(gemini?.mark?.label.includes('5위로 불렀다'));
+  assert.ok(gemini?.mark?.label.includes('5위로 꼽았다'));
 
   // 손상모 펌 질문은 0/6 — 모두 누락
   const damaged = sheetOf(brand.sheets, 'beauty-hair-best-hair-clinic-2');
@@ -278,28 +278,28 @@ test('준오헤어 — 6곳 모두 불렀지만 5·7위로 불린 답변이 있�
   assert.ok(damaged.marks.some((m) => m.label === '6곳 모두 준오헤어 누락 — 0/6'));
 });
 
-test('컴포즈커피 — 섞인 질문(5/6)이 기본, 1위 질문은 전부 2위로 불렸다', async () => {
+test('컴포즈커피 — 섞인 질문(5/6)이 기본, 1위 질문은 전부 2위로 꼽혔다', async () => {
   const note = await buildNote(COMPOSE, { preferSeed: true });
   const brand = buildRedPenBrand(note);
 
-  // 부르는 곳과 빼먹는 곳(네이버 AI탭)이 섞인 질문이 기본
+  // 언급하는 곳과 빼먹는 곳(네이버 AI탭)이 섞인 질문이 기본
   assert.equal(brand.defaultQuestionSlug, 'cafes-transactional-general');
   const cheap = sheetOf(brand.sheets, 'cafes-transactional-general');
   assert.equal(cheap.callerCount, 5);
   assert.deepEqual(cheap.missedNames, ['네이버 AI탭']);
-  assert.ok(cheap.marks.some((m) => m.label === '6곳 중 5곳만 불렀다 — 네이버 AI탭 누락'));
+  assert.ok(cheap.marks.some((m) => m.label === '6곳 중 5곳만 언급 — 네이버 AI탭 누락'));
   const navTab = cheap.lines.find((l) => l.modelId === NAVER_TAB);
   assert.equal(navTab?.mentionsUs, false);
   assert.equal(navTab?.mark?.kind, 'strike');
   assert.ok(navTab?.mark?.label.includes('컴포즈커피 누락 — 1위 메가커피'));
 
-  // 카페 프랜차이즈 순위 질문 — 6곳 모두 2위로 불렀다
+  // 카페 프랜차이즈 순위 질문 — 6곳 모두 2위로 꼽았다
   const best = sheetOf(brand.sheets, 'cafes-best-general');
   assert.equal(best.callerCount, 6);
-  assert.ok(best.marks.some((m) => m.label === '6곳 모두 불렀다 — 2위로 불렀다'));
+  assert.ok(best.marks.some((m) => m.label === '6곳 모두 언급 — 2위로 꼽았다'));
   for (const line of best.lines) {
     assert.equal(line.usRank, 2);
-    assert.ok(line.mark?.label.startsWith('2위로 불렀다 — 1위 '));
+    assert.ok(line.mark?.label.startsWith('2위로 꼽았다 — 1위 '));
   }
 });
 

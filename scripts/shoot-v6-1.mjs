@@ -146,7 +146,7 @@ await page.waitForTimeout(350);
 let textOpen = await page.evaluate(() => document.body.innerText);
 log(
   'desktop.home.evidenceOpen',
-  textOpen.includes('취재원 30곳 분산 — HHI 532') && textOpen.includes('사각지대 5곳') && textOpen.includes('1위로 불렀다 — 근거 있음') && textOpen.includes('4주 언급률 80.8%') ? 'ok' : 'missing',
+  textOpen.includes('취재원 30곳 분산 — HHI 532') && textOpen.includes('사각지대 5곳') && textOpen.includes('1위로 꼽았다 — 근거 있음') && textOpen.includes('4주 언급률 80.8%') ? 'ok' : 'missing',
 );
 await shot(page, '08-home-evidence-desktop.png');
 await evidenceSummary.click();
@@ -156,12 +156,12 @@ await page.waitForTimeout(250);
 await page.getByRole('tab', { name: '원본', exact: true }).click();
 await page.waitForTimeout(450);
 m = await metrics(page);
-log('desktop.home.original', m.text.includes('네트워크 치과 중에서 가격 경쟁력으로') && m.text.includes('불렀다 · 1위') ? 'ok' : 'missing');
+log('desktop.home.original', m.text.includes('네트워크 치과 중에서 가격 경쟁력으로') && m.text.includes('꼽았다 · 1위') ? 'ok' : 'missing');
 const lineDetails = page.locator('main article ol details').first();
 await lineDetails.locator('summary').click();
 await page.waitForTimeout(250);
 textOpen = await page.evaluate(() => document.body.innerText);
-log('desktop.home.lineDetails', textOpen.includes('부른 브랜드') && textOpen.includes('인용') && textOpen.includes('최근 4주 언급') ? 'ok' : 'missing');
+log('desktop.home.lineDetails', textOpen.includes('언급한 브랜드') && textOpen.includes('인용') && textOpen.includes('최근 4주 언급') ? 'ok' : 'missing');
 await shot(page, '06-home-original-desktop.png');
 await lineDetails.locator('summary').click();
 m = await metrics(page);

@@ -124,8 +124,8 @@ export function QuestionHeadToHead({
     { id: 'all', label: '전체 질문', count: h2h.totalQuestions },
     { id: 'win', label: '우리가 이긴 질문', count: h2h.counts.win },
     { id: 'tie', label: '비긴 질문', count: h2h.counts.tie },
-    { id: 'rival-only', label: '1위만 불린 질문', count: h2h.counts.rivalOnly },
-    { id: 'rival-ahead', label: '1위 우세 (둘 다 불림)', count: h2h.counts.rivalAhead },
+    { id: 'rival-only', label: '1위만 언급한 질문', count: h2h.counts.rivalOnly },
+    { id: 'rival-ahead', label: '1위 우세 (둘 다 언급)', count: h2h.counts.rivalAhead },
   ];
 
   const shown = h2h.questions.filter((q) => (filter === 'all' ? true : q.verdict === filter));
@@ -147,7 +147,7 @@ export function QuestionHeadToHead({
             <span>{ourName}</span> vs {rivalLabel} — 질문별 승패
           </h2>
           <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-fg-soft">
-            같은 업종 질문마다 <strong className="text-fg">최근 4주 동안 누가 더 자주 불렸는지</strong>를 1:1로 대조합니다. 우리가 이긴 질문·비긴 질문·1위만 불린 질문을 걸러 보고,
+            같은 업종 질문마다 <strong className="text-fg">최근 4주 동안 누가 더 자주 언급됐는지</strong>를 1:1로 대조합니다. 우리가 이긴 질문·비긴 질문·1위만 언급한 질문을 걸러 보고,
             가장 먼저 뒤집을 수 있는 <strong className="text-fg">역전 후보 질문 Top 3</strong>부터 공략하세요.
           </p>
         </div>
@@ -192,7 +192,7 @@ export function QuestionHeadToHead({
               <span className="font-normal text-fg-muted">(둘 다 0회 {h2h.counts.tieZero})</span>
             </span>
             <span className="tnum inline-flex items-center gap-1.5 rounded-sm bg-neg-soft px-2.5 py-1 text-[12px] font-semibold text-neg-text ring-1 ring-neg-line">
-              1위만 불림 <strong>{h2h.counts.rivalOnly}</strong>
+              1위만 언급 <strong>{h2h.counts.rivalOnly}</strong>
             </span>
             <span className="tnum inline-flex items-center gap-1.5 rounded-sm bg-warn-soft px-2.5 py-1 text-[12px] font-semibold text-warn-text ring-1 ring-warn-line">
               1위 우세 <strong>{h2h.counts.rivalAhead}</strong>
@@ -294,7 +294,7 @@ export function QuestionHeadToHead({
           {h2h.modelTally.length > 0 ? (
             <div className="rounded-sm border border-line bg-surface/50 p-4">
               <h3 className="text-sm font-semibold text-fg">AI 서비스별 질문 승패</h3>
-              <p className="mb-2.5 mt-0.5 text-xs text-fg-soft">같은 질문에서 각 AI가 어느 브랜드를 더 자주 불렀는지 집계했습니다.</p>
+              <p className="mb-2.5 mt-0.5 text-xs text-fg-soft">같은 질문에서 각 AI가 어느 브랜드를 더 자주 언급했는지 집계했습니다.</p>
               <div className="flex flex-wrap gap-1.5">
                 {h2h.modelTally.map((m) => (
                   <span key={m.model_id} className="tnum inline-flex items-center gap-1.5 rounded-sm border border-line bg-fill-1 px-2.5 py-1 text-[11.5px]">

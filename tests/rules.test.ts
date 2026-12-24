@@ -125,13 +125,13 @@ test('mention state returns three cards: source gap, channel, question defence',
     ['source-gap', 'channel', 'question-witness'],
   );
   assert.match(cards[0].title, /커뮤니티 · 언론/);
-  assert.ok(cards[0].observation.some((line) => line.includes('서울대학교치과병원을 부른 답변')));
-  assert.ok(cards[0].observation.some((line) => line.includes('유디치과를 부른 답변')));
+  assert.ok(cards[0].observation.some((line) => line.includes('서울대학교치과병원을 언급한 답변')));
+  assert.ok(cards[0].observation.some((line) => line.includes('유디치과를 언급한 답변')));
   assert.match(cards[1].title, /blog\.naver\.com — 우리 3회 vs 1위 14회/);
-  assert.ok(cards[1].observation.some((line) => line.includes('1위 서울대학교치과병원을 부른 답변에서는 14회')));
+  assert.ok(cards[1].observation.some((line) => line.includes('1위 서울대학교치과병원을 언급한 답변에서는 14회')));
   assert.ok(cards[1].action.includes('blog.naver.com(포털·블로그)'));
-  assert.match(cards[2].title, /6곳 모두 우리를 불렀습니다/);
-  assert.ok(cards[2].observation[0].includes('유디치과를 불렀습니다'));
+  assert.match(cards[2].title, /6곳 모두 우리를 언급했습니다/);
+  assert.ok(cards[2].observation[0].includes('유디치과를 언급했습니다'));
 });
 
 test('surface gap card appears when a surface never names us', () => {
@@ -176,8 +176,8 @@ test('question witness distinguishes AIs that called us from AIs that did not', 
   const cards = buildActionCards(input);
   const witness = cards.find((c) => c.id === 'question-witness');
   assert.ok(witness);
-  assert.match(witness!.title, /부른 AI와 안 부른 AI/);
-  assert.ok(witness!.observation[0].includes('부르지 않은 AI 1곳(Claude)'));
+  assert.match(witness!.title, /언급한 AI와 언급하지 않은 AI/);
+  assert.ok(witness!.observation[0].includes('언급하지 않은 AI 1곳(Claude)'));
   assert.ok(witness!.action.includes('goodhosrank.com'));
 });
 

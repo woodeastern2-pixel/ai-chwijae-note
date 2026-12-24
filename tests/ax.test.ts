@@ -54,7 +54,7 @@ function fixtureCtx(overrides: Partial<AxContext> = {}): AxContext {
         kind: 'source-gap',
         badge: '출처 공백',
         title: '1위에게 있고 우리에겐 없는 출처 유형: 커뮤니티 · 언론',
-        observation: ['1위 서울대학교치과병원을 부른 답변은 커뮤니티 유형 출처를 6회 인용했습니다.'],
+        observation: ['1위 서울대학교치과병원을 언급한 답변은 커뮤니티 유형 출처를 6회 인용했습니다.'],
         action: '커뮤니티·언론 유형 사이트에 우리 가게 정보가 최신으로 올라가 있는지 이번 주에 확인하세요.',
         actionDetail: ['커뮤니티(카페·게시판) — 1위가 인용된 곳: 82cook.com'],
         evidence: '근거: /entities/udi/graph',

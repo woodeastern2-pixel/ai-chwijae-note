@@ -254,7 +254,7 @@ export function AXWorkbench({ ctx, initialRequest = null }: AXWorkbenchProps) {
         {gapQuestions.length > 0 ? (
           <section className="rounded-sm border border-line bg-surface/60 p-4 sm:p-5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 className="font-display text-base font-bold text-fg">질문 갭 — 아직 모든 AI가 부르지 않는 질문</h3>
+              <h3 className="font-display text-base font-bold text-fg">질문 갭 — 아직 모든 AI가 언급하지 않는 질문</h3>
               <span className="font-mono text-[11px] text-fg-muted">언급률 낮은 순</span>
             </div>
             <p className="mt-1 text-xs leading-relaxed text-fg-soft">

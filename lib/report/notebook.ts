@@ -251,12 +251,12 @@ export function buildChecklist(report: NoteReport): ChecklistItem[] {
       id: `draft:${q.slug}`,
       kind: 'draft',
       title: `초안 발행 — “${truncate(q.text, 30)}”`,
-      detail: `우리 언급률 ${pct(q.inclusionRate ?? 0, 1)}%${missed.length > 0 ? ` · 안 부른 AI: ${missed.slice(0, 4).join(', ')}${missed.length > 4 ? ` 외 ${missed.length - 4}곳` : ''}` : ''}`,
+      detail: `우리 언급률 ${pct(q.inclusionRate ?? 0, 1)}%${missed.length > 0 ? ` · 미언급 AI: ${missed.slice(0, 4).join(', ')}${missed.length > 4 ? ` 외 ${missed.length - 4}곳` : ''}` : ''}`,
       href: null,
     });
   }
 
-  // 2-1) 빨간펜 초안 — 이번 주 응답 원문이 있는 질문 중 AI가 우리를 덜 부른 질문 2개
+  // 2-1) 빨간펜 초안 — 이번 주 응답 원문이 있는 질문 중 AI가 우리를 덜 언급한 질문 2개
   const currentResults = new Map(
     report.questionResults
       .filter((r) => r.weekStart === report.weekStart && r.methodologyVersion === report.methodologyVersion)
@@ -273,7 +273,7 @@ export function buildChecklist(report: NoteReport): ChecklistItem[] {
       id: `redpen:${q.slug}`,
       kind: 'draft',
       title: `빨간펜 초안 — “${truncate(q.text, 30)}”`,
-      detail: `AI ${qr.surfaces.length}곳 중 ${called}곳이 불러줌 · 홈페이지 FAQ 문장 초안 복사·발행`,
+      detail: `AI ${qr.surfaces.length}곳 중 ${called}곳 언급 · 홈페이지 FAQ 문장 초안 복사·발행`,
       href: null,
     });
   }

@@ -165,9 +165,9 @@ function typeContextLines(ctx: AxContext, r: Resolved): string[] {
       .join(', ');
     if (ctx.rival && rivalCount > 0) {
       lines.push(
-        `- ${rivalTag(ctx)} ${josa(ctx.rival.name, '을/를')} 부른 답변은 '${typeLabel(t)}'(${typeExample(t)}) 유형 출처를 ${rivalCount}회 인용했습니다. 예: ${domains || '기록 없음'}`,
+        `- ${rivalTag(ctx)} ${josa(ctx.rival.name, '을/를')} 언급한 답변은 '${typeLabel(t)}'(${typeExample(t)}) 유형 출처를 ${rivalCount}회 인용했습니다. 예: ${domains || '기록 없음'}`,
       );
-      lines.push(`- ${josa(ctx.brand.name, '을/를')} 부른 답변에서 이 유형 출처는 ${ourCount}회였습니다.`);
+      lines.push(`- ${josa(ctx.brand.name, '을/를')} 언급한 답변에서 이 유형 출처는 ${ourCount}회였습니다.`);
     } else {
       lines.push(`- 이 업종(${ctx.category.name}) 답변은 '${typeLabel(t)}'(${typeExample(t)}) 유형 출처를 가장 많이 읽습니다. 예: ${domains || '기록 없음'}`);
     }
@@ -213,7 +213,7 @@ function blogDraft(ctx: AxContext, r: Resolved): string {
     sections.push(`- 이번 주 먼저 챙겨 볼 곳: ${r.focusDomains.join(', ')}`);
   }
   if (r.missedSurfaceNames.length > 0) {
-    sections.push(`- ${josa(r.missedSurfaceNames.join('·'), '은/는')} 아직 ${josa(ctx.brand.name, '을/를')} 부르지 않았습니다. 이 AI들이 많이 읽는 곳: ${r.missedSurfaceDomains.map((d) => d.domain).join(', ') || '기록 없음'}`);
+    sections.push(`- ${josa(r.missedSurfaceNames.join('·'), '은/는')} 아직 ${josa(ctx.brand.name, '을/를')} 언급하지 않았습니다. 이 AI들이 많이 읽는 곳: ${r.missedSurfaceDomains.map((d) => d.domain).join(', ') || '기록 없음'}`);
   }
 
   sections.push(`\n## 2. ${ctx.brand.name} 기본 정보 (발행 전 실제 값으로 채워 주세요)`);
@@ -429,7 +429,7 @@ export function buildPrompt(ctx: AxContext, target: DraftTarget): string {
   lines.push('[질문]');
   lines.push(`- 이번에 공략할 질문: "${r.primaryQuestion}"`);
   for (const q of r.otherQuestions) lines.push(`- 함께 다룰 질문: "${q}"`);
-  if (r.missedSurfaceNames.length > 0) lines.push(`- 우리를 부르지 않은 AI: ${r.missedSurfaceNames.join(', ')}`);
+  if (r.missedSurfaceNames.length > 0) lines.push(`- 우리를 언급하지 않은 AI: ${r.missedSurfaceNames.join(', ')}`);
   lines.push('');
   lines.push('[요청 산출물]');
   lines.push('1. 네이버 블로그 글: 제목 후보 3개 + 본문(1,200자 이상, 소제목 4개, FAQ 3개) + 해시태그 8개');
