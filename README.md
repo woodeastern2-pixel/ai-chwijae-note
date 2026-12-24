@@ -8,7 +8,37 @@
 
 ![AI 취재노트 v6.1 전/후 비교 — 빨간펜 한 장에 시선 집중](docs/screenshots-v6-1/00-before-after-redpen-desktop.png)
 
-> **v6.1 「빨간펜 한 장에 시선 집중」(2026-12-24)** — 대표님 피드백 “시선이 이것저것 너무 많아서 분산되잖아? 진짜 필요한것만 딱 뽑아서 볼 수 있도록 다시 디자인 해봐”에 따라, v6의 데이터·발견 엔진·`localStorage` 교정수첩·딥링크·OG·테스트 50개는 그대로 두고 첫 화면만 **3덩어리**로 덜어냈다. 아래 v6 설명은 이 차이를 알고 읽는다(현재 화면은 v6.1).
+> **v6.1 「빨간펜 한 장에 시선 집중」(2026-12-24)** — 대표님 피드백 “시선이 이것저것 너무 많아서 분산되잖아? 진짜 필요한것만 딱 뽑아서 볼 수 있도록 다시 디자인 해봐”에 따라, v6의 데이터·발견 엔진·`localStorage` 교정수첩·딥링크·OG·테스트 50개는 그대로 두고 첫 화면만 **3덩어리**로 덜어냈다. 아래 v6 설명은 이 차이를 알고 읽는다(현재 화면은 v6.2).
+>
+> **v6.2 「빨간펜 드로잉 모션」(2026-12-24)** — 대표님 피드백 “뭔가 애니메이션? 이나 동적으로 보이는 그런 효과가 있으면 좋겠어 너무 밋밋하지 않아??”에 따라, 레이아웃·문구·데이터는 그대로 두고 새 라이브러리 없이 순수 CSS keyframes + SVG `stroke-dasharray/dashoffset`만으로 빨간펜이 실제로 그어지는 모션을 넣었다.
+
+---
+
+## v6.2 「빨간펜 드로잉 모션」 — 정지 화면에 손으로 긋는 움직임
+
+| 모션 | 구현 |
+|---|---|
+| **빨간펜 실시간 드로잉** | `pen-stroke-draw`가 획(`pathLength=1`)을 `0.38~0.55s`, `cubic-bezier(0.22, 1, 0.36, 1)`로 그린다. 원문 속 이름은 1위면 **동그라미(타원)**, 언급됐지만 순위가 낮으면 **밑줄**, 누락이면 1위 경쟁사 이름에 **취소선**, 누락된 AI 답변 왼쪽에는 위→아래로 긋는 **빨간 세로선(누락 바)** |
+| **카드별 시차** | AI 답변마다 `95ms` 시차(60 → 535ms 시작) — 가장 긴 0.55s 획까지 `1085ms`로 **1.1초 안에 완료**. 오른쪽 여백 판정 메모는 펜이 다 그어질 무렵 `+0.18s`에 `opacity + translateX(6px → 0)`으로 등장 |
+| **전환 시 재실행** | 브랜드 탭·질문 드롭다운을 바꾸면 `key`가 갱신돼 드로잉이 위→아래로 처음부터 다시 그어진다 |
+| **3단 스위치 슬라이딩 인디케이터** | 빨간 인디케이터가 `원본 ↔ 빨간펜 ↔ 고친 초안` 사이를 `translateX` `0.26s`로 미끄러지고, 패널은 `0.24s` 페이드+상승(`translateY 6px → 0`). `문장 복사`를 누르면 체크 획이 그려지며 `복사됨 — 붙여넣으세요`로 바뀐다 |
+| **접근성** | `@media (prefers-reduced-motion: reduce)`에서 모든 획·메모·패널·인디케이터가 즉시 최종 상태 |
+
+![빨간펜 드로잉 데모](docs/screenshots-v6-2/redpen-motion-demo.gif)
+
+*데모 GIF (720×500 · 12fps · 7.33초 · 1.81MB): 첫 로드 → 유디치과 드로잉 → 서울대학교치과병원 전환 드로잉 → `원본` → `고친 초안` → `문장 복사` 피드백.*
+
+| 01 드로잉 도중 (320ms) | 02 완료 상태 | 03 서울대 — 취소선·누락 바 | 04 사랑니 0/6 — 누락 바 6개 |
+|---|---|---|---|
+| ![도중](docs/screenshots-v6-2/01-home-redpen-mid-draw.png) | ![완료](docs/screenshots-v6-2/02-home-redpen-settled.png) | ![서울대](docs/screenshots-v6-2/03-home-snu-redpen-settled.png) | ![사랑니](docs/screenshots-v6-2/04-home-wisdom-allmissing-settled.png) |
+
+| 05 준오헤어 — 낮은 순위 밑줄 | 06 원본 | 07 문장 복사 피드백 | 09 모바일 390×844 |
+|---|---|---|---|
+| ![준오](docs/screenshots-v6-2/05-home-juno-underline-settled.png) | ![원본](docs/screenshots-v6-2/06-home-original.png) | ![복사](docs/screenshots-v6-2/07-home-draft-copied.png) | ![모바일](docs/screenshots-v6-2/09-home-redpen-mobile.png) |
+
+추가: 03b 서울대 4주 통계 1/6 · 08 상세 `/note/{유디치과}` · 검증 로그 [docs/screenshots-v6-2/verify-log.txt](docs/screenshots-v6-2/verify-log.txt)
+
+재현: `next start -p 3123` 후 `node scripts/shoot-v6-2.mjs`. 데모 GIF: `node scripts/record-v6-2-gif.mjs`(Playwright `recordVideo`, 1024×712 webm) → `ffmpeg -ss 0.58 -t 7.32 -i … -vf "fps=12,scale=720:-2:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle"` → `docs/screenshots-v6-2/redpen-motion-demo.gif`.
 
 ---
 
@@ -338,14 +368,44 @@ lib/
   ax/context.ts · ax/drafts.ts · audit/*
 tests/                       format·rules·ax·audit·headToHead·newsroom + redpen ★ (v6 빨간펜 12)
 data/seed/                   2026-52주 주간 스냅샷 41개 응답
-docs/                        VERIFICATION.md · screenshots/ (v5 23장) · screenshots-v6/ (v6 9장) · screenshots-v6-1/ (v6.1 13장 + verify-log.txt)
+docs/                        VERIFICATION.md · screenshots/ (v5 23장) · screenshots-v6/ (v6 9장) · screenshots-v6-1/ (v6.1 13장 + verify-log.txt) · screenshots-v6-2/ (v6.2 10장 + redpen-motion-demo.gif + verify-log.txt)
 assets/fonts/                OG 서브셋 폰트 + 사용 글리프(og-chars.txt)
 scripts/prefetch-seed.ts     스냅샷 수집
 scripts/shoot-v6.mjs         ★ v6 Playwright 스크린샷 + 검증 (데스크톱 1440×1000 · 모바일 390×844)
 scripts/compose-v6.py        ★ 3단 스위치 비교 합성 이미지
 scripts/shoot-v6-1.mjs       ★ v6.1 Playwright 스크린샷 + 검증 (상단 높이·첫 동그라미 위치·details·검색 포함)
 scripts/compose-v6-1.py      ★ v6 ↔ v6.1 전/후 나란히 비교 합성 이미지
+scripts/shoot-v6-2.mjs       ★ v6.2 Playwright 검증 (드로잉 타임라인·rAF 실측·전환 재실행·슬라이딩 인디케이터·복사 피드백·reduced-motion)
+scripts/record-v6-2-gif.mjs  ★ v6.2 데모 GIF용 화면 녹화 (Playwright recordVideo)
 ```
+
+---
+
+## v6.2 검증 요약 (2026-12-24 · 로컬 프로덕션 서버 · 저장된 2026-52주 스냅샷 모드)
+
+| 항목 | 결과 |
+|---|---|
+| `npm run typecheck` | 통과 (오류 0) |
+| `npm test` | **50 / 50 통과** (기존 그대로) |
+| `npm run build` | 통과 — 라우트 전부 |
+| 빨간펜 타임라인 | 획 길이 `550ms`(동그라미) · 밑줄 `380ms` · 취소선 `420ms` · 누락 바 `500ms` · 시차 `95ms`(60,155,250,345,440,535ms) · 최장 종료 `1085ms` ≤ 1100ms · 이징 `cubic-bezier(0.22, 1, 0.36, 1)` · 메모 `+180ms` 뒤(790…1265ms) |
+| 실제 진행(rAF 샘플) | 첫 획 76ms → 완료 1065ms, 중간 상태 43프레임 포착 (`liveDuration 989ms`) |
+| 드로잉 도중 프레임(320ms) | 동그라미 일부만 그려짐(오프셋 0.05 / 0.17 / 0.51 / 1 / 1 / 1) · 메모 opacity 0 |
+| 메모 등장 모션 | noteDelay+120ms 시점 opacity 0.884 · translateX 0.70px (6px→0) |
+| 브랜드 전환(서울대) | `old 0`(패널 remount 재실행) · running 11 · 마크 `strike 1 + circle 1` · 누락 바 2 · 메모 초기 opacity 0 |
+| 질문 전환(서울대 사랑니·4주 통계) | `old 0` · running 16 · 누락 바 5 · 메모 초기 opacity 0 |
+| 유디치과 사랑니(원문 0/6) | 취소선 3 · 누락 바 6 |
+| 준오헤어(낮은 순위) | 밑줄 2 · 동그라미 2 |
+| 3단 스위치 | 인디케이터 `transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)` · 원본(0) → 고친 초안(2) 중간 슬라이드 `tx 378px`, 최종 `442.7px`(= 2×221.3) |
+| 패널 전환 | `pen-panel-in 0.24s` · 초기 opacity 0 → 1 · `translateY 6px → 0` |
+| 문장 복사 피드백 | `복사됨 — 붙여넣으세요` + 체크 획 `pen-stroke-draw 0.38s` · 클립보드 일치 · 2.3초 뒤 `문장 복사` 복귀 |
+| `prefers-reduced-motion` | 획 `animation: none`·dashoffset 0 · 메모 opacity 1 · 패널 opacity 1 · 인디케이터 transition 0s · 우리 모션 running 0 |
+| 가로 넘침 | 데스크톱 1440×1000 · 모바일 390×844 전 모드 **0** |
+| 콘솔 오류 · 실패 요청 | **0 · 0** |
+| 금지 문구·이모지 | 렌더 화면 **0건** · 소스 grep **0건** |
+| 데모 GIF | `docs/screenshots-v6-2/redpen-motion-demo.gif` · 720×500 · 12fps · 7.33초 · 1,812,911B (1.81MB) |
+
+검증 로그 원문: [`docs/screenshots-v6-2/verify-log.txt`](docs/screenshots-v6-2/verify-log.txt)
 
 ---
 

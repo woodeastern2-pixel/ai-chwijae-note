@@ -354,10 +354,23 @@
   }
 }
 
+/* 여백 판정 메모 — 펜이 다 그어질 무렵(+0.18s) 오른쪽에서 살짝 들어온다 */
 @keyframes pen-note-in {
   from {
     opacity: 0;
-    transform: translateY(3px);
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 모드 전환 패널 — 짧은 페이드 + 상승 */
+@keyframes pen-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -437,32 +450,73 @@
       repeating-linear-gradient(to bottom, transparent 0, transparent 1.9375rem, var(--ms-rule) 1.9375rem, var(--ms-rule) 2rem);
     background-size: 100% 100%, 100% 2rem;
   }
-  /* 빨간펜 획 그리기 — pathLength=1 기준 */
+  /* 빨간펜 획 그리기 — pathLength=1 기준. 획마다 --pen-dur(0.38~0.55s) · --pen-delay(ms) */
   .pen-stroke {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    animation: pen-stroke-draw 0.62s cubic-bezier(0.33, 0.9, 0.4, 1) forwards;
+    animation: pen-stroke-draw var(--pen-dur, 0.46s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
     animation-delay: var(--pen-delay, 0ms);
   }
   .pen-note {
     opacity: 0;
-    animation: pen-note-in 0.4s ease-out forwards;
+    animation: pen-note-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     animation-delay: var(--pen-delay, 0ms);
   }
-  /* 원문 속 우리 이름(또는 1위 경쟁사)을 감싸는 손그림 동그라미 */
-  .pen-circled {
+  /* 모드 전환 패널 — 페이드 + 6px 상승 */
+  .pen-panel {
+    animation: pen-panel-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* 3단 스위치 빨간 인디케이터 — 원본 ↔ 빨간펜 ↔ 고친 초안 슬라이드 */
+  .mode-indicator {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+  /* 문장 복사 직후 피드백(체크 획 + 짧은 상승) */
+  .pen-copy-feedback {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    animation: pen-panel-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  /* 원문 속 이름(또는 1위 경쟁사)을 감싸는 손그림 동그라미 · 밑줄 · 취소선 */
+  .pen-marked {
     position: relative;
     display: inline-block;
     padding: 0 0.15em;
     font-weight: 700;
     color: var(--text-primary);
   }
-  .pen-circled > svg {
+  .pen-marked > svg {
     position: absolute;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .pen-marked[data-mark="circle"] > svg {
     left: -0.45em;
     top: -0.32em;
     width: calc(100% + 0.95em);
     height: calc(100% + 0.55em);
+  }
+  .pen-marked[data-mark="underline"] > svg {
+    left: -0.12em;
+    bottom: -0.34em;
+    width: calc(100% + 0.24em);
+    height: 0.58em;
+  }
+  .pen-marked[data-mark="strike"] > svg {
+    left: -0.3em;
+    top: 50%;
+    width: calc(100% + 0.6em);
+    height: 0.7em;
+    transform: translateY(-50%);
+  }
+  /* 누락된 답변 왼쪽의 빨간 세로선(누락 바) */
+  .pen-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 4px;
     overflow: visible;
     pointer-events: none;
   }
@@ -475,6 +529,19 @@
       animation: none;
       opacity: 1;
       transform: none;
+    }
+    .pen-panel {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+    .pen-copy-feedback {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+    .mode-indicator {
+      transition: none;
     }
   }
   /* 교정 도장 — "집중 경보" 같은 짧은 판정 */

@@ -4,6 +4,38 @@
 
 > 비밀값은 모두 vault 이름 `GENRANK_API_KEY`로만 셸에 주입했으며, 이 문서·저장소·스냅샷 어디에도 키 원문이 없습니다.
 
+## v6.2 「빨간펜 드로잉 모션」 검증 — 2026-12-24
+
+대표님 요청: “뭔가 애니메이션? 이나 동적으로 보이는 그런 효과가 있으면 좋겠어 너무 밋밋하지 않아??”. 새 dependency 없이 **순수 CSS keyframes + SVG `stroke-dasharray/stroke-dashoffset`**만으로 빨간펜 드로잉(동그라미·밑줄·취소선·누락 바)·카드별 시차·전환 재실행·3단 스위치 슬라이딩 인디케이터·패널 전환·복사 피드백을 추가했다(네온·글로우·바운스·패럴랙스 없음).
+
+환경: Node.js 24.24.0, Next.js 16.5.3 (Turbopack), React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5 · 헤드리스 Chromium 140 (Playwright 1.55) · `next start -p 3123`, `GENRANK_API_KEY` 없이 저장된 2026-52주 스냅샷 모드 · 실행 스크립트 `scripts/shoot-v6-2.mjs` · 데모 녹화 `scripts/record-v6-2-gif.mjs` · 결과 원문 `docs/screenshots-v6-2/verify-log.txt`
+
+| 항목 | 결과 |
+|---|---|
+| `npm run typecheck` | 통과 (오류 0) |
+| `npm test` | **50 / 50 통과** (기존 그대로) |
+| `npm run build` | 통과 — `/`, `/api/search`, `/api/audit`, `/api/compare`, `/note/[id]`, `/industry/[key]`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, `/icon.svg`, `/_not-found` |
+| 빨간펜 타임라인 | 동그라미 `550ms` · 밑줄 `380ms` · 취소선 `420ms` · 누락 바 `500ms` · 시차 `95ms`(60,155,250,345,440,535ms) · 최장 종료 `1085ms` ≤ 1100ms · 이징 `cubic-bezier(0.22, 1, 0.36, 1)` · 메모 `+180ms` 뒤(790…1265ms) |
+| 실제 진행(rAF 샘플) | 첫 획 `76ms` → 완료 `1065ms`, 중간 상태 43프레임 포착 (`liveDuration 989ms`) |
+| 드로잉 도중 프레임(320ms) | 동그라미 일부만 그려짐(오프셋 0.05 / 0.17 / 0.51 / 1 / 1 / 1) · 메모 opacity 0 |
+| 메모 등장 모션 | noteDelay+120ms 시점 opacity 0.884 · translateX 0.70px (6px→0) |
+| 브랜드 전환(서울대학교치과병원) | 패널 remount(`old 0`) · running 11 · 마크 `strike 1 + circle 1` · 누락 바 2 · 메모 초기 opacity 0 |
+| 질문 전환(서울대 사랑니·4주 통계) | `old 0` · running 16 · 누락 바 5 · 메모 초기 opacity 0 · `4주 통계 · AI 6곳 중 1곳 언급` |
+| 유디치과 사랑니(원문 0/6) | 취소선 3 · 누락 바 6 · `AI 6곳 중 0곳 언급 · 전부 누락` |
+| 준오헤어(낮은 순위 언급) | 밑줄 2 · 동그라미 2 |
+| 3단 스위치 | 인디케이터 `transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)` · 원본(0) → 고친 초안(2) 중간 슬라이드 `tx 378px`, 최종 `442.7px`(= 2×221.3) · 배경 `rgb(184, 50, 39)` |
+| 패널 전환 | `pen-panel-in 0.24s` · 초기 opacity 0 → 1 · `translateY 6px → 0` |
+| 문장 복사 피드백 | `복사됨 — 붙여넣으세요` + 체크 획 `pen-stroke-draw 0.38s` · 클립보드 일치 · 2.3초 뒤 `문장 복사` 복귀 |
+| `prefers-reduced-motion` | 획 `animation: none`·dashoffset 0 · 메모 opacity 1 · 패널 opacity 1 · 인디케이터 transition 0s · 우리 모션 running 0 |
+| 상세 `/note/{유디치과}?demo=1` | 빨간펜 첨삭기 안에서도 동그라미 6개 드로잉 재실행 · 넘침 0 |
+| 가로 넘침 | 데스크톱 1440×1000 · 모바일 390×844 전 모드 **0** |
+| 콘솔 오류 · 페이지 오류 · 실패 요청 | **0 · 0 · 0** |
+| 금지 문구·이모지 | 렌더 화면 **0건** · 소스(`app/ components/ lib/`) grep **0건** |
+| 데모 GIF | `docs/screenshots-v6-2/redpen-motion-demo.gif` · 720×500 · 12fps · 7.33초 · 1,812,911B (1.81MB) |
+| 스크린샷 | `docs/screenshots-v6-2/` 10장 (`01-home-redpen-mid-draw.png` 드로잉 도중 · `02-home-redpen-settled.png` 완료 상태 포함) + `verify-log.txt` |
+
+---
+
 ## v6.1 「빨간펜 한 장에 시선 집중」 미니멀 리디자인 검증 — 2026-12-24
 
 대표님 피드백: “아직 부족해. 사람이 볼 때 시선이 이것저것 너무 많아서 분산되잖아? 진짜 필요한것만 딱 뽑아서 볼 수 있도록 다시 디자인 해봐. 너무 난잡해”. v6의 데이터 정확성·발견 엔진·`localStorage` 교정수첩·딥링크·OG 이미지·테스트 50개·금지 문구 0건은 그대로 보존하고, 첫 화면의 7층을 **3덩어리**로 덜어냈다.

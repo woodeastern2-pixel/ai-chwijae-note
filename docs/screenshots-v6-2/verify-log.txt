@@ -1,0 +1,94 @@
+desktop.home.http: 200
+motion.marks: [{"kind":"circle","delay":60,"dur":550,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-stroke-draw","hasSvg":true},{"kind":"circle","delay":155,"dur":550,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-stroke-draw","hasSvg":true},{"kind":"circle","delay":250,"dur":550,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-stroke-draw","hasSvg":true},{"kind":"circle","delay":345,"dur":550,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-stroke-draw","hasSvg":true},{"kind":"circle","delay":440,"dur":550,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-stroke-draw","hasSvg":true},{"kind":"circle","delay":535,"dur":550,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-stroke-draw","hasSvg":true}]
+motion.bars: []
+motion.notes: [{"delay":790,"dur":340,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-note-in"},{"delay":885,"dur":340,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-note-in"},{"delay":980,"dur":340,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-note-in"},{"delay":1075,"dur":340,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-note-in"},{"delay":1170,"dur":340,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-note-in"},{"delay":1265,"dur":340,"ease":"cubic-bezier(0.22, 1, 0.36, 1)","name":"pen-note-in"}]
+motion.stagger95ms: ok — 60,155,250,345,440,535
+motion.durationRange: ok — 550ms
+motion.allDrawUnder1100ms: ok — 1085ms
+motion.easing: ok — cubic-bezier(0.22, 1, 0.36, 1)
+motion.noteAfterDraw180ms: ok — 790,885,980,1075,1170,1265
+motion.mid320: [{"kind":"circle","off":0.05},{"kind":"circle","off":0.17},{"kind":"circle","off":0.51},{"kind":"circle","off":1},{"kind":"circle","off":1},{"kind":"circle","off":1}]
+motion.midFramePartial: ok — some strokes mid-draw, later ones pending
+motion.midFrameNotesHidden: ok — 0,0,0,0,0,0
+shot: 01-home-redpen-mid-draw.png
+motion.noteMid: {"opacity":0.883859,"transform":"matrix(1, 0, 0, 1, 0.696845, 0)"}
+motion.noteSlideFromRight: ok — opacity 0.883859, tx 0.696845
+motion.liveSamples: 105 samples, midStates 43, first [1,1,1,1,1,1], firstSeen 76ms, finished 1065ms, liveDuration 989ms
+motion.liveProgressed: ok — midStates 43
+motion.liveFinishedUnder1100ms: ok — 989ms from first painted stroke
+desktop.home.h1: ok — 6/6 · 합리적인 가격의 네트워크 치과 브랜드는?
+desktop.home.defaultRedpen: ok
+desktop.home.modes: ok
+desktop.home.circleMarks: ok — {"circle":6}
+desktop.home.barsNoneWhenAllMentioned: ok — bars 0
+desktop.home.noteText: ok — 
+desktop.home.overflow: ok — 0
+desktop.home.forbidden: ok — 
+shot: 02-home-redpen-settled.png
+brand.switch.immediate: {"running":11,"oldLeft":0,"marks":["strike","circle"],"counts":{"strike":1,"circle":1},"bars":2,"notesHidden":true,"panelAnim":"pen-panel-in","panelDur":"0.24s"}
+brand.switch.remountRerun: ok — old 0, running 11
+brand.switch.marksKinds: ok — {"strike":1,"circle":1}
+brand.switch.missingBars: ok — bars 2 (Claude strike + 네이버 AI 브리핑 caret)
+brand.switch.notesResetHidden: ok — notes opacity 0 at start of rerun
+shot: 03-home-snu-redpen-settled.png
+brand.switch.content: ok — 
+brand.switch.overflow: ok — 0
+question.switch.snuStats.immediate: {"oldLeft":0,"running":16,"bars":5,"marks":0,"notes":[0,0,0,0,0,0]}
+question.switch.remountRerun: ok — old 0, running 16
+question.switch.statsMissingBars: ok — bars 5, marks 0
+question.switch.notesResetHidden: ok — notes opacity 0 at start of rerun
+question.switch.statsContent: ok — 
+question.switch.overflow: ok — 0
+shot: 03b-home-snu-stats-bars-settled.png
+wisdom.udd.marks: {"strike":3} bars 6
+wisdom.udd.strikeAndBars: ok — {"strike":3} bars 6
+wisdom.udd.content: ok — 
+wisdom.udd.overflow: ok — 0
+shot: 04-home-wisdom-allmissing-settled.png
+underline.brand: {"circle":2,"underline":2}
+underline.marks: ok — {"circle":2,"underline":2}
+shot: 05-home-juno-underline-settled.png
+mode.indicator: {"transitionProperty":"transform","transitionDuration":"0.26s","transitionEase":"cubic-bezier(0.22, 1, 0.36, 1)","bg":"rgb(184, 50, 39)","transform":"matrix(1, 0, 0, 1, 221.328, 0)","width":221,"listInner":670}
+mode.indicatorCss: ok — transform 0.26s cubic-bezier(0.22, 1, 0.36, 1)
+mode.indicatorRed: ok — rgb(184, 50, 39)
+mode.switch.original.early: {"anims":["CSSTransition:transform"],"transform":"matrix(1, 0, 0, 1, 221.328, 0)","panelAnim":"pen-panel-in","panelDur":"0.24s","panelOpacity":0,"panelTransform":"matrix(1, 0, 0, 1, 0, 6)"}
+mode.indicatorTransitions: ok — CSSTransition:transform
+mode.panelAnim: ok — pen-panel-in 0.24s
+mode.panelFadeFromBelow: ok — opacity 0
+mode.indicatorAtOriginal: ok — matrix(1, 0, 0, 1, 0, 0)
+mode.originalContent: ok — marks 0
+mode.original.overflow: ok — 0
+shot: 06-home-original.png
+mode.switch.draft.mid: {"tx":342.898,"width":221,"listWidth":670,"panelAnim":"pen-panel-in","panelOpacity":0.804759}
+mode.indicatorMidSlide: ok — tx 342.898 / target ~442
+mode.switch.draft.final: {"tx":442.656,"width":221.328125}
+mode.indicatorAtDraft: ok — tx 442.656 vs 442.65625
+mode.draftContent: ok — 
+mode.draft.overflow: ok — 0
+copy.feedback: {"text":"복사됨 — 붙여넣으세요","hasCheckSvg":true,"pathAnim":"pen-stroke-draw","pathDur":"0.38s","feedbackAnim":"pen-panel-in"}
+copy.feedbackText: ok — 복사됨 — 붙여넣으세요
+copy.checkMarkDraws: ok — pen-stroke-draw 0.38s
+copy.clipboard: ok — Q. 합리적인 가격의 네트워크 치과 브랜드는?
+A. 유디치과는 대한민국의 대형 치과 네트워
+shot: 07-home-draft-copied.png
+copy.feedbackResets: ok — 문장 복사
+mode.backToRedpenRerun: ok — {"running":12,"marks":6,"panelAnim":"pen-panel-in"}
+note.redpenMotion: ok — {"marks":6,"running":12}
+note.overflow: ok — 0
+shot: 08-note-redpen-settled.png
+desktop.consoleErrors: 0
+mobile.home.marks: ok — {"circle":6}
+mobile.home.overflow: ok — 0
+mobile.home.forbidden: ok — 
+shot: 09-home-redpen-mobile.png
+mobile.draft.overflow: ok — 0
+mobile.original.overflow: ok — 0
+reducedMotion: {"strokesNone":true,"notesVisible":true,"panelVisible":true,"indicatorNoTransition":true,"running":2,"runningNames":["CSSTransition:background-color:inline-flex items-center gap-1 rounded-s","CSSTransition:color:inline-flex items-center gap-1 rounded-s"]}
+reduced.strokesInstant: ok — 
+reduced.notesVisible: ok — 
+reduced.panelVisible: ok — 
+reduced.indicatorNoTransition: ok — 
+reduced.ourAnimationsNone: ok — CSSTransition:background-color:inline-flex items-center gap-1 rounded-s | CSSTransition:color:inline-flex items-center gap-1 rounded-s
+console.errors: 0
+request.failures: 0
+hardFails: 0

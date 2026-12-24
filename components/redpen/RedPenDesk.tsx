@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { DraftText, PenCircleOverlay, PenIcon } from '@/components/redpen/PenMarks';
+import { DraftText, PenIcon, PenMissingBar, PenTextMark, type PenTextMarkKind } from '@/components/redpen/PenMarks';
 import {
   NOTEBOOK_KEY,
   NOTEBOOK_SYNC_EVENT,
@@ -38,6 +38,18 @@ const MEMO_BORDER: Record<PenTone, string> = {
   data: 'border-data-line',
 };
 
+/**
+ * v6.2 빨간펜 드로잉 타임라인(ms).
+ * 카드(AI 답변)마다 95ms 시차 → 6곳 모두 60 + 5×95 = 535ms 에 시작하고,
+ * 가장 긴 0.55s 획까지 더해도 1.085s 로 1.1초 안에 끝난다.
+ */
+const PEN_BASE_MS = 60;
+const PEN_STAGGER_MS = 95;
+const NOTE_AFTER_DRAW_MS = 180;
+const MARK_DRAW_MS: Record<PenTextMarkKind, number> = { circle: 550, underline: 380, strike: 420 };
+const BAR_DRAW_MS = 500;
+const FALLBACK_DRAW_MS = 380; // 통계 줄 등 원문 획 없이 메모 아이콘만 그어질 때
+
 function Chevron() {
   return (
     <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 shrink-0 transition-transform duration-200 group-open:rotate-180">
@@ -59,14 +71,30 @@ interface RedPenDeskProps {
 }
 
 function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boolean; index: number }) {
-  const delay = 160 + index * 110;
-  const hit = redpen && line.excerpt && line.targetName ? splitExcerpt(line.excerpt, [line.targetName]) : null;
+  // 카드별 위→아래 시차(95ms). 마지막 카드도 1.1초 안에 획이 끝난다.
+  const delay = PEN_BASE_MS + Math.min(index, 6) * PEN_STAGGER_MS;
   const statsOnly = line.status === 'stats' || line.status === 'none';
   const rate = line.trials4w > 0 ? Math.round((line.mentions4w / line.trials4w) * 100) : 0;
   const mark = line.mark;
+  const missed = redpen && mark !== null && mark.tone === 'neg';
+
+  // 원문 위에 긋는 빨간펜: 1위로 꼽혔으면 동그라미 · 언급됐지만 순위가 낮으면 밑줄 · 누락이면 1위 경쟁사 이름에 취소선
+  const textMark: PenTextMarkKind | null =
+    redpen && line.excerpt && line.targetName && !statsOnly
+      ? line.mentionsUs
+        ? line.usRank === 1 || line.usRank === null
+          ? 'circle'
+          : 'underline'
+        : 'strike'
+      : null;
+  const hit = textMark && line.targetName ? splitExcerpt(line.excerpt, [line.targetName]) : null;
+  const drawMs = Math.max(textMark ? MARK_DRAW_MS[textMark] : 0, missed ? BAR_DRAW_MS : 0, FALLBACK_DRAW_MS);
+  // 오른쪽 여백 판정 메모는 펜이 다 그어질 무렵(+0.18s) 등장한다.
+  const noteDelay = delay + drawMs + NOTE_AFTER_DRAW_MS;
 
   return (
-    <li className="px-4 py-5 sm:px-6 sm:py-6">
+    <li className="relative px-4 py-5 sm:px-6 sm:py-6">
+      {missed ? <PenMissingBar delay={delay} /> : null}
       <div className="grid gap-x-6 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_12.5rem]">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
@@ -79,12 +107,15 @@ function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boo
           {!statsOnly ? (
             line.excerpt ? (
               <p className="mt-3 break-keep text-[15px] leading-[1.85] text-fg-soft">
-                {hit ? (
+                {hit && textMark ? (
                   <>
                     {hit.before}
-                    <span className="pen-circled">
+                    <span
+                      className={`pen-marked${textMark === 'circle' ? ' pen-circled' : ''}`}
+                      data-mark={textMark}
+                    >
                       {hit.hit}
-                      <PenCircleOverlay delay={delay} />
+                      <PenTextMark kind={textMark} delay={delay} />
                     </span>
                     {hit.after}
                   </>
@@ -113,10 +144,10 @@ function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boo
           redpen ? (
             <aside
               className={`pen-note border-l-2 pl-3.5 sm:mt-0 ${MEMO_BORDER[mark.tone]}`}
-              style={{ '--pen-delay': `${delay}ms` } as CSSProperties}
+              style={{ '--pen-delay': `${noteDelay}ms` } as CSSProperties}
             >
               <div className="flex items-start gap-2">
-                <PenIcon kind={mark.kind} delay={delay} size={18} />
+                <PenIcon kind={mark.kind} delay={noteDelay + 40} size={18} />
                 <p className="break-keep font-display text-[13.5px] font-bold leading-snug text-fg">{mark.label}</p>
               </div>
             </aside>
@@ -218,7 +249,25 @@ function SheetBody({ sheet, mode, onCopy, onSave, copied, saved, brandId, showDe
             aria-label="초안 문장 복사"
             className="rounded-sm bg-fg px-4 py-2 text-[13.5px] font-semibold text-canvas transition-colors hover:bg-accent-strong"
           >
-            {copied ? '복사됨 — 붙여넣으세요' : '문장 복사'}
+            {copied ? (
+              <span className="pen-copy-feedback">
+                <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none">
+                  <path
+                    className="pen-stroke"
+                    pathLength={1}
+                    style={{ '--pen-delay': '0ms', '--pen-dur': '0.38s' } as CSSProperties}
+                    d="M2.6 8.4 L6.4 12.2 L13.4 4.2"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                복사됨 — 붙여넣으세요
+              </span>
+            ) : (
+              '문장 복사'
+            )}
           </button>
           <button
             type="button"
@@ -476,8 +525,17 @@ export function RedPenDesk({
               “{sheet.questionText}”
             </Heading>
 
-            {/* 심플한 3단 스위치 — 한 단어 */}
-            <div role="tablist" aria-label="첨삭 단계" className="mt-3 grid grid-cols-3 gap-1 border border-line-strong bg-surface-2 p-0.5">
+            {/* 심플한 3단 스위치 — 빨간 인디케이터가 원본 ↔ 빨간펜 ↔ 고친 초안 사이를 미끄러진다 */}
+            <div
+              role="tablist"
+              aria-label="첨삭 단계"
+              className="relative mt-3 grid grid-cols-3 border border-line-strong bg-surface-2 p-0.5"
+            >
+              <span
+                aria-hidden="true"
+                className="mode-indicator pointer-events-none absolute bottom-0.5 left-0.5 top-0.5 w-[calc((100%-0.25rem)/3)] bg-accent"
+                style={{ transform: `translateX(${Math.max(0, MODES.findIndex((m) => m.id === mode)) * 100}%)` }}
+              />
               {MODES.map((m) => {
                 const active = mode === m.id;
                 return (
@@ -487,12 +545,8 @@ export function RedPenDesk({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setMode(m.id)}
-                    className={`py-1.5 text-[13px] font-bold leading-none transition-colors sm:text-[13.5px] ${
-                      active
-                        ? m.id === 'redpen'
-                          ? 'bg-accent text-canvas'
-                          : 'bg-fg text-canvas'
-                        : 'text-fg-soft hover:bg-canvas hover:text-fg'
+                    className={`relative z-10 py-1.5 text-[13px] font-bold leading-none transition-colors duration-200 sm:text-[13.5px] ${
+                      active ? 'text-canvas' : 'text-fg-soft hover:text-fg'
                     }`}
                   >
                     {m.label}
@@ -534,7 +588,7 @@ export function RedPenDesk({
             </details>
           </div>
 
-          <div key={`${brand.id}|${sheet.questionSlug}|${mode}`}>
+          <div key={`${brand.id}|${sheet.questionSlug}|${mode}`} className="pen-panel">
             <SheetBody
               sheet={sheet}
               mode={mode}
