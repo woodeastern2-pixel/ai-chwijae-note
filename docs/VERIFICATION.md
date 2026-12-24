@@ -4,6 +4,38 @@
 
 > 비밀값은 모두 vault 이름 `GENRANK_API_KEY`로만 셸에 주입했으며, 이 문서·저장소·스냅샷 어디에도 키 원문이 없습니다.
 
+## v7.0 「70점대 돌파 전면 업그레이드」 검증 — 2026-12-24
+
+대표님 지시: “그럼 70점대 이상 받도록 다시 수정해. 자체 평가로도 맥스가 68점이면 문제가 커”. 1차 예선 감점표 8항목을 기준으로 다섯 가지를 넣었다: ① 고친 초안 실시간 빨간펜 재첨삭(X→O) ② 파생 지표 3종(요약 줄 1줄 칩 + 펼침 시각 카드) ③ `.ics` 리마인더·리포트 `.md`·공유 URL·수첩 지난 열람 배지 ④ 교정지 안 슬림 `/api/audit` 진입점 ⑤ 브랜드별 동적 `og:image`(`/api/og`)·`JSON-LD`.
+
+환경: Node.js 24.24.0, Next.js 16.5.3 (Turbopack), React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5 · 헤드리스 Chromium 140 (Playwright 1.55) · `next start -p 3123`, `GENRANK_API_KEY` 없이 저장된 2026-52주 스냅샷 모드 · 실행 스크립트 `scripts/shoot-v7.mjs` · `scripts/verify-v7-errors.mjs` · 결과 원문 `docs/screenshots-v7/verify-log.txt`, `docs/screenshots-v7/verify-errors-log.txt` · 자체 재채점 `docs/SELF_AUDIT_V7.md`
+
+| 항목 | 결과 |
+|---|---|
+| `npm run typecheck` | 통과 (오류 0) |
+| `npm test` | **67 / 67 통과** — 기존 50 + v7 신규 17 (`derived`·`draftcheck`·`ics`(리포트 .md 포함)·`v7`) |
+| `npm run build` | 통과 — `/`, `/api/search`, `/api/audit`, `/api/compare`, `/api/og`, `/note/[id]`, `/industry/[key]`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml` |
+| 동적 OG `/api/og` | 유디치과 200 `image/png` 63,904B · 서울대 71,481B · 미지 브랜드 폴백 71,920B · 모두 1200×630 · 한글 글리프 정상(KS X 1001 서브셋 1.48MB 런타임 로드) · 증빙 `07-og-brand-udi.png` |
+| 홈 기본 OG | `/opengraph-image` 200 `image/png` 75,305B · `<meta property="og:image">` 절대 URL 확인 |
+| JSON-LD | `script[type="application/ld+json"]` 1개 — `@graph` `WebApplication` + `SoftwareApplication` (`app/layout.tsx:49`) |
+| 공유 URL | `/?brand=유디치과&q=health-dental-best-wisdom-tooth` → 해당 질문 교정지(`사랑니 발치 잘하는 치과 추천해 줘`)·질문 선택 일치·동적 `og:image`·넘침 0 |
+| `?tab=audit` | `/note/{id}?demo=1&tab=audit` 현장검증 탭 바로 열림 · 교정지 슬림 진단의 `전체 진단 열기` → 탭 전환(`note.openAuditFromSheet: true`) |
+| 초안 충족도 X→O | 유디치과 기본 질문: 자동 초안 `2/5`(브랜드명·네트워크) → `합리적인`·`goodhosrank.com`·대괄호 4개 채움 → `초안 충족도: 2/5 → 5/5` · 동그라미 체크 획 10개 · 자리표시자 0개 |
+| 수첩 배지 | 첫 방문 `수첩 첫 기록 저장됨 · 2위 · 언급 32/104회 · 충족도 2/5` → 새로고침 후 `지난 열람과 같음 · 충족도 5/5` → 본문을 줄이면 `수첩 지난 열람 대비 · 충족도 5/5→2/5` → 다시 채우면 `같음` |
+| 파생 지표 | 칩 `일관성 100 · 출처 쟁탈 5곳 · 주간 변동 없음(2위)` · 카드: 일관성 100/100(식 공개) · 출처 쟁탈 `goodhosrank.com 10회` 등 TOP 3 + `서울대학교치과병원 GenRank 원문 ↗` · 주간 `지난주와 같은 2위 · 4주 평균 2.25위` + 스파크라인 + `4주 포함률 30.8%(4주 합산)` |
+| 교정지 안 URL 진단 | `https://example.com` 실시간 실측 `9점 · D` → `보강 후 63점 (+54)` · 통과 2 · 누락 16 · 누락 3건 요약 · `04-url-audit-redpen.png` |
+| 내보내기 | 공유 URL 클립보드 일치(`?brand=유디치과&q=dental-network-brands-affordable`) · `.md` 3,284자(초안 충족도 5/5·편집 본문 포함) · `.ics` 963자 `DTSTART:20261226T150000Z` · `RRULE:FREQ=WEEKLY` · `SUMMARY:AI 취재노트 새 발행호 확인 — 유디치과` |
+| 오류 4상태 (mock 업서버) | 키 없음 `MISSING_KEY` + 스냅샷 폴백 · 429 `RATE_LIMITED` + `약 12초 뒤` + 검색 폴백 · 타임아웃(9.0초) `TIMEOUT` · 검색 결과 없음 “찾지 못했습니다” + 업종 지도 링크 — `hardFails 0`, 콘솔 오류 0 · 증빙 `08`~`11` |
+| 모바일 390×844 | 빨간펜(동그라미 6·메모 6) · 고친 초안 · 원본 모두 가로 넘침 0 · 파생 칩 표시 · 금지 문구·이모지 0 · `05-mobile.png` |
+| `prefers-reduced-motion` | 획 즉시 완성(dashoffset 0)·메모 opacity 1 |
+| 콘솔 오류 · 실패 요청 | **0 · 0** |
+| 금지 문구·직역투·이모지 | 렌더 0건 · `app/ components/ lib/` grep 0건 · README 0건 |
+| 비밀값 | `GENRANK_API_KEY` 클라이언트 번들(`.next/static`) grep 0건 · mock 검증은 더미 키 `mock-key-for-local-test` 사용 |
+| 스크린샷 | `docs/screenshots-v7/` 필수 6장(`01`~`06`) + before/after 원본(`02b`·`02c`) + OG 3장(`07`) + 오류 4장(`08`~`11`) + `demo-report.md`·`demo-reminder.ics` + 로그 2개 |
+| 자체 재채점 | v4 35.8 → **v7 중심 추정 72.5 / 80** (보수 67.7 ~ 낙관 76.8) — `docs/SELF_AUDIT_V7.md` |
+
+---
+
 ## v6.3 「빨간펜 손맛 리파인」 검증 — 2026-12-24
 
 대표님 피드백: “좀 더 잘 고쳐봐 어색한데?”. v6.2 데모 GIF(`docs/screenshots-v6-2/redpen-motion-demo.gif`)에서 16프레임을 추출해 눈으로 확인한 뒤 아래를 고쳤다(새 dependency 없음).

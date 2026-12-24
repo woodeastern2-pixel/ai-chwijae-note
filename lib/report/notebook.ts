@@ -54,6 +54,21 @@ export interface BrandNotebook {
   checklist: NotebookItem[];
   visits: number;
   openedWeeks: string[];
+  /** v7 — 질문별 「고친 초안」 마지막 기록(충족도·본문·그때의 순위/언급). 다시 열었을 때 변동 배지에 쓴다. */
+  drafts?: Record<string, DraftProgressEntry>;
+}
+
+/** v7 — 질문별 고친 초안 마지막 기록 (localStorage 전용) */
+export interface DraftProgressEntry {
+  matched: number;
+  total: number;
+  /** 사용자가 마지막으로 보던 고친 초안 본문 */
+  text: string;
+  /** 그때의 스냅샷 값 — 다시 열었을 때 변동을 비교한다 */
+  rank: number | null;
+  mentions4w: number;
+  trials4w: number;
+  at: string;
 }
 
 export interface NotebookState {
@@ -93,6 +108,7 @@ export function parseNotebook(raw: string | null): NotebookState {
         checklist: Array.isArray(b.checklist) ? (b.checklist as NotebookItem[]) : [],
         visits: typeof b.visits === 'number' ? b.visits : 0,
         openedWeeks: Array.isArray(b.openedWeeks) ? b.openedWeeks : [],
+        drafts: parseDrafts(b.drafts),
       };
     }
     return { version: NOTEBOOK_VERSION, brands };
@@ -103,6 +119,89 @@ export function parseNotebook(raw: string | null): NotebookState {
 
 export function serializeNotebook(state: NotebookState): string {
   return JSON.stringify(state);
+}
+
+function parseDrafts(raw: unknown): Record<string, DraftProgressEntry> {
+  const out: Record<string, DraftProgressEntry> = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [slug, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!value || typeof value !== 'object') continue;
+    const v = value as Partial<DraftProgressEntry>;
+    if (typeof v.matched !== 'number' || typeof v.total !== 'number' || typeof v.at !== 'string') continue;
+    out[slug] = {
+      matched: v.matched,
+      total: v.total,
+      text: typeof v.text === 'string' ? v.text : '',
+      rank: typeof v.rank === 'number' ? v.rank : null,
+      mentions4w: typeof v.mentions4w === 'number' ? v.mentions4w : 0,
+      trials4w: typeof v.trials4w === 'number' ? v.trials4w : 0,
+      at: v.at,
+    };
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------------ */
+/* v7 — 내 취재수첩 지난 스냅샷 비교 (고친 초안 충족도·언급 수·순위)       */
+/* ------------------------------------------------------------------ */
+
+export interface SaveDraftProgressInput {
+  brandId: string;
+  brandSlug: string;
+  brandName: string;
+  snapshot: BrandSnapshot;
+  questionSlug: string;
+  matched: number;
+  total: number;
+  text: string;
+  now?: Date;
+}
+
+export interface SaveDraftProgressResult {
+  state: NotebookState;
+  /** 같은 질문의 직전 기록 — 없으면 첫 기록(null) */
+  previous: DraftProgressEntry | null;
+  current: DraftProgressEntry;
+}
+
+/** 고친 초안의 충족도·본문·그때의 순위/언급을 브랜드 수첩에 기록한다. */
+export function saveDraftProgress(state: NotebookState, input: SaveDraftProgressInput): SaveDraftProgressResult {
+  const now = input.now ?? new Date();
+  const existing = state.brands[input.brandId] ?? null;
+  const previous = existing?.drafts?.[input.questionSlug] ?? null;
+  const current: DraftProgressEntry = {
+    matched: input.matched,
+    total: input.total,
+    text: input.text,
+    rank: input.snapshot.rank,
+    mentions4w: input.snapshot.mentions4w,
+    trials4w: input.snapshot.trials4w,
+    at: now.toISOString(),
+  };
+  const drafts = { ...(existing?.drafts ?? {}), [input.questionSlug]: current };
+  const notebook: BrandNotebook = existing
+    ? { ...existing, drafts }
+    : {
+        id: input.brandId,
+        slug: input.brandSlug,
+        name: input.brandName,
+        lastOpenedAt: now.toISOString(),
+        snapshot: input.snapshot,
+        previousSnapshot: null,
+        checklist: [],
+        visits: 0,
+        openedWeeks: input.snapshot.weekStart ? [input.snapshot.weekStart] : [],
+        drafts,
+      };
+  return {
+    state: { version: NOTEBOOK_VERSION, brands: { ...state.brands, [input.brandId]: notebook } },
+    previous,
+    current,
+  };
+}
+
+export function getDraftProgress(state: NotebookState, brandId: string, questionSlug: string): DraftProgressEntry | null {
+  return state.brands[brandId]?.drafts?.[questionSlug] ?? null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -367,6 +466,7 @@ export function recordVisit(state: NotebookState, input: RecordVisitInput): Reco
     checklist: fresh,
     visits: (existing?.visits ?? 0) + 1,
     openedWeeks: Array.from(new Set([...(existing?.openedWeeks ?? []), input.snapshot.weekStart])),
+    drafts: existing?.drafts ?? {},
   };
   return {
     state: { version: NOTEBOOK_VERSION, brands: { ...state.brands, [input.id]: notebook } },
@@ -422,6 +522,7 @@ export function saveChecklistItem(state: NotebookState, input: SaveChecklistItem
         checklist,
         visits: 0,
         openedWeeks: snapshot.weekStart ? [snapshot.weekStart] : [],
+        drafts: {},
       };
   return { version: NOTEBOOK_VERSION, brands: { ...state.brands, [input.brandId]: notebook } };
 }

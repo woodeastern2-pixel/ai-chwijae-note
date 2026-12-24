@@ -45,6 +45,49 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/** JSON-LD 구조화 데이터 — v7: WebApplication + SoftwareApplication */
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      '@id': `${SITE_URL}/#webapp`,
+      name: 'AI 취재노트',
+      alternateName: 'AI 답변 빨간펜 첨삭기',
+      url: `${SITE_URL}/`,
+      description: SITE_DESCRIPTION,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      inLanguage: 'ko',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+      creator: { '@type': 'Person', name: '한정환' },
+      about: { '@type': 'Organization', name: 'GenRank.com', url: 'https://www.genrank.com/ko-kr' },
+      sameAs: ['https://github.com/woodeastern2-pixel/ai-chwijae-note'],
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${SITE_URL}/#software`,
+      name: 'AI 취재노트 — AI 답변 빨간펜 첨삭기',
+      url: `${SITE_URL}/`,
+      description: SITE_DESCRIPTION,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      inLanguage: 'ko',
+      softwareVersion: '7.0',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+      featureList: [
+        'AI 6곳 실제 응답 원문 빨간펜 첨삭',
+        '고친 초안 실시간 빨간펜 재첨삭(X→O)',
+        'AI 일관성 지수·출처 쟁탈전·주간 변화폭 파생 지표',
+        '실시간 URL AI 가독성 진단(/api/audit)',
+        '주간 캘린더 리마인더(.ics)·교정 리포트(.md)·공유 URL',
+      ],
+    },
+  ],
+};
+
 /** Applies the stored / system theme before first paint so there is no flash (FOUC). */
 const THEME_INIT_SCRIPT = `(function(){try{var k='ai-chwijae-note-theme';var t=localStorage.getItem(k);if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}var r=document.documentElement;r.setAttribute('data-theme',t);r.style.colorScheme=t;var m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++){m[i].setAttribute('content',t==='dark'?'#141311':'#f7f4ee');}}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
 
@@ -52,6 +95,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
+        <script
+          type="application/ld+json"
+          // JSON.stringify 결과만 넣는다 — 사용자 입력은 들어가지 않는다.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

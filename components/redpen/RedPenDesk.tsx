@@ -1,15 +1,22 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { DraftText, PenIcon, PenMissingBar, PenTextMark, type PenTextMarkKind } from '@/components/redpen/PenMarks';
+import { DraftText, PenCircleCheck, PenIcon, PenMissingBar, PenTextMark, type PenTextMarkKind } from '@/components/redpen/PenMarks';
+import { DerivedCards, DerivedChips } from '@/components/redpen/DerivedMetrics';
+import { InlineAuditSlim } from '@/components/redpen/InlineAuditSlim';
+import { SheetActions } from '@/components/redpen/SheetActions';
 import {
   NOTEBOOK_KEY,
   NOTEBOOK_SYNC_EVENT,
+  getDraftProgress,
   parseNotebook,
   saveChecklistItem,
+  saveDraftProgress,
   serializeNotebook,
+  type DraftProgressEntry,
 } from '@/lib/report/notebook';
+import { evaluateDraft, type DraftEvaluation } from '@/lib/report/draftCheck';
 import {
   redpenChecklistItem,
   redpenItemId,
@@ -71,6 +78,50 @@ interface RedPenDeskProps {
   initialBrandId?: string;
   initialQuestionSlug?: string;
   initialMode?: Mode;
+  /** 저장된 주간 스냅샷으로 연 화면인지 (교정지 안 현장검증 링크에 demo=1 전달) */
+  demo?: boolean;
+  /** note 변형: 교정지 안 슬림 진단에서 '전체 진단 열기'를 누르면 상세 페이지의 현장검증 탭으로 전환 */
+  onOpenAudit?: () => void;
+}
+
+function NotebookBadge({
+  hydrated,
+  previous,
+  current,
+}: {
+  hydrated: boolean;
+  previous: DraftProgressEntry | null;
+  current: { rank: number | null; mentions4w: number; trials4w: number; matched: number; total: number };
+}) {
+  if (!hydrated) return null;
+  const base = 'inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 font-mono text-[10px] leading-none';
+  const rankText = current.rank !== null ? `${current.rank}위` : '순위 밖';
+  if (!previous) {
+    return (
+      <span data-notebook-badge="first" className={`${base} border-data-line bg-data-soft text-data-text`}>
+        수첩 첫 기록 저장됨 · {rankText} · 언급 {formatNumber(current.mentions4w)}/{formatNumber(current.trials4w)}회 · 충족도 {current.matched}/{current.total}
+      </span>
+    );
+  }
+  const rankDelta = previous.rank !== null && current.rank !== null ? previous.rank - current.rank : null;
+  const mentionDelta = current.mentions4w - previous.mentions4w;
+  const matchedDelta = current.matched - previous.matched;
+  const changed = (rankDelta !== null && rankDelta !== 0) || mentionDelta !== 0 || matchedDelta !== 0;
+  if (!changed) {
+    return (
+      <span data-notebook-badge="same" className={`${base} border-line bg-fill-1 text-fg-muted`}>
+        수첩 지난 열람과 같음 · {rankText} · 언급 {formatNumber(current.mentions4w)}회 · 충족도 {current.matched}/{current.total}
+      </span>
+    );
+  }
+  return (
+    <span data-notebook-badge="changed" className={`${base} border-accent-line bg-accent-soft text-accent`}>
+      수첩 지난 열람 대비
+      {rankDelta !== null && rankDelta !== 0 ? ` · 순위 ${previous.rank}→${current.rank} ${rankDelta > 0 ? `▲${rankDelta}` : `▼${Math.abs(rankDelta)}`}` : null}
+      {mentionDelta !== 0 ? ` · 언급 ${formatNumber(previous.mentions4w)}→${formatNumber(current.mentions4w)}` : null}
+      {matchedDelta !== 0 ? ` · 충족도 ${previous.matched}/${previous.total}→${current.matched}/${current.total}` : null}
+    </span>
+  );
 }
 
 function LineRow({ line, redpen, index, revealDelay }: {
@@ -237,7 +288,20 @@ function LineRow({ line, redpen, index, revealDelay }: {
   );
 }
 
-function SheetBody({ sheet, mode, onCopy, onSave, copied, saved, brandId, showDeskLink }: {
+function SheetBody({
+  sheet,
+  mode,
+  onCopy,
+  onSave,
+  copied,
+  saved,
+  brandId,
+  showDeskLink,
+  draftText,
+  onDraftChange,
+  evaluation,
+  autoEvaluation,
+}: {
   sheet: RedPenSheet;
   mode: Mode;
   onCopy: () => void;
@@ -246,6 +310,10 @@ function SheetBody({ sheet, mode, onCopy, onSave, copied, saved, brandId, showDe
   saved: boolean;
   brandId: string;
   showDeskLink: boolean;
+  draftText: string;
+  onDraftChange: (text: string) => void;
+  evaluation: DraftEvaluation;
+  autoEvaluation: DraftEvaluation;
 }) {
   const redpen = mode === 'redpen';
   const listRef = useRef<HTMLOListElement>(null);
@@ -293,12 +361,80 @@ function SheetBody({ sheet, mode, onCopy, onSave, copied, saved, brandId, showDe
   if (mode === 'draft') {
     return (
       <div className="border-t border-line px-4 py-5 sm:px-6 sm:py-6">
-        <div className="border border-line-strong bg-canvas p-4 sm:p-5">
-          <p className="break-keep font-display text-[16px] font-bold leading-snug text-fg sm:text-[17px]">Q. {sheet.draft.q}</p>
-          <p className="mt-2.5 break-keep text-[14.5px] leading-[1.9] text-fg-soft">
-            A. <DraftText text={sheet.draft.a} />
+        {/* 상단 — 실시간 초안 충족도 카운터 */}
+        <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+          <p data-draft-score className="break-keep font-mono text-[12px] text-fg-soft">
+            초안 충족도:{' '}
+            <span className="tnum">{autoEvaluation.matched}/{autoEvaluation.total}</span>
+            <span aria-hidden="true"> → </span>
+            <strong className="tnum font-display text-[17px] font-black leading-none text-accent">
+              {evaluation.matched}/{evaluation.total}
+            </strong>
+          </p>
+          <p className="font-mono text-[10.5px] text-fg-muted">
+            자동 초안 {autoEvaluation.matched}/{autoEvaluation.total} → 지금 고친 초안 {evaluation.matched}/{evaluation.total}
           </p>
         </div>
+        <p className="mt-1 break-keep text-[11px] leading-relaxed text-fg-muted">{evaluation.basisNote}</p>
+
+        <div className="mt-2.5 border border-line-strong bg-canvas p-4 sm:p-5">
+          <p className="break-keep font-display text-[16px] font-bold leading-snug text-fg sm:text-[17px]">Q. {sheet.questionText}</p>
+          <label htmlFor={`rp-draft-${brandId}`} className="sr-only">
+            고친 초안 편집
+          </label>
+          <textarea
+            id={`rp-draft-${brandId}`}
+            data-draft-editor
+            aria-label="고친 초안 편집"
+            spellCheck={false}
+            value={draftText}
+            onChange={(event) => onDraftChange(event.target.value)}
+            className="mt-2.5 min-h-[128px] w-full resize-y rounded-sm border border-line bg-surface px-3 py-2.5 text-[14.5px] leading-[1.9] text-fg outline-none transition-colors focus:border-accent"
+          />
+        </div>
+
+        <ul data-draft-checklist className="mt-3 divide-y divide-line/70 border border-line bg-canvas">
+          {evaluation.items.map((item, i) => (
+            <li
+              key={item.id}
+              data-criterion={item.id}
+              data-matched={item.matched ? 'true' : 'false'}
+              className="flex items-start gap-2.5 px-3 py-2"
+            >
+              <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center">
+                {item.matched ? (
+                  <PenCircleCheck key={`o-${item.id}`} delay={i * 70} size={20} tilt={PEN_TILTS[i % PEN_TILTS.length] * 1.4} />
+                ) : (
+                  <PenIcon key={`x-${item.id}`} kind="cross" delay={i * 50} size={18} />
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="flex flex-wrap items-baseline gap-x-2 text-[12.5px] leading-snug">
+                  <span className="font-semibold text-fg">{item.label}</span>
+                  <span
+                    className={`break-all font-mono text-[11px] ${
+                      item.matched
+                        ? 'text-fg-soft'
+                        : 'text-neg-text line-through decoration-[var(--pen-ink)] decoration-2'
+                    }`}
+                  >
+                    {item.alternatives.length > 1 ? item.alternatives.join(' · ') : item.target}
+                  </span>
+                  <span className="sr-only">{item.matched ? '충족' : '미충족'}</span>
+                </p>
+                <p className="mt-0.5 break-keep text-[11px] leading-snug text-fg-muted">{item.hint}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {evaluation.placeholders.length > 0 ? (
+          <p className="mt-1.5 break-all font-mono text-[10.5px] text-fg-muted">
+            남은 자리표시자: {evaluation.placeholders.join(' ')}
+          </p>
+        ) : (
+          <p className="mt-1.5 font-mono text-[10.5px] text-pos-text">자리표시자 0개 — 실제 정보로 모두 채웠습니다.</p>
+        )}
+
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -428,6 +564,8 @@ export function RedPenDesk({
   initialBrandId,
   initialQuestionSlug,
   initialMode,
+  demo = false,
+  onOpenAudit,
 }: RedPenDeskProps) {
   const [brandId, setBrandId] = useState<string>(() => {
     if (initialBrandId && brands.some((b) => b.id === initialBrandId)) return initialBrandId;
@@ -451,6 +589,63 @@ export function RedPenDesk({
 
   const sheet =
     brand?.sheets.find((s) => s.questionSlug === questionByBrand[brand.id]) ?? brand?.sheets[0] ?? null;
+
+  /* ---------- v7: 고친 초안 실시간 재첨삭 + 수첩 지난 열람 비교 ---------- */
+  const sheetKey = brand && sheet ? `${brand.id}|${sheet.questionSlug}` : '';
+  const [draftByKey, setDraftByKey] = useState<Record<string, string>>({});
+  const [hydratedKey, setHydratedKey] = useState<string | null>(null);
+  const [previousRecord, setPreviousRecord] = useState<DraftProgressEntry | null>(null);
+
+  const draftText = sheet ? (draftByKey[sheetKey] ?? sheet.draft.a) : '';
+  const autoEvaluation = useMemo(
+    () => (sheet ? evaluateDraft(sheet.draft.a, sheet.criteria, sheet.questionText) : null),
+    [sheet],
+  );
+  const evaluation = useMemo(
+    () => (sheet ? evaluateDraft(draftText, sheet.criteria, sheet.questionText) : null),
+    [sheet, draftText],
+  );
+
+  // 질문/브랜드가 바뀌면: 그 질문의 수첩 마지막 기록을 읽어 '지난 열람' 기준으로 잡고, 저장해 둔 고친 초안 본문을 복원한다.
+  useEffect(() => {
+    if (!brand || !sheet) return;
+    let state = parseNotebook(null);
+    try {
+      state = parseNotebook(window.localStorage.getItem(NOTEBOOK_KEY));
+    } catch {
+      state = parseNotebook(null);
+    }
+    const prev = getDraftProgress(state, brand.id, sheet.questionSlug);
+    setPreviousRecord(prev);
+    if (prev?.text) {
+      setDraftByKey((map) => ({ ...map, [sheetKey]: prev.text }));
+    }
+    setHydratedKey(sheetKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheetKey]);
+
+  // 고친 초안·충족도가 바뀔 때마다 마지막 기록을 수첩(localStorage)에 남긴다 — 다음에 열면 변동 배지로 보인다.
+  useEffect(() => {
+    if (!brand || !sheet || !evaluation || hydratedKey !== sheetKey) return;
+    try {
+      const state = parseNotebook(window.localStorage.getItem(NOTEBOOK_KEY));
+      const next = saveDraftProgress(state, {
+        brandId: brand.id,
+        brandSlug: brand.slug,
+        brandName: brand.name,
+        snapshot: brand.snapshot,
+        questionSlug: sheet.questionSlug,
+        matched: evaluation.matched,
+        total: evaluation.total,
+        text: draftText,
+      });
+      window.localStorage.setItem(NOTEBOOK_KEY, serializeNotebook(next.state));
+      window.dispatchEvent(new Event(NOTEBOOK_SYNC_EVENT));
+    } catch {
+      // private mode / storage disabled — 이 화면 안에서는 그대로 동작한다.
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sheetKey, hydratedKey, evaluation?.matched, evaluation?.total, draftText]);
 
   // 모드가 바뀔 때: 클릭 순간의 높이를 잡아 둔 뒤 새 패널 높이로 부드럽게 늘리고 줄인다.
   const panelKey = `${brand?.id ?? ''}|${sheet?.questionSlug ?? ''}|${mode}`;
@@ -506,7 +701,7 @@ export function RedPenDesk({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [itemKey]);
 
-  if (!brand || !sheet) {
+  if (!brand || !sheet || !evaluation || !autoEvaluation) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <p className="text-sm text-fg-soft">빨간펜 첨삭할 응답 데이터가 아직 없습니다. 다른 브랜드를 검색해 보세요.</p>
@@ -517,10 +712,17 @@ export function RedPenDesk({
   const gap = brand.rivalScore !== null && brand.score !== null ? Number((brand.rivalScore - brand.score).toFixed(1)) : null;
   const Heading = variant === 'home' ? 'h1' : 'h2';
   const summary = redpenSummary(sheet);
+  const hydrated = hydratedKey === sheetKey;
+  const auditQuestions = brand.sheets.map((s) => ({
+    slug: s.questionSlug,
+    text: s.questionText,
+    inclusionRate: s.inclusionRate,
+    rankScore: null,
+  }));
 
   async function handleCopy() {
     if (!sheet) return;
-    const text = sheet.draft.copyText;
+    const text = mode === 'draft' ? `Q. ${sheet.questionText}\nA. ${draftText}` : sheet.draft.copyText;
     let ok = false;
     try {
       await navigator.clipboard.writeText(text);
@@ -550,7 +752,7 @@ export function RedPenDesk({
   }
 
   function handleSave() {
-    if (!sheet || !brand) return;
+    if (!sheet || !brand || !evaluation) return;
     try {
       const state = parseNotebook(window.localStorage.getItem(NOTEBOOK_KEY));
       const next = saveChecklistItem(state, {
@@ -558,7 +760,7 @@ export function RedPenDesk({
         brandSlug: brand.slug,
         brandName: brand.name,
         snapshot: brand.snapshot,
-        item: redpenChecklistItem(sheet),
+        item: redpenChecklistItem(sheet, { matched: evaluation.matched, total: evaluation.total }),
       });
       window.localStorage.setItem(NOTEBOOK_KEY, serializeNotebook(next));
       window.dispatchEvent(new Event(NOTEBOOK_SYNC_EVENT));
@@ -664,34 +866,53 @@ export function RedPenDesk({
             </div>
           </header>
 
-          {/* 한 줄 요약 딱 1개 + 접힌 근거(첨삭 마크·HHI·사각지대·브랜드 순위) */}
+          {/* 한 줄 요약 + 파생 지표 칩 + 수첩 배지 · 접힌 근거(파생 카드·첨삭 마크·HHI·사각지대·브랜드 순위) */}
           <div className="mt-3 border-t border-line px-4 py-2.5 sm:px-6">
             <details className="group">
-              <summary className="flex items-center justify-between gap-3">
-                <span className="min-w-0 break-keep text-[13px] font-medium leading-snug text-fg-soft">{summary}</span>
+              <summary data-sheet-summary className="flex items-start justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="block break-keep text-[13px] font-medium leading-snug text-fg-soft">{summary}</span>
+                  <span className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                    <DerivedChips derived={sheet.derived} />
+                    <NotebookBadge
+                      hydrated={hydrated}
+                      previous={previousRecord}
+                      current={{
+                        rank: brand.snapshot.rank,
+                        mentions4w: brand.snapshot.mentions4w,
+                        trials4w: brand.snapshot.trials4w,
+                        matched: evaluation.matched,
+                        total: evaluation.total,
+                      }}
+                    />
+                  </span>
+                </span>
                 <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] uppercase tracking-[0.1em] text-fg-muted transition-colors group-hover:text-fg">
                   근거 더 보기
                   <Chevron />
                 </span>
               </summary>
-              <div className="mt-2.5 space-y-2 border-l-2 border-line pl-3.5">
-                {sheet.marks.map((m, i) => (
-                  <div key={m.id} className="flex items-start gap-2">
-                    <PenIcon kind={m.kind} delay={i * 80} size={16} />
-                    <p className="break-keep text-[12.5px] leading-relaxed text-fg-soft">
-                      <strong className="font-semibold text-fg">{m.label}</strong> — {m.note}
-                    </p>
-                  </div>
-                ))}
-                <p className="tnum break-keep font-mono text-[11px] leading-relaxed text-fg-muted">
-                  4주 언급률 {(sheet.inclusionRate * 100).toFixed(1)}% · {brand.name} {brand.categoryName}{' '}
-                  {brand.rank !== null ? `${brand.rank}위` : '순위 밖'}
-                  {brand.totalBrands ? ` / ${formatNumber(brand.totalBrands)}곳` : ''}
-                  {brand.score !== null ? ` · ${formatScore(brand.score)}점` : ''}
-                  {brand.rivalName && gap !== null
-                    ? ` · ${brand.rivalRank === 1 ? '1위' : `${brand.rivalRank}위`} ${brand.rivalName}와 ${formatScore(Math.abs(gap))}점 차`
-                    : ''}
-                </p>
+              <div className="mt-2.5 space-y-3 border-l-2 border-line pl-3.5">
+                <DerivedCards derived={sheet.derived} brandName={brand.name} rivalName={brand.rivalName} />
+                <div className="space-y-2">
+                  {sheet.marks.map((m, i) => (
+                    <div key={m.id} className="flex items-start gap-2">
+                      <PenIcon kind={m.kind} delay={i * 80} size={16} />
+                      <p className="break-keep text-[12.5px] leading-relaxed text-fg-soft">
+                        <strong className="font-semibold text-fg">{m.label}</strong> — {m.note}
+                      </p>
+                    </div>
+                  ))}
+                  <p className="tnum break-keep font-mono text-[11px] leading-relaxed text-fg-muted">
+                    4주 언급률 {(sheet.inclusionRate * 100).toFixed(1)}% · {brand.name} {brand.categoryName}{' '}
+                    {brand.rank !== null ? `${brand.rank}위` : '순위 밖'}
+                    {brand.totalBrands ? ` / ${formatNumber(brand.totalBrands)}곳` : ''}
+                    {brand.score !== null ? ` · ${formatScore(brand.score)}점` : ''}
+                    {brand.rivalName && gap !== null
+                      ? ` · ${brand.rivalRank === 1 ? '1위' : `${brand.rivalRank}위`} ${brand.rivalName}와 ${formatScore(Math.abs(gap))}점 차`
+                      : ''}
+                  </p>
+                </div>
               </div>
             </details>
           </div>
@@ -707,43 +928,64 @@ export function RedPenDesk({
                 saved={saved}
                 brandId={brand.id}
                 showDeskLink={variant === 'home'}
+                draftText={draftText}
+                onDraftChange={(text) => setDraftByKey((map) => ({ ...map, [sheetKey]: text }))}
+                evaluation={evaluation}
+                autoEvaluation={autoEvaluation}
               />
             </div>
           </div>
 
-          <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line bg-surface-2/50 px-4 py-2 font-mono text-[11px] text-fg-muted sm:px-6">
-            <span>
-              출처: GenRank.com · {weekLabel(sheet.resultWeekStart ?? weekStart)} ({dotDate(sheet.resultWeekStart ?? weekStart)}) · Methodology {methodologyVersion}
-              {nextEdition ? ` · 다음 에디션 ${dotDate(nextEdition.effective_from)} · v${nextEdition.version}` : ''} · 관찰=API 응답 사실, 초안=가설
-            </span>
-            <span className="flex items-center gap-3">
-              <a
-                href={sheet.links.question}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
-              >
-                GenRank 원문 ↗
-              </a>
-              <a
-                href={brand.entityUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline decoration-line underline-offset-4 hover:text-fg"
-              >
-                브랜드 페이지 ↗
-              </a>
-              {brand.categoryUrl ? (
+          {/* v7 — 교정지 안 슬림 현장검증 진입점: /api/audit 실시간 URL 진단 */}
+          <InlineAuditSlim
+            brandId={brand.id}
+            brandName={brand.name}
+            categoryName={brand.categoryName}
+            website={brand.website}
+            questions={auditQuestions}
+            demo={demo}
+            onOpenFull={onOpenAudit}
+          />
+
+          <footer className="border-t border-line bg-surface-2/50 px-4 py-2 font-mono text-[11px] text-fg-muted sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+              <span>
+                출처: GenRank.com · {weekLabel(sheet.resultWeekStart ?? weekStart)} ({dotDate(sheet.resultWeekStart ?? weekStart)}) · Methodology {methodologyVersion}
+                {nextEdition ? ` · 다음 에디션 ${dotDate(nextEdition.effective_from)} · v${nextEdition.version}` : ''} · 관찰=API 응답 사실, 초안=가설
+              </span>
+              <span className="flex items-center gap-3">
                 <a
-                  href={brand.categoryUrl}
+                  href={sheet.links.question}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hidden underline decoration-line underline-offset-4 hover:text-fg sm:inline"
+                  className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent"
                 >
-                  업종 원문 ↗
+                  GenRank 원문 ↗
                 </a>
-              ) : null}
-            </span>
+                <a
+                  href={brand.entityUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline decoration-line underline-offset-4 hover:text-fg"
+                >
+                  브랜드 페이지 ↗
+                </a>
+                {brand.categoryUrl ? (
+                  <a
+                    href={brand.categoryUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hidden underline decoration-line underline-offset-4 hover:text-fg sm:inline"
+                  >
+                    업종 원문 ↗
+                  </a>
+                ) : null}
+              </span>
+            </div>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line/60 pt-1">
+              <SheetActions brand={brand} sheet={sheet} draftText={draftText} evaluation={evaluation} />
+              <span className="text-[10.5px] text-fg-muted">공유 URL — 주소창의 ?brand=…&amp;q=… 로 같은 교정지를 다시 엽니다</span>
+            </div>
           </footer>
         </article>
       </div>

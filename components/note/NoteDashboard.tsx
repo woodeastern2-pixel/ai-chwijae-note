@@ -123,11 +123,12 @@ function Panel({
   );
 }
 
-export function NoteDashboard({ report, demo }: { report: NoteReport; demo: boolean }) {
-  const [tab, setTab] = useState<TabId>('redpen');
+export function NoteDashboard({ report, demo, initialTab }: { report: NoteReport; demo: boolean; initialTab?: string }) {
+  const startTab: TabId = TABS.some((t) => t.id === initialTab) ? (initialTab as TabId) : 'redpen';
+  const [tab, setTab] = useState<TabId>(startTab);
   const [axRequest, setAxRequest] = useState<{ target: DraftTarget; nonce: number } | null>(null);
   const [auditFocus, setAuditFocus] = useState<string | null>(null);
-  const [auditVisited, setAuditVisited] = useState(false);
+  const [auditVisited, setAuditVisited] = useState(startTab === 'audit');
 
   // "현장검증" 탭은 한 번 열면 탭을 오가도 진단 결과를 유지한다(숨김 처리만).
   useEffect(() => {
@@ -362,6 +363,11 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
               methodologyVersion={methodologyVersion}
               nextEdition={report.methodology?.next ?? null}
               variant="note"
+              demo={demo}
+              onOpenAudit={() => {
+                setAuditVisited(true);
+                setTab('audit');
+              }}
             />
             <Disclaimer />
           </div>

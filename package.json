@@ -1,8 +1,8 @@
 {
   "name": "ai-chwijae-note",
-  "version": "0.1.0",
+  "version": "7.0.0",
   "private": true,
-  "description": "AI 취재노트 — AI 6인의 편집국 데스크. GenRank.com 지수 기반 교차취재로 단독 보도·진술 불일치·취재원 집중 경보를 찾아내는 주간 탐사보도 (GenRank.com 공모전 2027 개발 트랙)",
+  "description": "AI 취재노트 — AI 답변 빨간펜 첨삭기. GenRank.com 지수·실제 응답 원문에 빨간펜을 대어 고친 초안·실시간 재첨삭·교정 리포트까지 돕는 교정지 (GenRank.com 공모전 2027 개발 트랙)",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

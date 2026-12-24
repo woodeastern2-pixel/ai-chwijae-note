@@ -1,0 +1,30 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//AI Chwijae Note//Weekly Reminder v7//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:ai-chwijae-note-42b4fe17-bb5f-47cf-b74a-ddcb6737f80f-dental-network-br
+ ands-affordable-weekly@ai-chwijae-note.amplify.app
+DTSTAMP:20261224T073829Z
+DTSTART:20261226T150000Z
+DTEND:20261226T153000Z
+RRULE:FREQ=WEEKLY
+SUMMARY:AI 취재노트 새 발행호 확인 — 유디치과
+DESCRIPTION:측정 질문: 합리적인 가격의 네트워크 치과 브
+ 랜드는?\n교정지 바로 열기: http://localhost:3123/?brand=42b4fe17
+ -bb5f-47cf-b74a-ddcb6737f80f&q=dental-network-brands-affordable\nGenRank.c
+ om 질문 원문: https://www.genrank.com/ko-kr/q/dental-network-brands-af
+ fordable\nGenRank.com 한국어 지수는 매주 일요일 00:00 KST에 
+ 새 에디션으로 갱신됩니다.
+URL:http://localhost:3123/?brand=42b4fe17-bb5f-47cf-b74a-ddcb6737f80f&q=de
+ ntal-network-brands-affordable
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:유디치과 새 발행호 확인 30분 전
+END:VALARM
+END:VEVENT
+END:VCALENDAR

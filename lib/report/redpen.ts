@@ -1,5 +1,14 @@
 import type { NoteQuestionResultView, NoteQuestionView, NoteReport } from './buildNote';
 import { buildNewsroom, mergeQuestionViews, type NewsroomReport } from './newsroom';
+import {
+  computeConsistency,
+  computeSourceBattle,
+  computeWeeklyChange,
+  type ConsistencyIndex,
+  type SourceBattle,
+  type WeeklyChange,
+} from './derived';
+import { buildDraftCriteria, type DraftCriterion } from './draftCheck';
 import { SURFACE_GLYPH, shortSurfaceLabel } from '../genrank/labels';
 import { categoryUrl, entityUrlFor, questionUrl } from '../genrank/links';
 import { formatNumber, josa, truncate, weekLabel } from './format';
@@ -82,6 +91,15 @@ export interface RedPenDraft {
   caution: string;
 }
 
+export interface RedPenDerived {
+  /** AI 일관성 지수(0~100) — 6곳의 판정 분포 엔트로피로 계산 */
+  consistency: ConsistencyIndex;
+  /** 출처 쟁탈전 — 1위(경쟁사)만 인용받고 우리 답변에는 없는 도메인 TOP 3 */
+  sourceBattle: SourceBattle;
+  /** 주간 변화폭 — 4주 순위 추이의 직전 주 대비 변화 + 4주 평균 대비 */
+  weekly: WeeklyChange;
+}
+
 export interface RedPenSheet {
   questionSlug: string;
   questionText: string;
@@ -101,6 +119,10 @@ export interface RedPenSheet {
   links: { question: string; entity: string; category: string | null };
   /** 질문 칩에 붙는 짧은 라벨 (예: "6/6") */
   chipLabel: string;
+  /** v7 — GenRank.com 응답 밖의 새 계산 3종 */
+  derived: RedPenDerived;
+  /** v7 — 고친 초안 실시간 빨간펜 재첨삭 기준(전부 실제 데이터에서 추출) */
+  criteria: DraftCriterion[];
 }
 
 export interface RedPenBrand {
@@ -120,6 +142,10 @@ export interface RedPenBrand {
   snapshot: BrandSnapshot;
   entityUrl: string;
   categoryUrl: string | null;
+  /** 브랜드 공식 홈페이지 — 교정지 안 현장검증(URL 진단) 기본값 */
+  website: string | null;
+  /** 1위(또는 비교 대상) 경쟁사의 GenRank.com 브랜드 페이지 — 출처 쟁탈전 딥링크 */
+  rivalEntityUrl: string | null;
   sheets: RedPenSheet[];
   /** 브랜드 전체 질문 수 (칩에는 앞의 몇 개만) */
   questionTotal: number;
@@ -734,6 +760,31 @@ function buildDraft(
 /* 시트 빌더                                                           */
 /* ------------------------------------------------------------------ */
 
+function buildDerived(report: NoteReport, newsroom: NewsroomReport, info: BrandInfo, lines: RedPenSurfaceLine[]): RedPenDerived {
+  const consistency = computeConsistency(
+    lines.map((l) => ({ aiName: l.aiName, status: l.status, mentionsUs: l.mentionsUs, usRank: l.usRank })),
+  );
+  const rivalUrl = report.rival ? entityUrlFor({ slug: report.rival.slug, name: report.rival.name }) : null;
+  const sourceBattle = computeSourceBattle(
+    newsroom.concentration.blindSpots,
+    { name: info.rivalName, entityUrl: rivalUrl, tag: info.rivalTag },
+    info.categoryUrl,
+  );
+  const weekly = computeWeeklyChange(report.trend, report.scoreSummary, report.windowFrom, report.windowTo);
+  return { consistency, sourceBattle, weekly };
+}
+
+function buildCriteria(report: NoteReport, newsroom: NewsroomReport, info: BrandInfo, questionText: string): DraftCriterion[] {
+  void report;
+  return buildDraftCriteria({
+    brandName: info.name,
+    questionText,
+    blindSpots: newsroom.concentration.blindSpots,
+    rivalName: info.rivalName,
+    rivalTag: info.rivalTag,
+  });
+}
+
 function buildResultSheet(
   report: NoteReport,
   newsroom: NewsroomReport,
@@ -765,6 +816,8 @@ function buildResultSheet(
     draft,
     links: { question: questionUrl(q.slug), entity: info.entityUrl, category: info.categoryUrl },
     chipLabel: `${called.length}/${lines.length}`,
+    derived: buildDerived(report, newsroom, info, lines),
+    criteria: buildCriteria(report, newsroom, info, q.text),
   };
 }
 
@@ -800,6 +853,8 @@ function buildStatsSheet(
     draft,
     links: { question: questionUrl(q.slug), entity: info.entityUrl, category: info.categoryUrl },
     chipLabel: `${called.length}/${lines.length}`,
+    derived: buildDerived(report, newsroom, info, lines),
+    criteria: buildCriteria(report, newsroom, info, q.text),
   };
 }
 
@@ -892,6 +947,8 @@ export function buildRedPenBrand(report: NoteReport, options: BuildRedPenOptions
     snapshot: snapshotFromReport(report),
     entityUrl: info.entityUrl,
     categoryUrl: info.categoryUrl,
+    website: report.entity.website ?? null,
+    rivalEntityUrl: report.rival ? entityUrlFor({ slug: report.rival.slug, name: report.rival.name }) : null,
     sheets,
     questionTotal,
     defaultQuestionSlug: pickDefaultQuestion(sheets),
@@ -907,12 +964,13 @@ export function redpenItemId(slug: string): string {
   return `redpen:${slug}`;
 }
 
-export function redpenChecklistItem(sheet: RedPenSheet): ChecklistItem {
+export function redpenChecklistItem(sheet: RedPenSheet, draftScore?: { matched: number; total: number }): ChecklistItem {
+  const scoreText = draftScore ? ` · 초안 충족도 ${draftScore.matched}/${draftScore.total}` : '';
   return {
     id: redpenItemId(sheet.questionSlug),
     kind: 'draft',
     title: `빨간펜 초안 — “${truncate(sheet.questionText, 30)}”`,
-    detail: `AI ${sheet.lines.length}곳 중 ${sheet.callerCount}곳 언급 · 홈페이지 FAQ 문장 초안 복사·발행`,
+    detail: `AI ${sheet.lines.length}곳 중 ${sheet.callerCount}곳 언급${scoreText} · 홈페이지 FAQ 문장 초안 복사·발행`,
     href: null,
   };
 }

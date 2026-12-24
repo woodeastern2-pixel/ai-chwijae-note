@@ -1,0 +1,33 @@
+mock.listen: 127.0.0.1:4010
+servers.up: ok — http://127.0.0.1:3124, http://127.0.0.1:3126
+missingKey.search: {"mode":"error","code":"MISSING_KEY","message":"서버에 GenRank.com API 키가 설정되지 않아 실시간 검색을 할 수 없습니다. 아래 추천 브랜드는 저장된 스냅샷으로 "}
+missingKey.searchApi: ok — MISSING_KEY
+missingKey.searchFallback: {"mode":"fallback","entities":["유디치과(fallback)"]}
+missingKey.searchDemoFallback: ok — fallback
+missingKey.noteScreen: ok — 오류 화면 + 재시도 버튼 + 홈 링크
+missingKey.homeStillWorksFromSnapshot: ok — 스냅샷 폴백으로 홈 정상
+shot: 08-error-missing-key.png
+rate429.search: {"mode":"fallback","code":"RATE_LIMITED","message":"GenRank.com API 분당 한도에 걸렸습니다. 잠시 뒤 다시 입력해 주세요.","fallback":["유디치과"]}
+rate429.searchApi: ok — GenRank.com API 분당 한도에 걸렸습니다. 잠시 뒤 다시 입력해 주세요.
+rate429.compare: {"ok":false,"code":"RATE_LIMITED","message":"GenRank.com API 분당 한도를 잠시 넘었습니다. 조금 뒤 다시 선택해 주세요."}
+rate429.compareApi: ok — GenRank.com API 분당 한도를 잠시 넘었습니다. 조금 뒤 다시 선택해 주세요.
+rate429.compareDemoSnapshot: ok — {"ok":true,"cache":"seed"}
+rate429.noteScreen: ok — 429 오류 화면 + Retry-After 안내 + 재시도 버튼
+rate429.noteUi: AI 취재노트 찾기 라이트 다크 AI 취재노트 · 사건 파일을 열지 못했습니다 ! RATE_LIMITED 잠시 요청이 몰렸습니다 (분당 호출 한도) GenRank.com API가 분당 30건 한도를 알려 주었습니다. 약 12초 뒤에 다시 열어 주세요. 응답은 서버에 주차별로 캐시되므로, 한 번 연 노트는 곧바로 다시 열립니다. GenRank.com 메시지: Rate limit exceeded
+rate429.noteUi: ok — /note/00000000-0000-4000-8000-000000000000
+shot: 09-error-429.png
+rate429.searchUi: GenRank.com API 분당 한도에 걸렸습니다. 잠시 뒤 다시 입력해 주세요. 유디치과 정확 일치 치과 저장된 스냅샷으로 열기
+rate429.searchUi: ok — GenRank.com API 분당 한도에 걸렸습니다. 잠시 뒤 다시 입력해 주세요. 유디치과 정확 일치 치과 저장된 스냅샷으로 열기
+shot: 10-search-fallback-429.png
+empty.search: {"mode":"live","entities":0,"error":null}
+empty.searchApi: ok — {"q":"존재하지않는가게","mode":"live","entities":[],"error":null}
+empty.searchUi: 이 이름으로는 GenRank.com 지수에서 브랜드를 찾지 못했습니다. GenRank.com은 AI 답변에 이름이 나오는 브랜드를 지수화합니다. 대신 업종별 취재지도에서 같은 업종 1위와 인용처를 확인해 보세요.
+empty.searchUi: ok — 이 이름으로는 GenRank.com 지수에서 브랜드를 찾지 못했습니다. GenRank.com은 AI 답변에 이름이 나오는 브랜드를 지수화합니다. 대신 업종별 취재지도에서 같은 업종
+shot: 11-search-empty.png
+timeout.search: (9.0s) {"mode":"error","code":"TIMEOUT","message":"GenRank.com 응답이 제한 시간 안에 오지 않았습니다. 다시 시도해 주세요."}
+timeout.searchApi: ok — TIMEOUT
+timeout.note: (9.0s)
+timeout.noteScreen: ok — TIMEOUT 오류 화면 + 재시도
+timeout.homeSnapshot: ok — 스냅샷 폴백
+consoleErrors: 0
+hardFails: 0

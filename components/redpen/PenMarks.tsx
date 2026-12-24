@@ -165,6 +165,36 @@ export function PenMissingBar({ delay = 0 }: { delay?: number }) {
   );
 }
 
+/**
+ * v7 — 고친 초안 충족 표시: 손그림 빨간 동그라미 안에 체크 한 획.
+ * 같은 좌표계(24×24)에서 왼쪽 위 반시계 동그라미(0.44s) → 0.22s 뒤 체크(0.32s)가 그어지며 O 로 바뀐다.
+ */
+export function PenCircleCheck({ delay = 0, size = 20, tilt = 0 }: { delay?: number; size?: number; tilt?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      className="shrink-0 overflow-visible"
+      style={{ rotate: `${tilt}deg` }}
+    >
+      <path
+        className="pen-stroke"
+        pathLength={1}
+        style={{ ...STROKE, ...penStyle(delay, 0.44), strokeWidth: 2 }}
+        d="M9.6 3.9 C 5.3 6 2.9 10.2 3.4 14.2 C 4.1 18.9 8.9 21.1 13.4 20.6 C 18.1 20.1 21.4 16.7 20.8 12.2 C 20.1 7.7 16.7 4.4 12.4 4.1 C 11.4 4.1 10.4 4.3 9.6 4.8"
+      />
+      <path
+        className="pen-stroke"
+        pathLength={1}
+        style={{ ...STROKE, ...penStyle(delay + 220, 0.32), strokeWidth: 2.3 }}
+        d="M7.4 12.3 L10.7 15.6 L16.9 8.5"
+      />
+    </svg>
+  );
+}
+
 /** 초안 문장의 [대괄호] 자리표시자를 빨간펜 밑줄로 표시한다. */
 export function DraftText({ text }: { text: string }) {
   const parts = text.split(/(\[[^\]]+\])/g);

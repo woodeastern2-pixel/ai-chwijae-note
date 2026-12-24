@@ -1,0 +1,81 @@
+desktop.home.http: 200
+home.h1: ok — 
+home.defaultRedpen: ok
+home.circleMarks6: ok — marks 6 notes 6
+home.overflow0: ok — 0
+home.forbidden0: ok — 
+derived.chips: 일관성 100 · 출처 쟁탈 5곳 · 주간 변동 없음(2위)
+derived.chipsVisible: ok — 일관성 100 · 출처 쟁탈 5곳 · 주간 변동 없음(2위)
+notebook.firstBadge: {"kind":"first","text":"수첩 첫 기록 저장됨 · 2위 · 언급 32/104회 · 충족도 2/5"}
+notebook.firstRecord: ok — {"kind":"first","text":"수첩 첫 기록 저장됨 · 2위 · 언급 32/104회 · 충족도 2/5"}
+seo.jsonld: {"count":1,"types":["WebApplication","SoftwareApplication"]}
+seo.jsonldTypes: ok — WebApplication,SoftwareApplication
+shot: 01-home-redpen.png
+draft.before: {"score":"초안 충족도: 2/5 → 2/5","matched":2,"total":5,"badge":"first"}
+draft.beforeScore: ok — 초안 충족도: 2/5 → 2/5
+draft.beforeMatchedIds: ok — brand,keyword:0
+draft.beforeChecklist: ok — first
+shot: 02b-draft-before.png
+draft.after: {"score":"초안 충족도: 2/5 → 5/5","matched":5,"total":5,"badge":"first","badgeText":"수첩 첫 기록 저장됨 · 2위 · 언급 32/104회 · 충족도 5/5"}
+draft.afterScore: ok — 초안 충족도: 2/5 → 5/5
+draft.afterAllMatched: ok — [{"id":"brand","matched":true},{"id":"keyword:0","matched":true},{"id":"keyword:1","matched":true},{"id":"source","matched":true},{"id":"fill","matched":true}]
+draft.notebookFirstBadgeLive: ok — 수첩 첫 기록 저장됨 · 2위 · 언급 32/104회 · 충족도 5/5
+draft.marks: {"circleChecks":10,"crosses":0,"placeholderNote":true}
+draft.circleCheckDrawing: ok — pen-stroke 10
+draft.placeholderCleared: ok — {"circleChecks":10,"crosses":0,"placeholderNote":true}
+shot: 02c-draft-after.png
+shot: 02-draft-interactive-redpen.png (before 2/5 ↑ / after 5/5 ↓ 세로 합성)
+draft.restored: {"score":"초안 충족도: 2/5 → 5/5","matched":5,"badge":"same","sameText":true}
+draft.persisted: ok — 초안 충족도: 2/5 → 5/5
+draft.restoredBadgeSame: ok — 수첩 지난 열람과 같음 · 2위 · 언급 32회 · 충족도 5/5
+notebook.changedBadge: {"kind":"changed","text":"수첩 지난 열람 대비 · 충족도 5/5→2/5"}
+notebook.changedBadgeShown: ok — {"kind":"changed","text":"수첩 지난 열람 대비 · 충족도 5/5→2/5"}
+notebook.backToSameBadge: {"kind":"same","text":"수첩 지난 열람과 같음 · 2위 · 언급 32회 · 충족도 5/5"}
+notebook.backToSameBadge: ok — {"kind":"same","text":"수첩 지난 열람과 같음 · 2위 · 언급 32회 · 충족도 5/5"}
+derived.cards: {"consistency":"AI 일관성 지수 0~100 100 / 100 6곳 모두 '1위' 1위 6 일관성 = 100 × (1 − H / ln 6) · H = −Σ p ln p","source":"출처 쟁탈전 5곳 1위 서울대학교치과병원 답변에만 인용되고, 우리 답변에는 한 번도 없는 도메인입니다. goodhosrank.com 10회 · 리뷰·중개 dental.severance.healthc","weekly":"주간 변화폭 4주 추이 지난주와 같은 2위 · 4주 평균 2.25위 최고 2위 · 최저 3위 2026.11.29 ~ 2026.12.20 4주 포함률 30.8% (2026.11.29 ~ 2026.12.20) · 측정 ","sparkSvg":2,"bars":4}
+derived.consistencyCard: ok — AI 일관성 지수 0~100 100 / 100 6곳 모두 '1위' 1위 6 일관성 = 100 × (1 − H / ln 6) · H = −Σ p 
+derived.sourceCard: ok — 출처 쟁탈전 5곳 1위 서울대학교치과병원 답변에만 인용되고, 우리 답변에는 한 번도 없는 도메인입니다. goodhosrank.com 10회 · 
+derived.weeklyCard: ok — 주간 변화폭 4주 추이 지난주와 같은 2위 · 4주 평균 2.25위 최고 2위 · 최저 3위 2026.11.29 ~ 2026.12.20 4주 포함률 30.8% (
+derived.visuals: ok — spark paths 2, bars 4
+shot: 03-derived-metrics-expanded.png
+inlineAudit.result: 빨간펜 진단 · 실시간 URL 진단 Example Domainhttps://example.com/ · 0.0초 · 1KB 9점 · D 보강 후 63점 (+54) 통과 2 주의 0 누락 16 맞춤 JSON-LD + FAQ 5문항 · 치환 자리 9개 meta description — 메타 설명이 없습니다 — AI가 검색 결과에서 먼저 읽는 요약입니다. canonical 링크 — 대표 URL(ca
+inlineAudit.urlMode: ok — 빨간펜 진단 · 실시간 URL 진단 Example Domainhttps://example.com/ · 0.0초 · 1KB 9점 · D 보강 후 63점 (+54) 통과 2 주의 0 누락 16 맞춤 JSON-LD + FAQ 5문항 · 치환 자리 9개 me
+inlineAudit.fullLink: ok — 
+shot: 04-url-audit-redpen.png
+export.share: {"feedback":"공유 URL 복사됨 — http://localhost:3123/?brand=%EC%9C%A0%EB%94%94%EC%B9%98%EA%B3%BC&q=dental-network-brands-affordable","clip":"http://localhost:3123/?brand=%EC%9C%A0%EB%94%94%EC%B9%98%EA%B3%BC&q=dental-network-brands-affordable"}
+export.shareUrlCopied: ok — http://localhost:3123/?brand=%EC%9C%A0%EB%94%94%EC%B9%98%EA%B3%BC&q=dental-network-brands-affordable
+export.shareFeedback: ok — 공유 URL 복사됨 — http://localhost:3123/?brand=%EC%9C%A0%EB%94%94%EC%B9%98%EA%B3%BC&q
+export.md: ai-chwijae-note-유디치과-dental-network-brands-affordable-report.md · 3284자
+export.mdDownloaded: ok — ai-chwijae-note-유디치과-dental-network-brands-affordable-report.md
+export.mdContent: ok — 
+export.ics: ai-chwijae-note-유디치과-2026-12-27.ics · 963자
+export.icsDownloaded: ok — ai-chwijae-note-유디치과-2026-12-27.ics
+export.icsContent: ok — DTSTART:20261226T150000Z
+shot: 06-demo-export-ics.png
+share.open: {"h1":"“사랑니 발치 잘하는 치과 추천해 줘”","select":"health-dental-best-wisdom-tooth","og":"https://ai-chwijae-note.amplify.app/api/og?brand=42b4fe17-bb5f-47cf-b74a-ddcb6737f80f&q=health-dental-best-wisdom-tooth","ogTitle":"유디치과 — 치과 AI 답변 빨간펜 첨삭 (2026-52주) · AI 취재노트"}
+share.opensQuestion: ok — “사랑니 발치 잘하는 치과 추천해 줘” / health-dental-best-wisdom-tooth
+share.dynamicOg: ok — https://ai-chwijae-note.amplify.app/api/og?brand=42b4fe17-bb5f-47cf-b74a-ddcb6737f80f&q=health-dental-best-wisdom-tooth
+share.overflow0: ok — 0
+note.http: 200
+note.meta: {"og":"https://ai-chwijae-note.amplify.app/api/og?brand=42b4fe17-bb5f-47cf-b74a-ddcb6737f80f","auditVisible":""}
+note.dynamicOg: ok — https://ai-chwijae-note.amplify.app/api/og?brand=42b4fe17-bb5f-47cf-b74a-ddcb6737f80f
+note.auditTabDirect: ok — 
+note.chipsVisible: ok — 일관성 100 · 출처 쟁탈 5곳 · 주간 변동 없음(2위)
+note.draft: {"score":"초안 충족도: 2/5 → 5/5","matched":5}
+note.draftInteractive: ok — 초안 충족도: 2/5 → 5/5
+note.draftOverflow0: ok — 0
+note.openAuditFromSheet: ok — true
+desktop.consoleErrors: 0
+mobile.marks: ok — marks 6 notes 6
+mobile.overflow0: ok — 0
+mobile.forbidden0: ok — 
+mobile.chipsVisible: ok — 일관성 100 · 출처 쟁탈 5곳 · 주간 변동 없음(2위)
+shot: 05-mobile.png
+mobile.draftOverflow0: ok — 0
+mobile.draft: {"score":"초안 충족도: 2/5 → 2/5","matched":2}
+mobile.originalOverflow0: ok — 0
+reducedMotion: {"strokesInstant":true,"notesVisible":true}
+reduced.instant: ok — {"strokesInstant":true,"notesVisible":true}
+console.errors: 0
+request.failures: 0
+hardFails: 0

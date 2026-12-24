@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { NotebookBar } from '@/components/notebook/NotebookBar';
 import { RedPenDesk } from '@/components/redpen/RedPenDesk';
@@ -10,7 +11,54 @@ import { dotDate, formatNumber, weekLabel } from '@/lib/report/format';
 
 export const dynamic = 'force-dynamic';
 
-export default async function HomePage() {
+interface HomePageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+function firstValue(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+/** 공유 URL(?brand=…&q=…)? 해당 브랜드·질문의 동적 og:image 와 제목을 붙인다. */
+export async function generateMetadata({ searchParams }: HomePageProps): Promise<Metadata> {
+  const sp = await searchParams;
+  const brandParam = firstValue(sp.brand)?.trim();
+  const qParam = firstValue(sp.q)?.trim();
+  if (!brandParam) return {};
+  const matched = DEMO_MANIFEST.brands.find((b) => b.id === brandParam || b.slug === brandParam || b.name === brandParam) ?? null;
+  const label = weekLabel(DEMO_MANIFEST.weekStart);
+  const title = matched ? `${matched.name} — ${matched.categoryName} AI 답변 빨간펜 첨삭 (${label})` : 'AI 답변 빨간펜 첨삭기';
+  const description = matched
+    ? `${label} GenRank.com 실제 응답 원문에 빨간펜 첨삭 · ${matched.name}(${matched.categoryName} ${matched.rank ?? '—'}위)의 AI 6곳 응답·인용 출처와 홈페이지에 붙여넣을 고친 초안. 출처: GenRank.com`
+    : 'AI 6곳의 실제 응답 원고에 빨간펜을 대는 교정지 — 원본 응답·빨간펜 첨삭·고친 초안. 출처: GenRank.com';
+  const ogUrl = `/api/og?brand=${encodeURIComponent(matched?.id ?? brandParam)}${qParam ? `&q=${encodeURIComponent(qParam)}` : ''}`;
+  const canonical = `/?brand=${encodeURIComponent(brandParam)}${qParam ? `&q=${encodeURIComponent(qParam)}` : ''}`;
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title: `${title} · AI 취재노트`,
+      description,
+      type: 'website',
+      locale: 'ko_KR',
+      siteName: 'AI 취재노트',
+      url: canonical,
+      images: [{ url: ogUrl, width: 1200, height: 630, alt: `${matched?.name ?? 'AI 취재노트'} — AI 답변 빨간펜 첨삭기` }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} · AI 취재노트`,
+      description,
+      images: [ogUrl],
+    },
+  };
+}
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const sp = await searchParams;
+  const brandParam = firstValue(sp.brand)?.trim() ?? null;
+  const qParam = firstValue(sp.q)?.trim() ?? null;
   let edition: EditionInfo | null = null;
   try {
     edition = await getEditionInfo();
@@ -25,6 +73,11 @@ export default async function HomePage() {
   const settled = await Promise.allSettled(DEMO_MANIFEST.brands.map((b) => buildNote(b.id, { preferSeed: true })));
   const reports = settled.map((r) => (r.status === 'fulfilled' ? r.value : null)).filter((r): r is NoteReport => r !== null);
   const brands: RedPenBrand[] = reports.map((r) => buildRedPenBrand(r));
+  // 공유 URL — ?brand=브랜드 id 또는 slug, ?q=질문 slug 로 그 교정지를 바로 연다.
+  const sharedBrand = brandParam
+    ? brands.find((b) => b.id === brandParam || b.slug === brandParam || b.name === brandParam) ?? null
+    : null;
+  const sharedQuestion = sharedBrand && qParam && sharedBrand.sheets.some((s) => s.questionSlug === qParam) ? qParam : undefined;
 
   return (
     <>
@@ -36,6 +89,9 @@ export default async function HomePage() {
           methodologyVersion={methodologyVersion}
           nextEdition={edition?.next ?? null}
           variant="home"
+          demo
+          initialBrandId={sharedBrand?.id}
+          initialQuestionSlug={sharedQuestion}
         />
       ) : (
         <section className="mx-auto max-w-3xl px-4 py-10 sm:px-6">

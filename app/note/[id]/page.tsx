@@ -35,6 +35,7 @@ export async function generateMetadata({ params, searchParams }: NotePageProps):
     const surfaces = report.surfaces.length || 6;
     const rate = pct(report.scoreSummary.mentions_4w, report.scoreSummary.trials_4w);
     const title = `${name} — ${cat} AI 답변 빨간펜 첨삭 (${label})`;
+    const ogImage = `/api/og?brand=${encodeURIComponent(id)}`;
     const description = report.hasCategoryMentions
       ? `${label} GenRank.com 실제 응답 원문에 빨간펜 첨삭 · AI ${surfaces}곳 중 ${called}곳이 ${josa(name, '을/를')} 언급했고 4주 언급률 ${rate}%${report.ourRank ? ` · ${cat} ${report.ourRank}위` : ''}. 빠진 곳·엇갈린 1위·인용 집중(HHI), 그리고 홈페이지에 붙여넣을 고친 후 초안. 출처: GenRank.com`
       : `${label} ${cat} AI 답변에서 ${name}${josa(name, '은/는')} 아직 언급되지 않았습니다. 같은 업종 1위가 꼽힌 응답 원문과 인용 출처를 빨간펜으로 첨삭하고, 이번 주에 붙여넣을 고친 후 초안을 만듭니다. 출처: GenRank.com`;
@@ -49,13 +50,13 @@ export async function generateMetadata({ params, searchParams }: NotePageProps):
         locale: 'ko_KR',
         siteName: 'AI 취재노트',
         url: canonical,
-        images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'AI 취재노트 — AI 답변 빨간펜 첨삭기' }],
+        images: [{ url: ogImage, width: 1200, height: 630, alt: `${name} — AI 답변 빨간펜 첨삭기` }],
       },
       twitter: {
         card: 'summary_large_image',
         title: `${title} · AI 취재노트`,
         description,
-        images: ['/opengraph-image'],
+        images: [ogImage],
       },
     };
   } catch {
@@ -71,6 +72,7 @@ export default async function NotePage({ params, searchParams }: NotePageProps) 
   const sp = await searchParams;
   const categoryParam = firstValue(sp.category);
   const demo = firstValue(sp.demo) === '1';
+  const tabParam = firstValue(sp.tab);
 
   let report: NoteReport | null = null;
   let errorInfo: ErrorPanelInfo | null = null;
@@ -151,5 +153,5 @@ export default async function NotePage({ params, searchParams }: NotePageProps) 
     );
   }
 
-  return <NoteDashboard report={report} demo={demo} />;
+  return <NoteDashboard report={report} demo={demo} initialTab={tabParam} />;
 }

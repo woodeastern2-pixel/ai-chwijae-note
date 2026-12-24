@@ -71,7 +71,8 @@ export function NotebookBar({ weekStart }: { weekStart: string }) {
                   >
                     <span className="font-semibold">{b.name}</span>
                     <span className="tnum font-mono text-[10.5px] text-fg-muted">
-                      {issueLabel(b.snapshot.weekStart)} · {b.snapshot.rank !== null ? `${b.snapshot.rank}위` : '순위 밖'} · 마감 {p.done}/{p.total}
+                      {issueLabel(b.snapshot.weekStart)} · {b.snapshot.rank !== null ? `${b.snapshot.rank}위` : '순위 밖'}
+                      {p.total > 0 ? ` · 마감 ${p.done}/${p.total}` : p.percent === 0 ? ` · 언급 ${b.snapshot.mentions4w}/${b.snapshot.trials4w}회` : ''}
                     </span>
                   </Link>
                 </li>
