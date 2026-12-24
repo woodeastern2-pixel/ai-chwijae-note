@@ -4,9 +4,9 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 
 const SITE_URL = 'https://ai-chwijae-note.amplify.app';
-const SITE_TITLE = 'AI 취재노트 — AI 6인의 편집국 데스크';
+const SITE_TITLE = 'AI 취재노트 — AI 답변 빨간펜 첨삭기';
 const SITE_DESCRIPTION =
-  'AI 6인(ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI탭)의 답변을 교차취재해, 누가 우리 브랜드를 불렀고 무엇을 근거로 읽었는지, 어디서 진술이 엇갈리는지를 사건 파일로 정리하는 주간 탐사보도 편집국. 단독 보도 질문, 취재원 1곳 집중 경보, 공동 출연, 질문별 1:1 대조, 주간 마감표, 실시간 페이지 AI 가독성 진단까지. 출처: GenRank.com';
+  'AI 6인(ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI탭)의 실제 응답 원고를 펼쳐 원본 응답 → 빨간펜 첨삭 → 고친 후 초안까지 한 장에서 보는 AI 답변 빨간펜 첨삭기. AI가 부른 브랜드와 인용 출처, 빠진 곳·1위가 엇갈린 질문·인용 집중(HHI)을 실제 GenRank.com 응답에서만 첨삭하고 홈페이지 FAQ 문장 초안을 복사·저장합니다. 출처: GenRank.com';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -16,21 +16,21 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: 'AI 취재노트',
-  keywords: ['AI 취재노트', 'AI 검색 노출', 'GEO', 'AEO', 'GenRank', 'AI 언급률', '교차취재', 'ChatGPT 추천', '네이버 AI 브리핑'],
+  keywords: ['AI 취재노트', 'AI 답변 빨간펜 첨삭기', 'AI 검색 노출', 'GEO', 'AEO', 'GenRank', 'AI 언급률', '교차취재', 'ChatGPT 추천', '네이버 AI 브리핑'],
   alternates: { canonical: '/' },
   openGraph: {
     title: SITE_TITLE,
-    description: 'AI 6인의 교차취재 편집국 — 단독 보도 · 진술 불일치 · 취재원 집중 경보 · 주간 마감표. 출처: GenRank.com',
+    description: 'AI 6인의 실제 응답 원고에 빨간펜 첨삭 — 원본 응답 · 빨간펜 첨삭 · 고친 후 초안. 출처: GenRank.com',
     type: 'website',
     locale: 'ko_KR',
     siteName: 'AI 취재노트',
     url: '/',
-    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'AI 취재노트 — AI 6인의 교차취재 편집국' }],
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'AI 취재노트 — AI 답변 빨간펜 첨삭기' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: SITE_TITLE,
-    description: 'AI 6인의 교차취재 편집국 — 단독 보도 · 진술 불일치 · 취재원 집중 경보 · 주간 마감표. 출처: GenRank.com',
+    description: 'AI 6인의 실제 응답 원고에 빨간펜 첨삭 — 원본 응답 · 빨간펜 첨삭 · 고친 후 초안. 출처: GenRank.com',
     images: ['/opengraph-image'],
   },
   robots: { index: true, follow: true },

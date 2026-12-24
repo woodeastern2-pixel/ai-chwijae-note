@@ -11,6 +11,8 @@ import { josaSuffix, pct, truncate, weekLabel } from './format';
 
 export const NOTEBOOK_KEY = 'ai-chwijae-note:notebook:v1';
 export const NOTEBOOK_VERSION = 1 as const;
+/** 같은 탭 안에서 수첩이 바뀌었을 때 다른 컴포넌트(상단 수첩 바)에 알리는 이벤트 이름 (storage 이벤트는 다른 탭에만 간다). */
+export const NOTEBOOK_SYNC_EVENT = 'ai-chwijae-note:notebook-updated';
 
 export type CheckKind = 'source' | 'draft' | 'page';
 
@@ -254,6 +256,28 @@ export function buildChecklist(report: NoteReport): ChecklistItem[] {
     });
   }
 
+  // 2-1) 빨간펜 초안 — 이번 주 응답 원문이 있는 질문 중 AI가 우리를 덜 부른 질문 2개
+  const currentResults = new Map(
+    report.questionResults
+      .filter((r) => r.weekStart === report.weekStart && r.methodologyVersion === report.methodologyVersion)
+      .map((r) => [r.slug, r]),
+  );
+  const redpenCandidates = report.questions
+    .filter((q) => q.status !== 'retired' && currentResults.has(q.slug))
+    .sort((a, b) => (a.inclusionRate ?? 0) - (b.inclusionRate ?? 0) || (b.rankScore ?? 0) - (a.rankScore ?? 0))
+    .slice(0, 2);
+  for (const q of redpenCandidates) {
+    const qr = currentResults.get(q.slug)!;
+    const called = qr.surfaces.filter((s) => s.mentionsUs).length;
+    items.push({
+      id: `redpen:${q.slug}`,
+      kind: 'draft',
+      title: `빨간펜 초안 — “${truncate(q.text, 30)}”`,
+      detail: `AI ${qr.surfaces.length}곳 중 ${called}곳이 불러줌 · 홈페이지 FAQ 문장 초안 복사·발행`,
+      href: null,
+    });
+  }
+
   // 3) 페이지 — 공식 홈페이지 실시간 AI 가독성 진단·보강
   const website = report.entity.website;
   items.push({
@@ -359,6 +383,47 @@ export function toggleCheck(state: NotebookState, brandId: string, itemId: strin
     item.id === itemId ? { ...item, done: !item.done, updatedAt: now.toISOString() } : item,
   );
   return { ...state, brands: { ...state.brands, [brandId]: { ...brand, checklist } } };
+}
+
+/** 통합 마감표에 항목을 저장한다(브라우저 localStorage 전용 — 빨간펜 초안 저장 등). */
+export interface SaveChecklistItemInput {
+  brandId: string;
+  brandSlug: string;
+  brandName: string;
+  snapshot: BrandSnapshot;
+  item: ChecklistItem;
+  now?: Date;
+}
+
+export function saveChecklistItem(state: NotebookState, input: SaveChecklistItemInput): NotebookState {
+  const now = input.now ?? new Date();
+  const existing = state.brands[input.brandId] ?? null;
+  const prev = existing?.checklist.find((i) => i.id === input.item.id) ?? null;
+  const saved: NotebookItem = {
+    ...input.item,
+    done: prev?.done ?? false,
+    updatedAt: now.toISOString(),
+  };
+  const checklist = existing
+    ? prev
+      ? existing.checklist.map((i) => (i.id === saved.id ? { ...i, ...saved, done: i.done } : i))
+      : [...existing.checklist, saved]
+    : [saved];
+  const snapshot = input.snapshot.weekStart ? { ...input.snapshot, savedAt: now.toISOString() } : input.snapshot;
+  const notebook: BrandNotebook = existing
+    ? { ...existing, checklist }
+    : {
+        id: input.brandId,
+        slug: input.brandSlug,
+        name: input.brandName,
+        lastOpenedAt: now.toISOString(),
+        snapshot,
+        previousSnapshot: null,
+        checklist,
+        visits: 0,
+        openedWeeks: snapshot.weekStart ? [snapshot.weekStart] : [],
+      };
+  return { version: NOTEBOOK_VERSION, brands: { ...state.brands, [input.brandId]: notebook } };
 }
 
 /** 최근 열람 순 브랜드 목록 (홈 「내 취재수첩」 바). */

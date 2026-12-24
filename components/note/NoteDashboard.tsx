@@ -11,9 +11,10 @@ import { typeTotals } from '@/lib/report/rules';
 import { typeHex, typeLabel, typeExample } from '@/lib/genrank/labels';
 import { GENRANK_LINK_LABEL, categoryUrl, entityUrlFor } from '@/lib/genrank/links';
 import { buildNewsroom } from '@/lib/report/newsroom';
+import { buildRedPenBrand } from '@/lib/report/redpen';
 import { buildChecklist, issueLabel, snapshotFromReport } from '@/lib/report/notebook';
-import { AttributionBar } from '@/components/AttributionBar';
 import { FreshnessNote } from '@/components/FreshnessNote';
+import { RedPenDesk } from '@/components/redpen/RedPenDesk';
 import { PrintButton } from '@/components/PrintButton';
 import { CategoryTabs } from '@/components/CategoryTabs';
 import { Disclaimer } from '@/components/Disclaimer';
@@ -39,9 +40,10 @@ import { LeadStory } from '@/components/newsroom/LeadStory';
 import { NewsroomBriefing } from '@/components/newsroom/NewsroomBriefing';
 import { WeekNotebook } from '@/components/notebook/WeekNotebook';
 
-type TabId = 'front' | 'cross' | 'duel' | 'sources' | 'desk' | 'audit';
+type TabId = 'redpen' | 'front' | 'cross' | 'duel' | 'sources' | 'desk' | 'audit';
 
 const TABS: { id: TabId; label: string; sub: string }[] = [
+  { id: 'redpen', label: '빨간펜 첨삭기', sub: '원본→첨삭→초안' },
   { id: 'front', label: '1면 · 취재 요약', sub: '톱기사·발견' },
   { id: 'cross', label: '교차취재 · AI 6인', sub: '답변 인스펙터' },
   { id: 'duel', label: '1:1 대조 · 승패', sub: '역전 후보' },
@@ -122,7 +124,7 @@ function Panel({
 }
 
 export function NoteDashboard({ report, demo }: { report: NoteReport; demo: boolean }) {
-  const [tab, setTab] = useState<TabId>('front');
+  const [tab, setTab] = useState<TabId>('redpen');
   const [axRequest, setAxRequest] = useState<{ target: DraftTarget; nonce: number } | null>(null);
   const [auditFocus, setAuditFocus] = useState<string | null>(null);
   const [auditVisited, setAuditVisited] = useState(false);
@@ -135,6 +137,7 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
   const ctx = useMemo(() => buildAxContext(report), [report]);
   const insight = useMemo(() => buildDeskBriefing(ctx), [ctx]);
   const newsroom = useMemo(() => buildNewsroom(report), [report]);
+  const redpenBrand = useMemo(() => buildRedPenBrand(report), [report]);
   const notebookSnapshot = useMemo(() => snapshotFromReport(report), [report]);
   const notebookChecklist = useMemo(() => buildChecklist(report), [report]);
 
@@ -227,22 +230,33 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
 
   return (
     <div>
-      {/* ---------- masthead / note header ---------- */}
+      {/* ---------- masthead / note header (v6: 중복 배지·회색 칩·긴 설명 제거) ---------- */}
       <div className="border-b border-line-strong bg-surface">
-        <div className="mx-auto max-w-6xl px-4 pb-5 pt-4 sm:px-6 sm:pb-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="mx-auto max-w-6xl px-4 pb-4 pt-3 sm:px-6 sm:pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
             <Link
               href="/"
               className="no-print inline-flex items-center gap-1.5 rounded-sm border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
             >
               ← 다른 브랜드 찾기
             </Link>
-            <div className="flex flex-wrap items-center gap-2">
-              {demo ? (
-                <span className="rounded-sm border border-data-line bg-data-soft px-2.5 py-1 font-mono text-[11px] font-semibold text-data-text">
-                  데모 · 저장된 {label} 스냅샷
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-fg-muted">
+              <span className="font-semibold text-accent">
+                {issue} · {category ? `${category.name} 편` : '업종 미분류'}
+              </span>
+              <span className="tnum">
+                {dotDate(weekStart)} · Methodology {methodologyVersion}
+              </span>
+              {report.methodology?.next ? (
+                <span className="tnum">
+                  다음 에디션 {dotDate(report.methodology.next.effective_from)} · v{report.methodology.next.version}
                 </span>
               ) : null}
+              {demo ? (
+                <span className="rounded-sm border border-data-line bg-data-soft px-1.5 py-0.5 font-semibold text-data-text">저장된 스냅샷</span>
+              ) : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/industry/${category?.key ?? DEMO_MANIFEST.industries[0].key}${demo ? '?demo=1' : ''}`}
                 className="no-print rounded-sm border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-fg-soft transition-colors hover:border-line-strong hover:text-fg"
@@ -253,13 +267,12 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line pb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
-            <span>AI 취재노트</span>
-            <span className="text-fg-muted">|</span>
-            <span className="text-fg-soft">
-              {issue} ({dotDate(weekStart)}) · {category ? `${category.name} 편` : '업종 미분류'}
-            </span>
-            <span className="ml-auto flex flex-wrap gap-x-3 gap-y-1 normal-case tracking-normal">
+          <div className="mt-2.5 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
+            <div className="min-w-0">
+              <h1 className="break-words font-display text-[32px] font-black leading-[1.08] tracking-tight text-fg sm:text-[44px]">{entity.name}</h1>
+              {entity.description ? <p className="mt-1 line-clamp-1 text-[13px] text-fg-soft">{entity.description}</p> : null}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px]">
               <a href={brandUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-accent underline decoration-accent/50 underline-offset-4 hover:decoration-accent">
                 {GENRANK_LINK_LABEL}
               </a>
@@ -268,50 +281,21 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
                   업종 원문 ↗
                 </a>
               ) : null}
-            </span>
-          </div>
-
-          <div className="mt-4 grid gap-5 md:grid-cols-[1fr_auto] md:items-start">
-            <div className="min-w-0">
-              <h1 className="break-words font-display text-[34px] font-black leading-[1.1] tracking-tight text-fg sm:text-[48px]">{entity.name}</h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-soft">
-                {entity.type ? (
-                  <span className="mr-2 rounded-sm border border-line-strong bg-fill-1 px-1.5 py-0.5 font-mono text-[11px] text-fg-soft">{entity.type}</span>
-                ) : null}
-                {entity.description ?? ''}
-              </p>
-              {entity.aliases.length > 1 ? <p className="mt-1.5 text-[11px] text-fg-muted">다른 이름: {entity.aliases.slice(1, 5).join(' · ')}</p> : null}
-              <div className="mt-3.5">
-                <CategoryTabs entityId={entity.id} categories={categories} currentKey={category?.key ?? null} demo={demo} />
-              </div>
-              {report.categoryMissing ? (
-                <p className="mt-2 text-xs text-warn-text">
-                  요청한 업종({report.categoryRequested})은 이 브랜드의 순위 업종이 아니어서 {category?.name} 노트를 보여 드립니다.
-                </p>
-              ) : null}
-            </div>
-
-            <div className="w-fit border border-line bg-canvas px-4 py-3 md:justify-self-end">
-              <span className="block font-display text-[26px] font-black leading-none tracking-tight text-fg">{label}</span>
-              <span className="tnum mt-1.5 block font-mono text-[11px] text-fg-soft">{dotDate(weekStart)} 에디션</span>
-              <span className="mt-0.5 block font-mono text-[11px] text-fg-muted">Methodology {methodologyVersion}</span>
-              {report.methodology?.next ? (
-                <span className="mt-1.5 block border-t border-line pt-1.5 font-mono text-[11px] text-fg-muted">
-                  다음 에디션 {dotDate(report.methodology.next.effective_from)} · v{report.methodology.next.version}
-                </span>
-              ) : null}
             </div>
           </div>
 
-          <div className="mt-4 space-y-2">
-            <AttributionBar weekStart={weekStart} methodologyVersion={methodologyVersion} next={report.methodology?.next ?? null} genrankHref={report.genrankLinks.entity} />
-            <div className="flex flex-wrap items-center gap-2">
-              <FreshnessNote freshness={freshness} />
-            </div>
-            {warnings.length > 0 ? (
-              <p className="rounded-sm border border-warn-line bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn-text">일부 데이터를 불러오지 못했습니다 — {warnings.join(' ')}</p>
-            ) : null}
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <CategoryTabs entityId={entity.id} categories={categories} currentKey={category?.key ?? null} demo={demo} />
+            <FreshnessNote freshness={freshness} />
           </div>
+          {report.categoryMissing ? (
+            <p className="mt-2 text-xs text-warn-text">
+              요청한 업종({report.categoryRequested})은 이 브랜드의 순위 업종이 아니어서 {category?.name} 노트를 보여 드립니다.
+            </p>
+          ) : null}
+          {warnings.length > 0 ? (
+            <p className="mt-2 rounded-sm border border-warn-line bg-warn-soft px-3 py-2 text-xs leading-relaxed text-warn-text">일부 데이터를 불러오지 못했습니다 — {warnings.join(' ')}</p>
+          ) : null}
         </div>
       </div>
 
@@ -372,6 +356,19 @@ export function NoteDashboard({ report, demo }: { report: NoteReport; demo: bool
 
       {/* ---------- tab panels ---------- */}
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        {tab === 'redpen' ? (
+          <div id="panel-redpen" role="tabpanel" aria-labelledby="tab-redpen" className="space-y-4">
+            <RedPenDesk
+              brands={[redpenBrand]}
+              weekStart={weekStart}
+              methodologyVersion={methodologyVersion}
+              nextEdition={report.methodology?.next ?? null}
+              variant="note"
+            />
+            <Disclaimer />
+          </div>
+        ) : null}
+
         {tab === 'front' ? (
           <div id="panel-front" role="tabpanel" aria-labelledby="tab-front" className="space-y-5">
             {zeroState ? (

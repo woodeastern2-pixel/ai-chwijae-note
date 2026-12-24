@@ -10,14 +10,15 @@ export function SiteHeader() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex h-14 items-center justify-between gap-2">
           <Link href="/" className="group flex min-w-0 items-baseline gap-2.5">
-            <span className="font-display text-[22px] font-black leading-none tracking-tight text-fg sm:text-[25px]">AI 취재노트</span>
+            <span className="whitespace-nowrap font-display text-[22px] font-black leading-none tracking-tight text-fg sm:text-[25px]">AI 취재노트</span>
             <span className="hidden truncate font-mono text-[11px] tracking-tight text-fg-muted sm:inline">
-              | {issue} · GenRank.com 지수 기반 편집국
+              | {issue} · AI 답변 빨간펜 첨삭기
             </span>
           </Link>
           <nav className="flex shrink-0 items-center gap-0.5 text-[13px] sm:gap-1">
-            <Link href="/#industries" className="rounded-sm px-2 py-1.5 text-fg-soft transition-colors hover:bg-fill-2 hover:text-fg sm:px-2.5">
-              업종 취재지도
+            <Link href="/#industries" className="rounded-sm px-1.5 py-1.5 text-fg-soft transition-colors hover:bg-fill-2 hover:text-fg sm:px-2.5">
+              <span className="hidden sm:inline">업종 취재지도</span>
+              <span className="sm:hidden">업종</span>
             </Link>
             <Link href="/#how" className="hidden rounded-sm px-2.5 py-1.5 text-fg-soft transition-colors hover:bg-fill-2 hover:text-fg md:inline">
               편집국 소개

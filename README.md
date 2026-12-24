@@ -1,14 +1,62 @@
-# AI 취재노트 — AI 6인의 편집국 데스크
+# AI 취재노트 — AI 답변 빨간펜 첨삭기
 
 > **GenRank.com 개발·영상 공모전 2027 · 개발 트랙 출품작** (참가번호 0092 · 한정환)
 > 라이브: <https://ai-chwijae-note.amplify.app> · 저장소: <https://github.com/woodeastern2-pixel/ai-chwijae-note>
 > GenRank.com API v2 · Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · Noto Serif KR + Pretendard Variable + JetBrains Mono · 로그인 없음
 
-2026-12-21에 GenRank 2027 개발 트랙에 처음 제출했고, 12-24 1차 예선 결과(**35.8 / 80**, 예선 통과·공개)를 받은 뒤 같은 날 **v5 「AI 6인의 편집국 데스크」로 전면 개편**했다. 1차 예선은 “브랜드 AI 노출 진단 화면”이라는 흔한 형식 때문에 독창성 0.0/10, 제목·배지 앞 이모지와 네온 유리 장식 때문에 디자인 0.8/10을 받았다. 그래서 v5는 숫자를 나열하는 진단 화면을 버리고, **진짜 탐사보도 신문사 편집국의 교차취재 사건 파일 + 주간 기사 마감장**으로 컨셉·문구·디자인·분석 엔진을 통째로 바꿨다.
+2026-12-21에 GenRank 2027 개발 트랙에 처음 제출했고, 12-24 1차 예선 결과(**35.8 / 80**, 예선 통과·공개)를 받은 뒤 같은 날 **v5 「AI 6인의 편집국 데스크」**로 전면 개편했고, 이어서 **v6 「AI 답변 빨간펜 첨삭기 (Red-Pen Proofreader)」**로 첫 화면을 다시 엎었다. 1차 예선은 “브랜드 AI 노출 진단 화면”이라는 흔한 형식 때문에 독창성 0.0/10, 제목·배지 앞 이모지와 네온 유리 장식 때문에 디자인 0.8/10을 받았다. v5는 숫자를 나열하는 진단 화면을 버리고 교차취재 편집국으로 바꿨고, v6는 첫 화면에서 **3초 만에 손으로 만져 보는 한 방** — AI 6곳의 실제 응답 원고에 **빨간펜을 대는 교정지** — 를 만든다.
 
-왜 교차취재 편집국인가. 가게 주인이 “AI에게 물어봤더니 우리 가게가 안 나온다”는 사실만 알면 다음에 무엇을 해야 할지 모른다. AI 취재노트는 ChatGPT·네이버 AI 브리핑·Claude·Gemini·구글 AI 개요·네이버 AI탭 — **AI 6인의 답변을 서로 대조하는 기자**처럼 행동한다. AI 1~2곳만 우리를 부른 **단독 보도 질문**, AI마다 1위가 다른 **진술 불일치**, 인용이 한 도메인에 쏠린 **취재원 집중 경보(SPOF·HHI)**, 같은 답변에 함께 불리는 **공동 출연**을 찾아 이번 주 1면 톱기사로 쓴다. 그 위에 기존의 강점인 1:1 질문별 승패 대조, 인용 출처 분석, 초안 생성, 실시간 페이지 AI 가독성 진단을 편집국 지면으로 다시 엮었다. 모든 데이터는 GenRank.com API v2 응답만으로 계산하며, 서버에서만 호출한다.
+![AI 취재노트 v6 3단 스위치 비교](docs/screenshots-v6/00-home-compare-3modes.png)
 
-![AI 취재노트 1면](docs/screenshots/01-home-light.png)
+---
+
+## v6 「AI 답변 빨간펜 첨삭기」 구성
+
+첫 화면(`/`)은 소개 문단·배지·메타 줄을 덜어내고 **바로 만질 수 있는 교정지 한 장**만 남긴다.
+
+1. **얇은 마스트헤드** — `AI 취재노트 | 2026-52호 · AI 답변 빨간펜 첨삭기` + 브랜드 퀵 탭 4개(`유디치과` / `서울대학교치과병원` / `준오헤어` / `컴포즈커피`) + 검색 한 줄 + 라이트/다크. 브랜드·질문을 누르면 같은 교정지에서 즉시 바뀐다.
+2. **질문 칩** — 각 브랜드의 실제 질문(최대 6개, `부른 AI 수/전체` 표시). 예: `합리적인 가격의 네트워크 치과 브랜드는? 6/6` ↔ `사랑니 발치 잘하는 치과 추천해 줘 0/6` ↔ `디지털 임플란트로 유명한 치과 어디야? 1/6`.
+3. **킬러 3단 스위치** — **`① 원본 응답` ↔ `② 빨간펜 첨삭` ↔ `③ 고친 후 초안`** (기본 진입 ②)
+   - **① 원본 응답** : AI 6곳(ChatGPT · 네이버 AI 브리핑 · Claude · Gemini · 구글 AI 개요 · 네이버 AI탭)의 **실제 응답 원문 발췌**(마크다운만 정리, 지어낸 문장 없음) + 그 AI가 부른 브랜드와 순위 + 인용 도메인.
+   - **② 빨간펜 첨삭** : 원문 속 우리 브랜드(또는 1위 경쟁사) 이름에 손그림 SVG 타원이 그어지고(`prefers-reduced-motion` 존중), 응답별 여백 메모(1위로 불렀다 — 근거 있음 / N위로 불렀다 — 1위 … / 누락 — 1위 경쟁사 / 누락 — 브랜드 없이 답변)와 시트 종합 첨삭(단독 보도 · AI마다 1위가 엇갈린 **진술 불일치** · **취재원 분산·집중(HHI)** · 1위만 인용받은 **사각지대**)이 데이터에서만 생성된다.
+   - **③ 고친 후 초안** : GenRank.com 등록 설명·질문·발견 엔진 결과로 조합한 **홈페이지 FAQ 문장 초안**(확인되지 않은 값은 `[주소]·[영업·진료 시간]·[대표 항목과 가격]·[전화번호 또는 예약 링크]` 대괄호 자리표시, 허위 수치 0) + **`[문장 복사]`** + **`[교정수첩에 저장]`**(`localStorage['ai-chwijae-note:notebook:v1']` 실제 저장 → 홈 수첩 바·브랜드 노트 교정지 탭 마감표에 즉시 반영).
+4. **브랜드 상세 `/note/[id]`** — 상단 중복 배지·회색 칩·긴 설명을 줄이고 맨 위 첫 탭으로 **`빨간펜 첨삭기`**를 통합해, 검색한 어떤 브랜드든 같은 경험을 쓴다. 기존 6개 지면(1면·교차취재·1:1 대조·취재원·교정지·현장검증)은 데이터·딥링크 그대로 유지.
+5. **책상 서랍** — 첫 화면 하단에 브랜드 리포트 4곳 · 업종 취재지도 3곳 · GenRank.com 원문 · 읽는 약속 4개 카드만 간결하게.
+
+### 빨간펜 엔진 — `lib/report/redpen.ts` (순수 함수 + `tests/redpen.test.ts` 12개)
+
+| 함수 | 하는 일 (모두 실제 시드 응답에서만 계산) |
+|---|---|
+| `buildRedPenBrand(report)` | 브랜드의 질문별 `RedPenSheet`(원본 줄·첨삭 마크·초안·딥링크)를 만든다. 이번 주(`2026-52주` · Methodology 7.2) `/questions/{slug}/results` 응답이 있는 질문은 원문 시트, 나머지 활성 질문은 4주 언급 통계 시트(원문 없음 — 지어내지 않음). 이전 주차·은퇴 질문은 제외 |
+| `cleanExcerpt(raw, max)` | 응답 원문에서 마크다운 장식만 걷어내고 문장 경계에서 발췌. 문장을 새로 쓰지 않는다 |
+| `splitExcerpt(text, targets)` | 원문 속 우리 브랜드(별칭 포함)·1위 경쟁사 이름의 첫 위치를 찾아 동그라미 대상으로. 공백 무시 2차 매칭 포함 |
+| `computeSourceConcentration` (newsroom.ts 재사용) | 브랜드 4주 인용 집중도(HHI)·사각지대 도메인을 그대로 가져와 “취재원 30곳 분산 — HHI 532” 또는 “인용 출처 1곳 집중(HHI 경보)” 마크로 |
+| `computeExclusiveMentions` (newsroom.ts 재사용) | 질문별 “AI마다 1위가 N갈래 — 진술 불일치” 마크의 근거 문장 |
+| `redpenChecklistItem(sheet)` | 교정수첩 저장 항목(`redpen:{slug}`) — `buildChecklist`의 같은 id와 맞물려 교정지 탭 마감표에도 나타난다 |
+
+데이터에서 나오는 실제 첨삭 예 (2026-52주 스냅샷):
+
+| 브랜드·질문 | ① 원본 응답 | ② 빨간펜 첨삭 |
+|---|---|---|
+| 유디치과 · 합리적인 가격의 네트워크 치과 브랜드는? | 6곳 모두 “유디치과”를 첫 번째로 부름 · 인용 `dasaja.co.kr` `sawang.co.kr` `udc-bg.kr` `hira.or.kr` `guro-ud.co.kr` … | `6곳 모두 유디치과를 1위로 불렀다 — 근거 있음` · `취재원 30곳 분산 — HHI 532` · `1위 서울대학교치과병원만 인용받은 사각지대 5곳(goodhosrank.com 10회 …)` |
+| 유디치과 · 사랑니 발치 잘하는 치과 추천해 줘 | 6곳 모두 유디치과 누락 · 네이버 AI 브리핑 1위 `서울대학교치과병원` · Claude 1위 `고범연엑스오치과교정과치과의원` · ChatGPT는 지역을 되묻는 답변 | `6곳 모두 유디치과 누락 — 0/6` · `AI마다 1위가 4갈래 — 진술 불일치` · 줄별 `유디치과 누락 — 1위 …` / `브랜드 없이 답변` |
+| 서울대학교치과병원 · 치과대학병원 중에 진료 잘하는 곳 어디야? | 4곳이 1위로 부름 · Claude 누락(1위 `연세대학교 치과대학병원`) · 네이버 AI 브리핑 누락(브랜드 없이 기준 설명) | `6곳 중 4곳만 불렀다 — Claude · 네이버 AI 브리핑 누락` · `AI마다 1위가 2갈래 — 진술 불일치` · `2위 유디치과만 인용받은 사각지대 5곳` |
+| 준오헤어 · 미용실 프랜차이즈 순위 알려줘 | 6곳 모두 부르지만 Gemini 5위 · ChatGPT·구글 AI 개요 7위(1위 `리안헤어`) | `6곳 모두 불렀다 — 3곳은 1위` · 줄별 `7위로 불렀다 — 1위 리안헤어` |
+| 컴포즈커피 · 저가 커피 브랜드 중에 맛있는 곳 어디야? | 5곳이 1위로 부름 · 네이버 AI탭 누락(1위 `메가커피`) | `6곳 중 5곳만 불렀다 — 네이버 AI탭 누락` · `컴포즈커피 누락 — 1위 메가커피` |
+
+### v6 스크린샷 (`docs/screenshots-v6/`)
+
+| 3단 스위치 비교 | ① 원본 응답 (1440×1000) | ② 빨간펜 첨삭 (1440×1000) | ③ 고친 후 초안 (1440×1000) |
+|---|---|---|---|
+| ![비교](docs/screenshots-v6/00-home-compare-3modes.png) | ![원본](docs/screenshots-v6/01-home-original-desktop.png) | ![빨간펜](docs/screenshots-v6/02-home-redpen-desktop.png) | ![초안](docs/screenshots-v6/03-home-draft-desktop.png) |
+
+| 상세 페이지 `/note/[id]` 빨간펜 탭 | 모바일 390×844 ② 빨간펜 | 모바일 ③ 고친 후 초안 | v6 OG 이미지 1200×630 |
+|---|---|---|---|
+| ![상세](docs/screenshots-v6/04-note-redpen-desktop.png) | ![모바일 빨간펜](docs/screenshots-v6/05-home-redpen-mobile.png) | ![모바일 초안](docs/screenshots-v6/06-home-draft-mobile.png) | ![OG v6](docs/screenshots-v6/07-og-image-v6.png) |
+
+추가: [08-home-redpen-snu-desktop.png](docs/screenshots-v6/08-home-redpen-snu-desktop.png) (서울대학교치과병원 — 부르는 곳과 빼먹는 곳이 섞인 질문) · 검증 로그 [docs/screenshots-v6/verify-log.txt](docs/screenshots-v6/verify-log.txt)
+
+스크린샷·검증 재현: `next start -p 3123` 후 `node scripts/shoot-v6.mjs` → `python3 scripts/compose-v6.py`.
 
 ---
 
@@ -25,7 +73,7 @@
 | 치과 업종 취재지도 | `/industry/services-health-dental?demo=1` | 순위 호외 · AI 6인 교차표 · 취재원 지도 · 질문·진술 기록 |
 | 미용실 / 카페 업종 | `/industry/services-beauty-hair?demo=1` · `/industry/places-cafes?demo=1` | 같은 구성의 업종 취재지도 |
 
-### 스크린샷
+### v5 스크린샷 (`docs/screenshots/`)
 
 | 1면(라이트) · 내 취재수첩 | 1면 톱기사 | 교차취재 브리핑 |
 |---|---|---|
@@ -55,7 +103,7 @@
 
 ---
 
-## v5 「AI 6인의 편집국 데스크」 구성
+## v5 「AI 6인의 편집국 데스크」 구성 (발견 엔진·지면은 v6에서도 그대로)
 
 ### 지면(탭)
 
@@ -106,7 +154,7 @@
 
 ### 검색 노출(SEO)
 
-- `app/opengraph-image.tsx` — Next.js `ImageResponse`로 만든 **1200×630 PNG**. 따뜻한 신문 용지 톤 + `AI 취재노트` 제호 + `AI 6인의 교차취재 편집국` 카피. 한글 글리프는 Noto Serif KR TTF 서브셋(117자, 73KB)을 `lib/og-font-data.ts`에 base64로 심어 서버리스에서도 항상 렌더된다(재생성 명령은 파일 주석).
+- `app/opengraph-image.tsx` — Next.js `ImageResponse`로 만든 **1200×630 PNG**. v6: 따뜻한 원고지 톤 + `AI 취재노트` 제호 + `AI 답변에 빨간펜을 대다`(손그림 빨간펜 타원) + `AI 6곳의 실제 답변 → 빨간펜 첨삭 → 고친 후 초안`. 한글 글리프는 Noto Serif KR TTF 서브셋(142자, 84KB)을 `lib/og-font-data.ts`에 base64로 심어 서버리스에서도 항상 렌더된다(재생성 명령은 파일 주석).
 - `app/note/[id]/page.tsx`·`app/industry/[key]/page.tsx`의 `generateMetadata` — 동적 `title`, `description`, `openGraph`(이미지 포함), `twitter: { card: 'summary_large_image' }`, `alternates.canonical`
 - `app/sitemap.ts`(홈·업종 3곳·데모 브랜드 4곳 = 8 URL), `app/robots.ts`(전체 허용, `/api/` 제외, sitemap·host)
 - `app/layout.tsx` — `metadataBase: new URL('https://ai-chwijae-note.amplify.app')`, `openGraph.images`, `twitter.card: 'summary_large_image'`
@@ -122,7 +170,7 @@ npm run dev        # http://localhost:3000 (키 없이도 저장된 스냅샷으
 ```
 
 ```bash
-npm test           # node --import tsx --test tests/*.test.ts — 38개 단위 테스트
+npm test           # node --import tsx --test tests/*.test.ts — 50개 단위 테스트 (기존 38 + redpen 12)
 npm run typecheck  # tsc --noEmit
 npm run build      # next build (production)
 npm start          # next start -p 3000
@@ -223,8 +271,8 @@ GenRank.com 지수에서 브랜드 이름으로 엔티티를 찾는다.
 app/
   layout.tsx                 메타데이터(metadataBase·OG·twitter·canonical)·폰트·테마 초기화
   globals.css                Editorial Print 토큰 (라이트 #f7f4ee / 다크 #141311)
-  page.tsx                   홈 1면 + 내 취재수첩 바 + 편집국 데스크 소개 + 업종 취재지도
-  opengraph-image.tsx        ★ 1200×630 OG 이미지 (ImageResponse + Noto Serif KR 서브셋)
+  page.tsx                   홈 — v6 빨간펜 교정 책상(RedPenDesk) + 내 교정수첩 바 + 책상 서랍 4카드
+  opengraph-image.tsx        ★ 1200×630 OG 이미지 (v6 빨간펜 콘셉트, ImageResponse + Noto Serif KR 서브셋)
   sitemap.ts · robots.ts     ★
   not-found.tsx · error.tsx
   note/[id]/page.tsx         generateMetadata ★ + 노트(업종 미분류 폴백)
@@ -232,6 +280,8 @@ app/
   api/search/route.ts · api/audit/route.ts · api/compare/route.ts
   icon.svg
 components/
+  redpen/RedPenDesk.tsx              ★ v6 교정지 책상 — 브랜드 퀵 탭·질문 칩·3단 스위치·복사/저장
+  redpen/PenMarks.tsx                ★ v6 손그림 SVG 빨간펜 마크(타원·V·X·^·밑줄·화살표·취소선)
   SiteHeader.tsx · SiteFooter.tsx    마스트헤드(제호·이중 괘선)와 판권면
   note/NoteDashboard.tsx             ★ 6개 지면(1면·교차취재·1:1 대조·취재원·교정지·현장검증)
   newsroom/LeadStory.tsx             ★ 1면 톱기사 조판
@@ -243,6 +293,7 @@ components/
   QuestionCards.tsx · RankingsTable.tsx · SurfaceMatrix.tsx · CitationTypes.tsx · CitationDomains.tsx
   SurfacePaths.tsx · SourceList.tsx · IndustryQuestions.tsx · charts/*
 lib/
+  report/redpen.ts           ★ v6 빨간펜 첨삭 엔진 (원문 발췌·줄별 마크·종합 첨삭·초안·수첩 항목)
   report/newsroom.ts         ★ 발견 엔진 (exclusiveMentions·sourceConcentration·coMentionBrief·lead)
   report/notebook.ts         ★ 내 취재수첩 순수 함수 (체크리스트·스냅샷 diff·D-N)
   genrank/links.ts           ★ GenRank.com 딥링크 (/ko-kr/e/, /c/, /q/)
@@ -250,16 +301,42 @@ lib/
   report/buildNote.ts · buildIndustry.ts · headToHead.ts · rules.ts · edition.ts · format.ts
   genrank/client.ts · api.ts · cache.ts · labels.ts · types.ts
   ax/context.ts · ax/drafts.ts · audit/*
-tests/                       format·rules·ax·audit·headToHead + newsroom ★ (links·notebook·발견 엔진)
+tests/                       format·rules·ax·audit·headToHead·newsroom + redpen ★ (v6 빨간펜 12)
 data/seed/                   2026-52주 주간 스냅샷 41개 응답
-docs/                        VERIFICATION.md · screenshots/ (v5 23장)
+docs/                        VERIFICATION.md · screenshots/ (v5 23장) · screenshots-v6/ (v6 9장 + verify-log.txt)
 assets/fonts/                OG 서브셋 폰트 + 사용 글리프(og-chars.txt)
 scripts/prefetch-seed.ts     스냅샷 수집
+scripts/shoot-v6.mjs         ★ v6 Playwright 스크린샷 + 검증 (데스크톱 1440×1000 · 모바일 390×844)
+scripts/compose-v6.py        ★ 3단 스위치 비교 합성 이미지
 ```
 
 ---
 
-## 검증 요약 (2026-12-24 · 로컬 프로덕션 서버)
+## v6 검증 요약 (2026-12-24 · 로컬 프로덕션 서버 · 저장된 2026-52주 스냅샷 모드)
+
+| 항목 | 결과 |
+|---|---|
+| `npm run typecheck` | 통과 (오류 0) |
+| `npm test` | **50 / 50 통과** — 기존 38 + `tests/redpen.test.ts` 12 (cleanExcerpt·splitExcerpt·브랜드 4곳 실데이터 첨삭·질문 전환·교정수첩 저장·불변 조건) |
+| `npm run build` | 통과 — `/`, `/api/search`, `/api/audit`, `/api/compare`, `/note/[id]`, `/industry/[key]`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, `/icon.svg`, `/_not-found` |
+| `GET /` · `/note/{4개 데모}?demo=1` · `/industry/{3개 업종}?demo=1` | 전부 200 |
+| 홈 첫 화면 | `h1=AI 답변에 빨간펜을 대다` · 기본 ② 빨간펜 첨삭 · 빨간펜 획 SVG 15개 · `출처: GenRank.com` · `2026-52주 (2026.12.20)` · `Methodology 7.2` · `다음 에디션 2026.12.27 · v7.3` |
+| 3단 스위치 | ① 원본 응답(원문 발췌+부른 브랜드+인용) ↔ ② 빨간펜 첨삭(마크·여백 메모·HHI·사각지대) ↔ ③ 고친 후 초안(Q/A+근거) 모두 동작 |
+| 질문 칩 전환 | 유디치과 `사랑니 발치` 0/6 → `6곳 모두 유디치과 누락 — 0/6` · `유디치과 누락 — 1위 서울대학교치과병원` · `진술 불일치` |
+| 브랜드 탭 전환 | 서울대학교치과병원 → `6곳 중 4곳만 불렀다 — Claude · 네이버 AI 브리핑 누락` · `AI마다 1위가 2갈래 — 진술 불일치` |
+| 문장 복사 | 클립보드에 `Q. 합리적인 가격의 네트워크 치과 브랜드는?\nA. 유디치과는 …` 복사 확인 |
+| 교정수첩 저장 | `localStorage['ai-chwijae-note:notebook:v1']`에 `redpen:dental-network-brands-affordable` 저장 · 버튼 `교정수첩에 저장됨` · 홈 수첩 바 즉시 반영 |
+| 상세 `/note/[id]` | 첫 탭 `빨간펜 첨삭기` · 기존 6개 지면 순회 모두 정상 · 탭 13개 · GenRank 딥링크 `/ko-kr/e/유디치과`, `/ko-kr/q/dental-network-brands-affordable` |
+| 가로 넘침 · 10px 미만 글자 | 데스크톱(1440×1000)·모바일(390×844) 홈 3모드·상세 **0 · 0** |
+| 콘솔 오류 · 페이지 오류 · 실패 요청 | **0 · 0 · 0** |
+| OG 이미지 | `GET /opengraph-image` 200 · `image/png` · 1200×630 · 75,305B (v6 빨간펜 콘셉트) |
+| 금지 문구·이모지 | 소스(`app/ components/ lib/`) grep **0건** (아래 v5 요약의 제거 목록 유지) |
+
+검증 로그 원문: [`docs/screenshots-v6/verify-log.txt`](docs/screenshots-v6/verify-log.txt)
+
+---
+
+## v5 검증 요약 (2026-12-24 · 로컬 프로덕션 서버)
 
 | 항목 | 결과 |
 |---|---|
@@ -297,8 +374,8 @@ scripts/prefetch-seed.ts     스냅샷 수집
 
 ## 공모전 제출 정보
 
-- 참가번호 **0092** · 개발 트랙 출품작 「AI 취재노트 — AI 6인의 편집국 데스크」 · 시연 영상: <https://youtu.be/lWBwk9vB2pA>
-- 1차 예선 35.8 / 80(예선 통과·공개, 2026-12-24) → v5 개편 후 재제출 대상.
+- 참가번호 **0092** · 개발 트랙 출품작 「AI 취재노트 — AI 답변 빨간펜 첨삭기」 · 시연 영상: <https://youtu.be/lWBwk9vB2pA>
+- 1차 예선 35.8 / 80(예선 통과·공개, 2026-12-24) → v6 개편 후 재제출 대상.
 
 ## 출처
 

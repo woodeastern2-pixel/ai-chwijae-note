@@ -27,7 +27,7 @@ interface SearchResponse {
   error: { code: string; message: string } | null;
 }
 
-export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
+export function SearchBox({ autoFocus = false, compact = false }: { autoFocus?: boolean; compact?: boolean }) {
   const [q, setQ] = useState('');
   const [results, setResults] = useState<SearchEntityResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -109,10 +109,10 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
           const target = active >= 0 ? results[active] : results[0];
           if (target) go(target.id);
         }}
-        className="group flex items-center gap-0 rounded-sm border border-line-strong bg-surface p-1 transition-colors focus-within:border-accent"
+        className={`group flex items-center gap-0 rounded-sm border border-line-strong bg-surface transition-colors focus-within:border-accent ${compact ? 'p-0.5' : 'p-1'}`}
       >
-        <span className="grid w-10 shrink-0 place-items-center text-fg-muted" aria-hidden="true">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <span className={`grid shrink-0 place-items-center text-fg-muted ${compact ? 'w-8' : 'w-10'}`} aria-hidden="true">
+          <svg viewBox="0 0 24 24" className={compact ? 'h-4 w-4' : 'h-5 w-5'} fill="none" stroke="currentColor" strokeWidth="1.8">
             <circle cx="11" cy="11" r="7" />
             <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
           </svg>
@@ -126,26 +126,28 @@ export function SearchBox({ autoFocus = false }: { autoFocus?: boolean }) {
           onFocus={() => q.trim().length >= 2 && setOpen(true)}
           autoFocus={autoFocus}
           enterKeyHint="search"
-          placeholder="가게·브랜드 이름 (예: 유디치과, 준오헤어)"
+          placeholder={compact ? '다른 브랜드 검색' : '가게·브랜드 이름 (예: 유디치과, 준오헤어)'}
           aria-label="가게·브랜드 이름 검색"
           aria-autocomplete="list"
           aria-controls={listId}
           aria-expanded={showPanel}
           role="combobox"
           maxLength={100}
-          className="min-w-0 flex-1 bg-transparent px-2 py-2.5 text-[15px] text-fg outline-none placeholder:text-fg-muted sm:text-base"
+          className={`min-w-0 flex-1 bg-transparent text-fg outline-none placeholder:text-fg-muted ${compact ? 'px-1.5 py-1.5 text-[13px]' : 'px-2 py-2.5 text-[15px] sm:text-base'}`}
         />
         {loading ? <span className="hidden shrink-0 pr-2 text-xs text-fg-muted sm:inline">찾는 중…</span> : null}
         <button
           type="submit"
-          className="shrink-0 rounded-sm bg-fg px-4 py-2.5 text-sm font-semibold text-canvas transition-colors hover:bg-accent-strong sm:px-5"
+          className={`shrink-0 rounded-sm bg-fg font-semibold text-canvas transition-colors hover:bg-accent-strong ${compact ? 'px-2.5 py-1.5 text-[12px]' : 'px-4 py-2.5 text-sm sm:px-5'}`}
         >
-          노트 열기
+          {compact ? '찾기' : '노트 열기'}
         </button>
       </form>
-      <p className="mt-2 px-1 text-xs text-fg-muted">
-        2자 이상 입력하면 GenRank.com 지수에서 브랜드를 실시간으로 찾습니다. 아직 지수에 없으면 같은 업종의 1위·인용처로 안내해 드립니다.
-      </p>
+      {!compact ? (
+        <p className="mt-2 px-1 text-xs text-fg-muted">
+          2자 이상 입력하면 GenRank.com 지수에서 브랜드를 실시간으로 찾습니다. 아직 지수에 없으면 같은 업종의 1위·인용처로 안내해 드립니다.
+        </p>
+      ) : null}
 
       {showPanel ? (
         <div

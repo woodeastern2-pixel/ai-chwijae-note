@@ -34,10 +34,10 @@ export async function generateMetadata({ params, searchParams }: NotePageProps):
     const called = report.ourCells.filter((c) => c.mentions > 0).length;
     const surfaces = report.surfaces.length || 6;
     const rate = pct(report.scoreSummary.mentions_4w, report.scoreSummary.trials_4w);
-    const title = `${name} — ${cat} 주간 취재노트 (${label})`;
+    const title = `${name} — ${cat} AI 답변 빨간펜 첨삭 (${label})`;
     const description = report.hasCategoryMentions
-      ? `${label} GenRank.com 지수 교차취재 · AI ${surfaces}곳 중 ${called}곳이 ${name}${josa(name, '을/를')} 불렀고 4주 언급률 ${rate}%${report.ourRank ? ` · ${cat} ${report.ourRank}위` : ''}. 단독 보도 질문·진술 불일치·취재원 집중도·1:1 승부·주간 마감표. 출처: GenRank.com`
-      : `${label} ${cat} AI 답변에서 ${name}${josa(name, '은/는')} 아직 불리지 않았습니다. 같은 업종 1위와 AI 6인의 진술, 인용 출처, 이번 주에 준비할 페이지를 봅니다. 출처: GenRank.com`;
+      ? `${label} GenRank.com 실제 응답 원문에 빨간펜 첨삭 · AI ${surfaces}곳 중 ${called}곳이 ${josa(name, '을/를')} 불렀고 4주 언급률 ${rate}%${report.ourRank ? ` · ${cat} ${report.ourRank}위` : ''}. 빠진 곳·엇갈린 1위·인용 집중(HHI), 그리고 홈페이지에 붙여넣을 고친 후 초안. 출처: GenRank.com`
+      : `${label} ${cat} AI 답변에서 ${name}${josa(name, '은/는')} 아직 불리지 않았습니다. 같은 업종 1위가 불린 응답 원문과 인용 출처를 빨간펜으로 첨삭하고, 이번 주에 붙여넣을 고친 후 초안을 만듭니다. 출처: GenRank.com`;
     return {
       title,
       description,
@@ -49,7 +49,7 @@ export async function generateMetadata({ params, searchParams }: NotePageProps):
         locale: 'ko_KR',
         siteName: 'AI 취재노트',
         url: canonical,
-        images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'AI 취재노트 — AI 6인의 교차취재 편집국' }],
+        images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'AI 취재노트 — AI 답변 빨간펜 첨삭기' }],
       },
       twitter: {
         card: 'summary_large_image',

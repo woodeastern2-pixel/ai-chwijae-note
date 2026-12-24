@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   NOTEBOOK_KEY,
+  NOTEBOOK_SYNC_EVENT,
   daysToNextEdition,
   issueLabel,
   nextEditionDate,
@@ -22,11 +23,22 @@ export function NotebookBar({ weekStart }: { weekStart: string }) {
   const [state, setState] = useState<NotebookState | null>(null);
 
   useEffect(() => {
-    try {
-      setState(parseNotebook(window.localStorage.getItem(NOTEBOOK_KEY)));
-    } catch {
-      setState(parseNotebook(null));
-    }
+    const load = () => {
+      try {
+        setState(parseNotebook(window.localStorage.getItem(NOTEBOOK_KEY)));
+      } catch {
+        setState(parseNotebook(null));
+      }
+    };
+    load();
+    window.addEventListener('storage', load);
+    window.addEventListener(NOTEBOOK_SYNC_EVENT, load);
+    window.addEventListener('focus', load);
+    return () => {
+      window.removeEventListener('storage', load);
+      window.removeEventListener(NOTEBOOK_SYNC_EVENT, load);
+      window.removeEventListener('focus', load);
+    };
   }, []);
 
   const days = daysToNextEdition(weekStart);

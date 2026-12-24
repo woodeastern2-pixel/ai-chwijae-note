@@ -16,7 +16,7 @@ export function SiteFooter() {
                 {issueLabel(weekStart)} · {weekLabel(weekStart)} ({dotDate(weekStart)}) 에디션 · Methodology {DEMO_MANIFEST.methodologyVersion}
               </p>
               <p className="leading-relaxed text-fg-soft">
-                AI 서비스 6곳이 같은 질문에 답한 내용을 매주 정리해 순위와 인용 출처를 공개하는 GenRank.com 지수를 교차취재해, 브랜드별 사건 파일과 주간 마감표로 엮는 편집국입니다. 모든 숫자·출처·순위는
+                AI 서비스 6곳이 같은 질문에 답한 실제 응답 원고를 펼쳐 빨간펜으로 첨삭하는 편집국입니다. AI가 부른 브랜드와 인용 출처를 원문에서 확인해 빠진 곳·엇갈린 1위·쏠린 출처를 표시하고, 홈페이지 FAQ에 붙여넣을 고친 후 초안과 주간 마감표를 만듭니다. 모든 숫자·출처·순위는
                 GenRank.com API v2 응답에서 나오며, 측정 주와 방법론 버전을 함께 표시합니다.
               </p>
               <p className="text-xs leading-relaxed text-fg-muted">
@@ -63,7 +63,7 @@ export function SiteFooter() {
             </div>
           </div>
           <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-line py-4 font-mono text-[11px] text-fg-muted">
-            <span>AI 취재노트 · AI 6인의 편집국 데스크</span>
+            <span>AI 취재노트 · AI 답변 빨간펜 첨삭기</span>
             <span>발행 매주 일요일 00:00 KST · 출처: GenRank.com</span>
           </div>
         </div>

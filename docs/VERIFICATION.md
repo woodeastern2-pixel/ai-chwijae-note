@@ -4,6 +4,31 @@
 
 > 비밀값은 모두 vault 이름 `GENRANK_API_KEY`로만 셸에 주입했으며, 이 문서·저장소·스냅샷 어디에도 키 원문이 없습니다.
 
+## v6 「AI 답변 빨간펜 첨삭기 (Red-Pen Proofreader)」 검증 — 2026-12-24
+
+환경: Node.js 24.24.0, Next.js 16.5.3 (Turbopack), React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5 · 헤드리스 Chromium 140 (Playwright 1.55) · `next start -p 3123`, `GENRANK_API_KEY` 없이 저장된 2026-52주 스냅샷 모드 · 실행 스크립트 `scripts/shoot-v6.mjs` · 결과 원문 `docs/screenshots-v6/verify-log.txt`
+
+| 항목 | 결과 |
+|---|---|
+| `npm run typecheck` | 통과 (오류 0) |
+| `npm test` | **50 / 50 통과** — 기존 38 + `tests/redpen.test.ts` 12 (실제 시드 응답으로 계산한 첨삭 마크·초안·수첩 저장 검증) |
+| `npm run build` | 통과 — `/`, `/api/search`, `/api/audit`, `/api/compare`, `/note/[id]`, `/industry/[key]`, `/opengraph-image`, `/robots.txt`, `/sitemap.xml`, `/icon.svg`, `/_not-found` |
+| 홈 `/` | 200 · `h1=AI 답변에 빨간펜을 대다` · 기본 ② 빨간펜 첨삭 · 빨간펜 획 SVG 15개 · `출처: GenRank.com` · `2026-52주 (2026.12.20)` · `Methodology 7.2` · `다음 에디션 2026.12.27 · v7.3` · 콘솔 오류 0 · 실패 요청 0 |
+| ① 원본 응답 | 실제 시드 `response_text` 발췌(마크다운만 정리) + AI가 부른 브랜드·순위 + 인용 도메인 6줄 |
+| ② 빨간펜 첨삭 | 유디치과 기본 질문: `6곳 모두 유디치과를 1위로 불렀다 — 근거 있음` · `취재원 30곳 분산 — HHI 532` · `1위 서울대학교치과병원만 인용받은 사각지대 5곳` · 원문 속 `유디치과`에 손그림 타원 |
+| 질문 칩 전환 | `사랑니 발치 잘하는 치과 추천해 줘`(0/6) → `6곳 모두 유디치과 누락 — 0/6` · `유디치과 누락 — 1위 서울대학교치과병원` · `AI마다 1위가 4갈래 — 진술 불일치` · `디지털 임플란트로 유명한 치과 어디야?`(1/6, 4주 통계 시트) |
+| 브랜드 탭 전환 | `서울대학교치과병원` → `6곳 중 4곳만 불렀다 — Claude · 네이버 AI 브리핑 누락` · `AI마다 1위가 2갈래 — 진술 불일치` · Claude 줄 `1위 연세대학교 치과대학병원` |
+| ③ 고친 후 초안 | `Q. 합리적인 가격의 네트워크 치과 브랜드는? / A. 유디치과는 … [주소]·[영업·진료 시간]·[대표 항목과 가격] …` · `문장 복사` → 클립보드 일치 · `교정수첩에 저장` → `localStorage['ai-chwijae-note:notebook:v1']`의 `redpen:dental-network-brands-affordable` 저장 · 홈 수첩 바 즉시 반영 |
+| 상세 `/note/{유디치과}?demo=1` | 200 · 첫 탭 `빨간펜 첨삭기` · 탭 13개(빨간펜·1면·교차취재·1:1 대조·취재원·교정지·현장검증) · 기존 6개 지면 순회 정상 · 딥링크 `https://www.genrank.com/ko-kr/e/%EC%9C%A0%EB%94%94%EC%B9%98%EA%B3%BC` · `…/q/dental-network-brands-affordable` |
+| 가로 넘침 · 10px 미만 글자 | 데스크톱 1440×1000 · 모바일 390×844 (홈 ②·③·질문 전환 / 상세) 전부 **0 · 0** |
+| 콘솔 오류 · 페이지 오류 · 실패 요청 | **0 · 0 · 0** |
+| 라우트 스모크 | `/` · 데모 노트 4곳 · 업종 3곳 · `/note/not-a-real-id` · `/sitemap.xml` · `/robots.txt` · `/opengraph-image` 모두 200, 임의 경로 404 |
+| OG 이미지 v6 | 1200×630 `image/png` 75,305B · `AI 답변에 빨간펜을 대다` + 빨간펜 타원 (Noto Serif KR 142자 서브셋) |
+| 금지 문구·이모지 | `app/ components/ lib/` grep 0건 (`한눈에 보기`·`인사이트`·`AI 코파일럿`·`대시보드`·이모지 없음) |
+| v6 스크린샷 | `docs/screenshots-v6/` 9장 (`00-home-compare-3modes.png` 합성 포함) |
+
+---
+
 ## 1. 정적 검사 · 단위 테스트
 
 | 명령 | 결과 |

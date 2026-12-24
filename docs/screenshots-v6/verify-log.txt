@@ -1,0 +1,56 @@
+desktop.home.http: 200
+desktop.home.h1: AI 답변에 빨간펜을 대다
+desktop.home.defaultMode: true
+desktop.home.source: true
+desktop.home.edition: true
+desktop.home.penStrokes: 15
+desktop.home.overflow: 0
+desktop.home.tiny: 0 
+shot: 02-home-redpen-desktop.png
+desktop.home.modeOriginal: true
+desktop.home.original.overflow: 0
+desktop.home.original.tiny: 0
+shot: 01-home-original-desktop.png
+desktop.home.redpenMarks: true
+desktop.home.redpenStrokes: 15
+desktop.home.draft: true
+desktop.home.copy: ok
+desktop.home.save: ok
+desktop.home.saveButton: true
+desktop.home.notebookBarSync: ok
+shot: 03-home-draft-desktop.png
+desktop.home.questionSwitch: true
+desktop.home.questionSwitch.overflow: 0
+desktop.home.brandSwitch: true
+shot: 08-home-redpen-snu-desktop.png
+desktop.note.h1: 유디치과
+desktop.note.defaultRedpenTab: true
+desktop.note.source: true
+desktop.note.edition: true
+desktop.note.tabs: 빨간펜 첨삭기 원본→첨삭→초안 | 1면 · 취재 요약 톱기사·발견 | 교차취재 · AI 6인 답변 인스펙터 | 1:1 대조 · 승패 역전 후보 | 취재원 · 인용 출처 도메인·유형 | 교정지 · 초안·마감표 초안·체크리스트 | 현장검증 · 페이지 진단 실시간 URL·HTML | 합리적인 가격의 네트워크 치과 브랜드는? 6/6 | 사랑니 발치 잘하는 치과 추천해 줘 0/6 | 임플란트 잘하기로 유명한 네트워크 치과 추천해 줘 3/6 | 임플란트로 유명한 치과 브랜드 어디야? 2/6 | 디지털 임플란트로 유명한 치과 어디야? 1/6 | ① 원본 응답 AI가 실제로 쓴 글 | ② 빨간펜 첨삭 틀린 곳·빠진 곳 | ③ 고친 후 초안 홈페이지에 붙여넣기
+desktop.note.overflow: 0
+desktop.note.tiny: 0 
+shot: 04-note-redpen-desktop.png
+desktop.note.tab.1면 · 취재 요약: ok(overflow 0, tiny 0)
+desktop.note.tab.교차취재 · AI 6인: ok(overflow 0, tiny 0)
+desktop.note.tab.1:1 대조 · 승패: ok(overflow 0, tiny 0)
+desktop.note.tab.취재원 · 인용 출처: ok(overflow 0, tiny 0)
+desktop.note.tab.교정지 · 초안·마감표: ok(overflow 0, tiny 0)
+desktop.note.tab.현장검증 · 페이지 진단: ok(overflow 0, tiny 0)
+desktop.note.genrankDeepLinks: 3
+desktop.note.entityDeepLink: https://www.genrank.com/ko-kr/e/%EC%9C%A0%EB%94%94%EC%B9%98%EA%B3%BC
+desktop.note.questionDeepLink: https://www.genrank.com/ko-kr/q/dental-network-brands-affordable
+og.http: 200 image/png 75305B
+mobile.home.h1: AI 답변에 빨간펜을 대다
+mobile.home.overflow: 0
+mobile.home.tiny: 0 
+mobile.home.redpenStrokes: 15
+shot: 05-home-redpen-mobile.png
+mobile.home.draft: ok
+mobile.home.draft.overflow: 0
+mobile.home.draft.tiny: 0
+shot: 06-home-draft-mobile.png
+mobile.home.questionSwitch: true
+mobile.home.questionSwitch.overflow: 0
+console.errors: 0
+request.failures: 0
