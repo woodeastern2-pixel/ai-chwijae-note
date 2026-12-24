@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { DraftText, PenIcon, PenMissingBar, PenTextMark, type PenTextMarkKind } from '@/components/redpen/PenMarks';
 import {
@@ -39,16 +39,19 @@ const MEMO_BORDER: Record<PenTone, string> = {
 };
 
 /**
- * v6.2 빨간펜 드로잉 타임라인(ms).
- * 카드(AI 답변)마다 95ms 시차 → 6곳 모두 60 + 5×95 = 535ms 에 시작하고,
- * 가장 긴 0.55s 획까지 더해도 1.085s 로 1.1초 안에 끝난다.
+ * v6.3 빨간펜 드로잉 타임라인(ms).
+ * 기계적인 95ms 등간격을 버리고 '읽고 긋는' 리듬으로 바꿨다.
+ * - 화면에 들어온 카드부터 0 → 140 → 280ms 시차로 그어진다(IntersectionObserver).
+ * - 화면 밖 카드는 잠가 두었다가 스크롤로 들어오는 순간 그 카드부터 다시 0 → 140 → 280ms.
+ * - 오른쪽 메모는 펜이 획의 70% 를 그은 순간 툭 붙는다(획이 끝나기를 기다리지 않는다).
  */
-const PEN_BASE_MS = 60;
-const PEN_STAGGER_MS = 95;
-const NOTE_AFTER_DRAW_MS = 180;
-const MARK_DRAW_MS: Record<PenTextMarkKind, number> = { circle: 550, underline: 380, strike: 420 };
-const BAR_DRAW_MS = 500;
-const FALLBACK_DRAW_MS = 380; // 통계 줄 등 원문 획 없이 메모 아이콘만 그어질 때
+const PEN_STAGGER_MS = 140;
+const NOTE_AT_DRAW_RATIO = 0.7;
+const MARK_DRAW_MS: Record<PenTextMarkKind, number> = { circle: 560, underline: 360, strike: 380 };
+const BAR_DRAW_MS = 480;
+const FALLBACK_DRAW_MS = 360; // 통계 줄 등 원문 획 없이 메모 아이콘만 그어질 때
+/** 카드마다 펜이 놓인 각도(deg)를 미세하게 흔들어 손글씨 느낌을 준다. */
+const PEN_TILTS = [-1.6, 1.2, -0.9, 1.5, -1.1, 0.8];
 
 function Chevron() {
   return (
@@ -70,13 +73,20 @@ interface RedPenDeskProps {
   initialMode?: Mode;
 }
 
-function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boolean; index: number }) {
-  // 카드별 위→아래 시차(95ms). 마지막 카드도 1.1초 안에 획이 끝난다.
-  const delay = PEN_BASE_MS + Math.min(index, 6) * PEN_STAGGER_MS;
+function LineRow({ line, redpen, index, revealDelay }: {
+  line: RedPenSurfaceLine;
+  redpen: boolean;
+  index: number;
+  /** 화면에 들어온 순간 정해지는 지연(ms). null 이면 아직 화면 밖 — 획과 메모를 잠가 둔다. */
+  revealDelay: number | null;
+}) {
+  const revealed = revealDelay !== null;
+  const delay = revealDelay ?? 0;
   const statsOnly = line.status === 'stats' || line.status === 'none';
   const rate = line.trials4w > 0 ? Math.round((line.mentions4w / line.trials4w) * 100) : 0;
   const mark = line.mark;
   const missed = redpen && mark !== null && mark.tone === 'neg';
+  const tilt = PEN_TILTS[index % PEN_TILTS.length];
 
   // 원문 위에 긋는 빨간펜: 1위로 꼽혔으면 동그라미 · 언급됐지만 순위가 낮으면 밑줄 · 누락이면 1위 경쟁사 이름에 취소선
   const textMark: PenTextMarkKind | null =
@@ -89,11 +99,15 @@ function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boo
       : null;
   const hit = textMark && line.targetName ? splitExcerpt(line.excerpt, [line.targetName]) : null;
   const drawMs = Math.max(textMark ? MARK_DRAW_MS[textMark] : 0, missed ? BAR_DRAW_MS : 0, FALLBACK_DRAW_MS);
-  // 오른쪽 여백 판정 메모는 펜이 다 그어질 무렵(+0.18s) 등장한다.
-  const noteDelay = delay + drawMs + NOTE_AFTER_DRAW_MS;
+  // 오른쪽 여백 판정 메모는 획이 70% 쯤 그어질 때 툭 붙는다.
+  const noteDelay = delay + Math.round(drawMs * NOTE_AT_DRAW_RATIO);
 
   return (
-    <li className="relative px-4 py-5 sm:px-6 sm:py-6">
+    <li
+      data-pen-row={index}
+      className={`relative px-4 py-5 sm:px-6 sm:py-6${redpen && !revealed ? ' pen-pending' : ''}`}
+      style={{ '--pen-tilt': `${tilt}deg` } as CSSProperties}
+    >
       {missed ? <PenMissingBar delay={delay} /> : null}
       <div className="grid gap-x-6 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_12.5rem]">
         <div className="min-w-0">
@@ -115,7 +129,7 @@ function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boo
                       data-mark={textMark}
                     >
                       {hit.hit}
-                      <PenTextMark kind={textMark} delay={delay} />
+                      <PenTextMark kind={textMark} delay={delay} tilt={tilt} />
                     </span>
                     {hit.after}
                   </>
@@ -147,7 +161,7 @@ function LineRow({ line, redpen, index }: { line: RedPenSurfaceLine; redpen: boo
               style={{ '--pen-delay': `${noteDelay}ms` } as CSSProperties}
             >
               <div className="flex items-start gap-2">
-                <PenIcon kind={mark.kind} delay={noteDelay + 40} size={18} />
+                <PenIcon kind={mark.kind} delay={noteDelay + 30} size={18} />
                 <p className="break-keep font-display text-[13.5px] font-bold leading-snug text-fg">{mark.label}</p>
               </div>
             </aside>
@@ -233,6 +247,49 @@ function SheetBody({ sheet, mode, onCopy, onSave, copied, saved, brandId, showDe
   brandId: string;
   showDeskLink: boolean;
 }) {
+  const redpen = mode === 'redpen';
+  const listRef = useRef<HTMLOListElement>(null);
+  // 카드 index → 그 카드가 화면에 들어온 순간의 시작 지연(ms). 없으면 아직 화면 밖.
+  const [reveal, setReveal] = useState<Record<number, number>>({});
+
+  // v6.3 — 화면에 보이는 상위 카드부터 차례로 깨운다. 아래 카드는 스크롤로 들어올 때 같은 리듬으로.
+  useEffect(() => {
+    if (!redpen) return;
+    const root = listRef.current;
+    if (!root) return;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-pen-row]'));
+    if (rows.length === 0) return;
+    const assign = (targets: HTMLElement[]) => {
+      setReveal((prev) => {
+        const fresh = targets.filter((el) => prev[Number(el.dataset.penRow)] === undefined);
+        if (fresh.length === 0) return prev;
+        const next = { ...prev };
+        fresh.forEach((el, i) => {
+          next[Number(el.dataset.penRow)] = i * PEN_STAGGER_MS;
+        });
+        return next;
+      });
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      assign(rows);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entering = entries
+          .filter((e) => e.isIntersecting)
+          .map((e) => e.target as HTMLElement)
+          .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+        if (entering.length === 0) return;
+        entering.forEach((el) => io.unobserve(el));
+        assign(entering);
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -10% 0px' },
+    );
+    rows.forEach((r) => io.observe(r));
+    return () => io.disconnect();
+  }, [redpen]);
+
   if (mode === 'draft') {
     return (
       <div className="border-t border-line px-4 py-5 sm:px-6 sm:py-6">
@@ -314,7 +371,6 @@ function SheetBody({ sheet, mode, onCopy, onSave, copied, saved, brandId, showDe
     );
   }
 
-  const redpen = mode === 'redpen';
   return (
     <div className="border-t border-line">
       {sheet.source === 'stats' ? (
@@ -322,9 +378,15 @@ function SheetBody({ sheet, mode, onCopy, onSave, copied, saved, brandId, showDe
           이 질문은 이번 주 응답 원문이 노트에 실려 있지 않아 <strong className="text-fg">최근 4주 언급 통계</strong>로 첨삭합니다.
         </p>
       ) : null}
-      <ol className="divide-y divide-line/70">
+      <ol ref={listRef} className="divide-y divide-line/70">
         {sheet.lines.map((line, i) => (
-          <LineRow key={line.modelId} line={line} redpen={redpen} index={i} />
+          <LineRow
+            key={line.modelId}
+            line={line}
+            redpen={redpen}
+            index={i}
+            revealDelay={redpen ? (reveal[i] ?? null) : 0}
+          />
         ))}
       </ol>
     </div>
@@ -389,6 +451,42 @@ export function RedPenDesk({
 
   const sheet =
     brand?.sheets.find((s) => s.questionSlug === questionByBrand[brand.id]) ?? brand?.sheets[0] ?? null;
+
+  // 모드가 바뀔 때: 클릭 순간의 높이를 잡아 둔 뒤 새 패널 높이로 부드럽게 늘리고 줄인다.
+  const panelKey = `${brand?.id ?? ''}|${sheet?.questionSlug ?? ''}|${mode}`;
+  const panelWrapRef = useRef<HTMLDivElement>(null);
+  const heightLockRef = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    const el = panelWrapRef.current;
+    const from = heightLockRef.current;
+    heightLockRef.current = null;
+    if (!el || from === null) return;
+    const to = el.scrollHeight;
+    if (Math.abs(to - from) < 1) return;
+    el.style.transition = 'none';
+    el.style.height = `${from}px`;
+    el.style.overflow = 'hidden';
+    void el.offsetHeight;
+    el.style.transition = 'height 0.34s cubic-bezier(0.32, 0.72, 0, 1)';
+    el.style.height = `${to}px`;
+    let finished = false;
+    let timer = 0;
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target === el && event.propertyName === 'height') finish();
+    };
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      el.style.transition = '';
+      el.style.height = '';
+      el.style.overflow = '';
+      el.removeEventListener('transitionend', onEnd);
+      window.clearTimeout(timer);
+    };
+    el.addEventListener('transitionend', onEnd);
+    timer = window.setTimeout(finish, 600);
+  }, [panelKey]);
 
   // 질문·브랜드가 바뀌면 복사/저장 표시를 초기화하고, 이미 저장된 초안인지 localStorage 에서 확인한다.
   const itemKey = brand && sheet ? `${brand.id}|${sheet.questionSlug}` : '';
@@ -475,6 +573,16 @@ export function RedPenDesk({
     setQuestionByBrand((prev) => ({ ...prev, [brand.id]: slug }));
   }
 
+  // 모드 클릭 순간의 패널 높이를 잡아 둔 뒤 바꾼다 — 화면이 덜컥 줄거나 늘지 않도록.
+  function selectMode(next: Mode) {
+    if (next === mode) return;
+    const el = panelWrapRef.current;
+    if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      heightLockRef.current = el.getBoundingClientRect().height;
+    }
+    setMode(next);
+  }
+
   return (
     <section aria-label="AI 답변 빨간펜 첨삭기" className={variant === 'home' ? 'border-b border-line-strong' : ''}>
       {/* ---------- 2. 브랜드 & 질문 한 줄 바 (home) ---------- */}
@@ -544,7 +652,7 @@ export function RedPenDesk({
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setMode(m.id)}
+                    onClick={() => selectMode(m.id)}
                     className={`relative z-10 py-1.5 text-[13px] font-bold leading-none transition-colors duration-200 sm:text-[13.5px] ${
                       active ? 'text-canvas' : 'text-fg-soft hover:text-fg'
                     }`}
@@ -569,7 +677,7 @@ export function RedPenDesk({
               <div className="mt-2.5 space-y-2 border-l-2 border-line pl-3.5">
                 {sheet.marks.map((m, i) => (
                   <div key={m.id} className="flex items-start gap-2">
-                    <PenIcon kind={m.kind} delay={i * 60} size={16} />
+                    <PenIcon kind={m.kind} delay={i * 80} size={16} />
                     <p className="break-keep text-[12.5px] leading-relaxed text-fg-soft">
                       <strong className="font-semibold text-fg">{m.label}</strong> — {m.note}
                     </p>
@@ -588,17 +696,19 @@ export function RedPenDesk({
             </details>
           </div>
 
-          <div key={`${brand.id}|${sheet.questionSlug}|${mode}`} className="pen-panel">
-            <SheetBody
-              sheet={sheet}
-              mode={mode}
-              onCopy={handleCopy}
-              onSave={handleSave}
-              copied={copied}
-              saved={saved}
-              brandId={brand.id}
-              showDeskLink={variant === 'home'}
-            />
+          <div ref={panelWrapRef}>
+            <div key={panelKey} className="pen-panel">
+              <SheetBody
+                sheet={sheet}
+                mode={mode}
+                onCopy={handleCopy}
+                onSave={handleSave}
+                copied={copied}
+                saved={saved}
+                brandId={brand.id}
+                showDeskLink={variant === 'home'}
+              />
+            </div>
           </div>
 
           <footer className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-line bg-surface-2/50 px-4 py-2 font-mono text-[11px] text-fg-muted sm:px-6">

@@ -8,9 +8,55 @@
 
 ![AI 취재노트 v6.1 전/후 비교 — 빨간펜 한 장에 시선 집중](docs/screenshots-v6-1/00-before-after-redpen-desktop.png)
 
-> **v6.1 「빨간펜 한 장에 시선 집중」(2026-12-24)** — 대표님 피드백 “시선이 이것저것 너무 많아서 분산되잖아? 진짜 필요한것만 딱 뽑아서 볼 수 있도록 다시 디자인 해봐”에 따라, v6의 데이터·발견 엔진·`localStorage` 교정수첩·딥링크·OG·테스트 50개는 그대로 두고 첫 화면만 **3덩어리**로 덜어냈다. 아래 v6 설명은 이 차이를 알고 읽는다(현재 화면은 v6.2).
+> **v6.1 「빨간펜 한 장에 시선 집중」(2026-12-24)** — 대표님 피드백 “시선이 이것저것 너무 많아서 분산되잖아? 진짜 필요한것만 딱 뽑아서 볼 수 있도록 다시 디자인 해봐”에 따라, v6의 데이터·발견 엔진·`localStorage` 교정수첩·딥링크·OG·테스트 50개는 그대로 두고 첫 화면만 **3덩어리**로 덜어냈다. 아래 v6 설명은 이 차이를 알고 읽는다(현재 화면은 v6.3).
 >
 > **v6.2 「빨간펜 드로잉 모션」(2026-12-24)** — 대표님 피드백 “뭔가 애니메이션? 이나 동적으로 보이는 그런 효과가 있으면 좋겠어 너무 밋밋하지 않아??”에 따라, 레이아웃·문구·데이터는 그대로 두고 새 라이브러리 없이 순수 CSS keyframes + SVG `stroke-dasharray/dashoffset`만으로 빨간펜이 실제로 그어지는 모션을 넣었다.
+>
+> **v6.3 「빨간펜 손맛 리파인」(2026-12-24)** — 대표님 피드백 “좀 더 잘 고쳐봐 어색한데?”에 따라, v6.2 데모 GIF 프레임 16장을 직접 열어 어색한 곳을 진단하고 모양·리듬·전환·데모 GIF를 다시 손봤다(현재 화면은 v6.3).
+
+---
+
+## v6.3 「빨간펜 손맛 리파인」 — 어색했던 원인을 프레임에서 찾아 고치다
+
+v6.2 GIF(`720×500 · 12.5fps · 7.33s`)에서 16프레임을 뽑아 4배로 확대해 보고, 아래 여섯 가지를 확인했다.
+
+| GIF 프레임에서 본 것 | 원인 (v6.2 코드·실측) |
+|---|---|
+| 동그라미가 **옆 글자를 뚫고 지나갔다** — `유디치과와`의 `와`, `유디치과부터`의 `부`, `준오헤어가`의 `가` | 타원 상자를 글자 좌우로 `0.45em`(≈7px)씩 넓게 잡고(`left:-0.45em; width:calc(100%+0.95em)`), 상자 높이를 줄 높이(1.85)에 맞췄다. 실측: 타원 SVG 오른쪽 끝이 다음 글자 박스 안으로 1.8px 들어갔다(789.4px vs 787.6px) |
+| 동그라미가 **기계적인 대칭 타원** — 카드마다 똑같이 오른쪽 중간에서 시작해 위에서 닫힘 | 기울기·비대칭·여유(overshoot)가 없고, 줄 높이만큼 세로로 부풀어 줄 사이까지 닿았다. 획 두께 3px 일정, 카드 간 차이 0 |
+| **6장 전부가 95ms 등간격**으로 1.1초 안에 몰아서 그어짐 — 화면 밖 3장까지 함께 | 카드 index × 95ms 고정 시차. 화면(1000px)에는 상위 3장만 보이는데 아래 3장도 같이 그어져 산만 |
+| 메모가 **펜이 완전히 멈춘 뒤 +180ms**에 따로 움직임 | `noteDelay = delay + drawMs + 180ms` — 획과 메모가 한 동작으로 안 이어짐 |
+| `고친 초안`을 누르면 **화면이 덜컥 점프** (패널 1,590px → 335px, 아래 `내 취재수첩`·푸터가 순간 이동) | 높이 잠금 없음(단, 인디케이터 자체 정렬은 221.3px ±0.05px로 맞았음) |
+| GIF가 **뚝뚝 끊겼다** — 12.5fps(80~90ms 프레임)라 0.55s 획이 6~7프레임뿐. 1440×1000을 1024×712로 줄여 찍어 글자가 7px 수준 | 1440×1000 뷰포트를 `recordVideo 1024×712`로 축소 녹화 후 720×500 → 이중 축소. 12fps |
+
+### 고친 내용
+
+| 항목 | v6.3 |
+|---|---|
+| **동그라미 손맛** | 왼쪽 위(9.8,12.4)에서 **반시계(왼쪽 → 아래 → 오른쪽 → 위)로 한 번에 감고**, 시작점을 살짝 지나쳐 아래로 꺾여 내려오는 꼬리(overshoot). 왼쪽은 조금 팽팽하고 오른쪽은 살짝 불룩한 비대칭 베지어(`viewBox 100×44`), `strokeLinecap=round`, 2.6px, `#b83227` |
+| **겹침 수정** | 타원 상자를 줄 높이(1.85)가 아닌 **글자 키(`line-height: 1.16`)** 에 맞추고, `.pen-marked` 좌우 여백 `0.24em` + 외곽 `0.18em`. 실측: 스트로크 외곽 790.1px vs 다음 글자 `와` 박스 왼쪽 791.2px → **박스 밖 1.1px** (v6.2 는 SVG 끝 789.4px가 박스 787.6px 안으로 1.8px). 줄바꿈 변화 없음(준오헤어 redpen/original 문단 높이 `[167,167,167,139,167,167]` 동일) |
+| **취소선·밑줄·누락 바** | 취소선: 왼쪽 아래 → 오른쪽 위로 완만히 기울며 중간이 미세하게 처지는 한 획(2.5px). 밑줄: 시작·끝이 살짝 뜨는 한 획(2.5px). 누락 바: 2.3px. 카드마다 `--pen-tilt` **±1.6°** 로 펜이 놓인 각도를 미세하게 흔듦 |
+| **리듬** | 화면 안 상위 3장은 **0 → 140ms → 280ms**, 동그라미 0.56s · 밑줄 0.36s · 취소선 0.38s · 누락 바 0.48s, 이징 `cubic-bezier(0.32, 0.72, 0, 1)` — 상위 3장 최장 840ms. 화면 밖 3장은 `pen-pending`(획 dashoffset 1 · 메모 opacity 0)으로 잠가 두고, **IntersectionObserver**(threshold 0.15, bottom −10%)가 스크롤 진입 순간 그 카드부터 다시 0 → 140ms로 깨운다 |
+| **메모 타이밍** | 획이 **70%** 그어질 때 툭 — `noteDelay = delay + round(dur × 0.7)`(392 / 532 / 672ms). `opacity 0→1` + `translateX(4px→0)` + `scale(0.97→1)`, 0.3s |
+| **3단 스위치** | 인디케이터 `transform 0.3s`, 패널 페이드 `0.22s`(같은 이징). 모드 클릭 순간 **패널 높이를 잡아 두고 0.34s로 부드럽게 늘리고 줄임**(transitionend 후 `auto` 복귀) — 39 rAF 샘플 중 22단계 높이 변화, 첫 프레임 1,590px 유지, 푸터 22단계로 따라 내려옴. `원본 → 빨간펜` 복귀 시 remount로 위 3장부터 다시 그어짐 |
+| **데모 GIF** | 1024×712 뷰포트를 **1:1로 녹화** → `720×500 · 20fps(50ms) · 6.2초 · 124프레임 · 2.40MB` (`palettegen 128색 · paletteuse bayer_scale=4`). 장면: 로드 → 드로잉(상위 3장) → 머무름 → 서울대 전환 드로잉 → `원본` → `고친 초안` → `문장 복사` |
+| **접근성** | `prefers-reduced-motion: reduce` — 잠긴 카드까지 모든 획 `animation: none`·dashoffset 0, 메모 opacity 1, 패널 opacity 1, 인디케이터 transition 0s, 높이 잠금도 쓰지 않음 |
+
+![빨간펜 드로잉 데모 v6.3](docs/screenshots-v6-3/redpen-motion-demo.gif)
+
+*데모 GIF v6.3 (720×500 · 20fps · 6.2초 · 2.40MB): 첫 로드 → 유디치과 드로잉(위 3장 0/140/280ms) → 서울대학교치과병원 전환 드로잉 → `원본` → `고친 초안`(높이 부드럽게) → `문장 복사` 피드백.*
+
+| 01 빨간펜 완료 | 02 서울대 — 취소선·누락 바 | 03 드로잉 도중(320ms) | 04 스크롤 진입 — 아래 카드부터 |
+|---|---|---|---|
+| ![완료](docs/screenshots-v6-3/01-redpen-settled.png) | ![서울대](docs/screenshots-v6-3/02-redpen-snu-settled.png) | ![도중](docs/screenshots-v6-3/03-redpen-mid-draw.png) | ![스크롤](docs/screenshots-v6-3/04-redpen-scroll-reveal.png) |
+
+| 05 원본 | 06 문장 복사 피드백 | 07 사랑니 0/6 — 취소선 3·누락 바 6 | 08 준오헤어 — 낮은 순위 밑줄 |
+|---|---|---|---|
+| ![원본](docs/screenshots-v6-3/05-home-original.png) | ![복사](docs/screenshots-v6-3/06-home-draft-copied.png) | ![사랑니](docs/screenshots-v6-3/07-home-wisdom-allmissing-settled.png) | ![준오](docs/screenshots-v6-3/08-home-juno-underline-settled.png) |
+
+추가: 09 모바일 390×844 · 10 상세 `/note/{유디치과}` · 11 서울대 4주 통계 1/6 · GIF 연속 프레임 `frames/` 10장 · 검증 로그 [docs/screenshots-v6-3/verify-log.txt](docs/screenshots-v6-3/verify-log.txt)
+
+재현: `next start -p 3123` 후 `node scripts/shoot-v6-3.mjs`. 데모 GIF: `node scripts/record-v6-3-gif.mjs`(Playwright `recordVideo` 1024×712 → `fps=20,scale=720:-2` · `palettegen max_colors=128:stats_mode=diff` · `paletteuse dither=bayer:bayer_scale=4:diff_mode=rectangle`) → `docs/screenshots-v6-3/redpen-motion-demo.gif`.
 
 ---
 
@@ -368,7 +414,7 @@ lib/
   ax/context.ts · ax/drafts.ts · audit/*
 tests/                       format·rules·ax·audit·headToHead·newsroom + redpen ★ (v6 빨간펜 12)
 data/seed/                   2026-52주 주간 스냅샷 41개 응답
-docs/                        VERIFICATION.md · screenshots/ (v5 23장) · screenshots-v6/ (v6 9장) · screenshots-v6-1/ (v6.1 13장 + verify-log.txt) · screenshots-v6-2/ (v6.2 10장 + redpen-motion-demo.gif + verify-log.txt)
+docs/                        VERIFICATION.md · screenshots/ (v5 23장) · screenshots-v6/ (v6 9장) · screenshots-v6-1/ (v6.1 13장 + verify-log.txt) · screenshots-v6-2/ (v6.2 10장 + redpen-motion-demo.gif + verify-log.txt) · screenshots-v6-3/ (v6.3 11장 + redpen-motion-demo.gif + frames/ 10장 + verify-log.txt)
 assets/fonts/                OG 서브셋 폰트 + 사용 글리프(og-chars.txt)
 scripts/prefetch-seed.ts     스냅샷 수집
 scripts/shoot-v6.mjs         ★ v6 Playwright 스크린샷 + 검증 (데스크톱 1440×1000 · 모바일 390×844)
@@ -377,7 +423,43 @@ scripts/shoot-v6-1.mjs       ★ v6.1 Playwright 스크린샷 + 검증 (상단 �
 scripts/compose-v6-1.py      ★ v6 ↔ v6.1 전/후 나란히 비교 합성 이미지
 scripts/shoot-v6-2.mjs       ★ v6.2 Playwright 검증 (드로잉 타임라인·rAF 실측·전환 재실행·슬라이딩 인디케이터·복사 피드백·reduced-motion)
 scripts/record-v6-2-gif.mjs  ★ v6.2 데모 GIF용 화면 녹화 (Playwright recordVideo)
+scripts/shoot-v6-3.mjs       ★ v6.3 Playwright 검증 (0/140/280ms 리듬·화면 밖 잠금·스크롤 진입·70% 메모 팝·높이 잠금·인디케이터 정렬·reduced-motion)
+scripts/record-v6-3-gif.mjs  ★ v6.3 데모 GIF 녹화 + 20fps 인코딩 (1024×712 1:1 → 720×500 · 2.4MB)
 ```
+
+---
+
+## v6.3 검증 요약 (2026-12-24 · 로컬 프로덕션 서버 · 저장된 2026-52주 스냅샷 모드)
+
+| 항목 | 결과 |
+|---|---|
+| `npm run typecheck` | 통과 (오류 0) |
+| `npm test` | **50 / 50 통과** (기존 그대로) |
+| `npm run build` | 통과 — 라우트 전부 |
+| 드로잉 리듬 | 화면 안 상위 3장 `0 → 140 → 280ms` · 동그라미 `560ms` · 이징 `cubic-bezier(0.32, 0.72, 0, 1)` · 상위 3장 최장 `840ms` |
+| 화면 밖 잠금 | 초기 6장 중 화면 안 3장만 드러남 · 아래 3장 `pen-pending`(`animationName: none`, 획 dashoffset 1, 메모 opacity 0) |
+| 스크롤 진입 | 500px 스크롤 → 3·4번 카드가 `0 → 140ms`로 깨고 5번은 아직 잠금. 페이지 맨 아래에서 6장 모두 드러남 |
+| 메모 타이밍 | 획의 70% 지점 — 메모 지연 `392 / 532 / 672ms`(= 카드 지연 + 0.56s×0.7) · `pen-note-in 0.3s` |
+| 실제 진행(rAF) | 중간 상태 32프레임 포착 · `liveDuration 667ms` (첫 획 ~ 마지막 획) |
+| 드로잉 도중(320ms) | 1번 오프셋 0.03 · 2번 0.13 · 3번 0.82 · 잠긴 3장은 1 그대로 · 메모 전부 opacity 0 |
+| 메모 등장 모션 | noteDelay+110ms 시점 opacity 0.900 · scale 0.997 · translateX 0.40px (4px→0) |
+| 브랜드 전환(서울대) | 패널 remount(`old 0`) · running 6 · 마크 `strike 1 + circle 1` · 누락 바 2 · 화면 안 3장만 드러남 · 잠긴 메모 0 · `pen-panel-in 0.22s` |
+| 질문 전환(서울대 사랑니·4주 통계) | `old 0` · running 16 · 누락 바 5 · 마크 0 · `4주 통계 · AI 6곳 중 1곳 언급` |
+| 유디치과 사랑니(원문 0/6) | 취소선 3 · 누락 바 6 |
+| 준오헤어(낮은 순위) | 밑줄 2 · 동그라미 2 · 줄바꿈 redpen/original 동일 |
+| 3단 스위치 인디케이터 | `transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)` · 모드별 인디케이터 좌우 경계 −1.2px 이내 버튼 경계와 일치(원본 `388.0..609.3` · 빨간펜 `609.3..830.7` · 초안 `830.7..1052.0`) |
+| 높이 안정화 | 고친 초안 클릭: 순간 1,590px 유지 → 0.34s에 307px로 부드럽게 수축(39 rAF 샘플 중 22단계) · 푸터도 22단계 · 종료 후 `style.height` 제거되어 inner와 일치(301.3px) |
+| 원본 → 빨간펜 복귀 | 높이 301 → 1,485px로 늘며 재실행 · 위 3장만 드러나고 아래 3장은 다시 잠금(메모 0) · 종료 후 초기 높이 1,590px 복귀 |
+| 문장 복사 피드백 | `복사됨 — 붙여넣으세요` + 체크 획 `pen-stroke-draw 0.38s` · 클립보드 일치 · 2.3초 뒤 복귀 |
+| `prefers-reduced-motion` | 잠긴 카드까지 획 `animation: none`·dashoffset 0 · 메모 opacity 1 · 패널 opacity 1 · 인디케이터 transition 0s · 높이 잠금 없음 |
+| 상세 `/note/{유디치과}?demo=1` | 빨간펜 첨삭기 안에서도 드로잉 재실행 · 넘침 0 |
+| 가로 넘침 | 데스크톱 1440×1000 · 모바일 390×844 전 모드 **0** |
+| 콘솔 오류 · 실패 요청 | **0 · 0** |
+| 금지 문구·이모지 | 렌더 화면 **0건** · 소스 grep **0건** · 자연스러운 한국어(`꼽았다`/`언급한`) 유지 |
+| 데모 GIF | `docs/screenshots-v6-3/redpen-motion-demo.gif` · 720×500 · **20fps** · 6.2초 · 124프레임 · 2,512,311B (2.40MB) |
+| 스크린샷 | `docs/screenshots-v6-3/` 11장 + `frames/` 연속 프레임 10장 + `verify-log.txt` |
+
+검증 로그 원문: [`docs/screenshots-v6-3/verify-log.txt`](docs/screenshots-v6-3/verify-log.txt)
 
 ---
 

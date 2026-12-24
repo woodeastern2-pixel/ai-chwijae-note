@@ -4,6 +4,48 @@
 
 > 비밀값은 모두 vault 이름 `GENRANK_API_KEY`로만 셸에 주입했으며, 이 문서·저장소·스냅샷 어디에도 키 원문이 없습니다.
 
+## v6.3 「빨간펜 손맛 리파인」 검증 — 2026-12-24
+
+대표님 피드백: “좀 더 잘 고쳐봐 어색한데?”. v6.2 데모 GIF(`docs/screenshots-v6-2/redpen-motion-demo.gif`)에서 16프레임을 추출해 눈으로 확인한 뒤 아래를 고쳤다(새 dependency 없음).
+
+- **프레임에서 본 것**: ① 타원이 `유디치과와`의 `와`·`유디치과부터`의 `부`·`준오헤어가`의 `가`를 뚫고 지나감 — 타원 상자 `left:-0.45em; width:calc(100%+0.95em)`에 줄 높이(1.85) 기준 높이 → 실측: SVG 끝 789.4px가 다음 글자 박스 787.6px 안으로 1.8px 침범. ② 대칭 타원이 오른쪽 중간에서 시작해 위에서 닫힘, 기울기·overshoot 없음. ③ 6장 전부 95ms 등간격으로 1.1초에 몰아 그림(화면 밖 3장 포함). ④ 메모는 획 종료 뒤 +180ms에 따로 등장. ⑤ `고친 초안` 클릭 시 패널이 1,590px → 335px로 순간 점프. ⑥ GIF 12.5fps(80~90ms)라 0.55s 획이 6~7프레임뿐이고, 1440×1000을 1024×712로 줄여 찍어 글자가 7px 수준.
+- **코드**: `components/redpen/PenMarks.tsx`(동그라미 path 를 왼쪽 위 시작 반시계 + overshoot 꼬리로 재작성, 취소선·밑줄·누락 바 획 다듬음, `tilt` prop), `components/redpen/RedPenDesk.tsx`(140ms 리듬·70% 메모 타이밍·IntersectionObserver 잠금/해제·높이 잠금 전환), `app/globals.css`(`--pen-ease: cubic-bezier(0.32, 0.72, 0, 1)`, `.pen-marked` 여백·높이 재조정, `pen-pending` 잠금 규칙, 메모 `translateX(4px)+scale(0.97)`).
+
+환경: Node.js 24.24.0, Next.js 16.5.3 (Turbopack), React 19.3.1, TypeScript 5.9.3, Tailwind CSS 4.3.5 · 헤드리스 Chromium 140 (Playwright 1.55) · `next start -p 3123`, `GENRANK_API_KEY` 없이 저장된 2026-52주 스냅샷 모드 · 실행 스크립트 `scripts/shoot-v6-3.mjs` · 데모 녹화 `scripts/record-v6-3-gif.mjs` · 결과 원문 `docs/screenshots-v6-3/verify-log.txt`
+
+| 항목 | 결과 |
+|---|---|
+| `npm run typecheck` | 통과 (오류 0) |
+| `npm test` | **50 / 50 통과** (기존 그대로) |
+| `npm run build` | 통과 — 라우트 전부 |
+| 드로잉 리듬 | 상위 3장 `0 → 140 → 280ms` · 동그라미 `560ms` · 밑줄 `360ms` · 취소선 `380ms` · 누락 바 `480ms` · 이징 `cubic-bezier(0.32, 0.72, 0, 1)` · 상위 3장 최장 `840ms` |
+| 화면 밖 잠금 | 초기 드러남 3장 / 잠금 3장(`animationName: none`, dashoffset 1, 메모 opacity 0) |
+| 스크롤 진입 | `scrollTo(0,500)` 즉시 → 3·4번 카드 `0 → 140ms`로 깨고 5번은 잠금. 맨 아래에서 6장 모두 드러나 메모 6개 |
+| 메모 타이밍 | 획의 70% — 메모 지연 `392 / 532 / 672ms`(= 카드 지연 + 0.56s×0.7) · `pen-note-in 0.3s` |
+| 실제 진행(rAF) | 71샘플 · 중간 상태 32프레임 · `liveDuration 667ms` |
+| 드로잉 도중(320ms) | 오프셋 1번 0.03 / 2번 0.13 / 3번 0.82 / 잠긴 3장 1 그대로 · 메모 전부 opacity 0 |
+| 메모 등장 모션 | noteDelay+110ms 시점 opacity 0.900 · scale 0.997 · translateX 0.40px |
+| 타이포 여유(실측) | 타원 스트로크 외곽 790.1px vs 다음 글자 `와` 박스 왼쪽 791.2px(박스 밖 1.1px) · v6.2는 SVG 끝 789.4px가 박스 787.6px 안으로 1.8px · `pen-marked` 여백 0.24em |
+| 줄바꿈 | 준오헤어 문단 높이 redpen/original 동일 `[167,167,167,139,167,167]` |
+| 브랜드 전환(서울대) | 패널 remount(`old 0`) · running 6 · 마크 `strike 1 + circle 1` · 누락 바 2 · 화면 안 3장만 드러남 · 잠긴 메모 0 · `pen-panel-in 0.22s` |
+| 질문 전환(서울대 사랑니·4주 통계) | `old 0` · running 16 · 누락 바 5 · 마크 0 · `4주 통계 · AI 6곳 중 1곳 언급` |
+| 유디치과 사랑니(원문 0/6) | 취소선 3 · 누락 바 6 |
+| 준오헤어(낮은 순위) | 밑줄 2 · 동그라미 2 |
+| 3단 스위치 인디케이터 | `transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)` · 배경 `rgb(184, 50, 39)` · 원본 `388.0..609.3` · 빨간펜 `609.3..830.7` · 초안 `830.7..1052.0`(버튼 경계와 1.2px 이내) |
+| 높이 안정화 | 고친 초안 클릭: 첫 샘플 1,590px → 0.34s에 307px(39 rAF 샘플 중 22단계 높이·푸터 22단계) → 종료 후 `style.height` 제거, wrap 301.3px = inner 301.3px |
+| 원본 → 빨간펜 복귀 | 301px → 1,485px로 늘며 재실행 · 위 3장만 드러남 · 잠긴 메모 0 · 종료 후 초기 1,590px 복귀 |
+| 문장 복사 피드백 | `복사됨 — 붙여넣으세요` + 체크 획 `pen-stroke-draw 0.38s` · 클립보드 일치 · 2.3초 뒤 `문장 복사` 복귀 |
+| `prefers-reduced-motion` | 잠긴 카드 포함 획 `animation: none`·dashoffset 0 · 메모 opacity 1 · 패널 opacity 1 · 인디케이터 transition 0s · 높이 잠금 없음(`style.height` 빈 값) |
+| 상세 `/note/{유디치과}?demo=1` | 빨간펜 첨삭기 안에서도 드로잉 재실행(marks 6) · 넘침 0 |
+| 모바일 390×844 | 동그라미 6 · 드러남 2 / 잠금 4 · 넘침 0 · 금지 문구·이모지 0 |
+| 가로 넘침 | 데스크톱 1440×1000 · 모바일 390×844 전 모드 **0** |
+| 콘솔 오류 · 실패 요청 | **0 · 0** |
+| 금지 문구·이모지 | 렌더 화면 **0건** · 소스 grep **0건** · `꼽았다`/`언급한` 유지 |
+| 데모 GIF | `docs/screenshots-v6-3/redpen-motion-demo.gif` · 720×500 · **20fps**(전 프레임 50ms) · 6.2초 · 124프레임 · 2,512,311B (2.40MB) |
+| 스크린샷 | `docs/screenshots-v6-3/` 11장 + `frames/` 연속 프레임 10장 + `verify-log.txt` |
+
+---
+
 ## v6.2 「빨간펜 드로잉 모션」 검증 — 2026-12-24
 
 대표님 요청: “뭔가 애니메이션? 이나 동적으로 보이는 그런 효과가 있으면 좋겠어 너무 밋밋하지 않아??”. 새 dependency 없이 **순수 CSS keyframes + SVG `stroke-dasharray/stroke-dashoffset`**만으로 빨간펜 드로잉(동그라미·밑줄·취소선·누락 바)·카드별 시차·전환 재실행·3단 스위치 슬라이딩 인디케이터·패널 전환·복사 피드백을 추가했다(네온·글로우·바운스·패럴랙스 없음).

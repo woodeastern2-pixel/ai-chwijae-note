@@ -1,0 +1,118 @@
+desktop.home.http: 200
+motion.marks: [{"row":0,"kind":"circle","pending":false,"delay":0,"dur":560,"ease":"cubic-bezier(0.32, 0.72, 0, 1)","name":"pen-stroke-draw"},{"row":1,"kind":"circle","pending":false,"delay":140,"dur":560,"ease":"cubic-bezier(0.32, 0.72, 0, 1)","name":"pen-stroke-draw"},{"row":2,"kind":"circle","pending":false,"delay":280,"dur":560,"ease":"cubic-bezier(0.32, 0.72, 0, 1)","name":"pen-stroke-draw"},{"row":3,"kind":"circle","pending":true,"delay":0,"dur":0,"ease":"ease","name":"none"},{"row":4,"kind":"circle","pending":true,"delay":0,"dur":0,"ease":"ease","name":"none"},{"row":5,"kind":"circle","pending":true,"delay":0,"dur":0,"ease":"ease","name":"none"}]
+motion.bars: []
+motion.notes: [{"row":0,"pending":false,"delay":392,"dur":300,"ease":"cubic-bezier(0.32, 0.72, 0, 1)","name":"pen-note-in"},{"row":1,"pending":false,"delay":532,"dur":300,"ease":"cubic-bezier(0.32, 0.72, 0, 1)","name":"pen-note-in"},{"row":2,"pending":false,"delay":672,"dur":300,"ease":"cubic-bezier(0.32, 0.72, 0, 1)","name":"pen-note-in"},{"row":3,"pending":true,"delay":0,"dur":0,"ease":"ease","name":"none"},{"row":4,"pending":true,"delay":0,"dur":0,"ease":"ease","name":"none"},{"row":5,"pending":true,"delay":0,"dur":0,"ease":"ease","name":"none"}]
+motion.stagger140ms: ok — 0,140,280
+motion.firstCardImmediate: ok — 0ms
+motion.top3OnlyInView: ok — revealed 3, pending 3
+motion.pendingLocked: ok — 3:none,4:none,5:none
+motion.circleDur: ok — 560ms
+motion.easing: ok — cubic-bezier(0.32, 0.72, 0, 1)
+motion.top3DrawUnder1000ms: ok — 840ms
+motion.noteAt70pct: ok — 392,392,392 vs 392,392,392ms
+motion.noteAnim: ok — {"row":0,"pending":false,"delay":392,"dur":300,"ease":"cubic-bezier(0.32, 0.72, 0, 1)","name":"pen-note-in"}
+motion.pendingNoteHidden: ok — 3:none,4:none,5:none
+motion.panelAnim: ok — pen-panel-in 0.22s cubic-bezier(0.32, 0.72, 0, 1)
+motion.liveSamples: 71 samples, midStates 32, firstSeen 1003ms, finished 1670ms, liveDuration 667ms
+motion.liveProgressed: ok — midStates 32
+motion.liveFinishedUnder1100ms: ok — 667ms from first painted stroke
+desktop.home.h1: ok — 6/6 · 합리적인 가격의 네트워크 치과 브랜드는?
+desktop.home.defaultRedpen: ok
+desktop.home.modes: ok
+desktop.home.circleMarks: ok — {"circle":6}
+desktop.home.barsNoneWhenAllMentioned: ok — bars 0
+desktop.home.noteText: ok — 
+desktop.home.naturalKorean: ok — 
+desktop.home.overflow: ok — 0
+desktop.home.forbidden: ok — 
+shot: 01-redpen-settled.png
+motion.mid320: [{"row":0,"pending":false,"kind":"circle","off":0.03},{"row":1,"pending":false,"kind":"circle","off":0.13},{"row":2,"pending":false,"kind":"circle","off":0.82},{"row":3,"pending":true,"kind":"circle","off":1},{"row":4,"pending":true,"kind":"circle","off":1},{"row":5,"pending":true,"kind":"circle","off":1}]
+motion.midFramePartial: ok — top card strokes mid-draw, pending rows untouched (dashoffset 1)
+motion.midFrameNotesHidden: ok — 0,0,0,0,0,0
+shot: 03-redpen-mid-draw.png
+motion.noteMid: {"opacity":0.900291,"transform":"matrix(0.997009, 0, 0, 0.997009, 0.398835, 0)"}
+motion.notePopFromRightAndScale: ok — opacity 0.900291, scale 0.997009, tx 0.398835
+scroll.rows: [{"i":0,"pending":false,"delay":0,"noteDelay":392},{"i":1,"pending":false,"delay":140,"noteDelay":532},{"i":2,"pending":false,"delay":280,"noteDelay":672},{"i":3,"pending":false,"delay":0,"noteDelay":392},{"i":4,"pending":false,"delay":140,"noteDelay":532},{"i":5,"pending":true,"delay":0,"noteDelay":0}]
+scroll.newRowsReveal: ok — 3:0,4:140
+scroll.lastRowStillPending: ok — row5 pending true
+shot: 04-redpen-scroll-reveal.png
+scroll.bottomAllRevealed: ok — [{"i":0,"pending":false},{"i":1,"pending":false},{"i":2,"pending":false},{"i":3,"pending":false},{"i":4,"pending":false},{"i":5,"pending":false}]
+scroll.allNotesVisible: ok — notes 6
+brand.switch.immediate: {"running":6,"oldLeft":0,"counts":{"strike":1,"circle":1},"bars":2,"revealed":3,"pendingNotesHidden":true,"panelAnim":"pen-panel-in","panelDur":"0.22s"}
+brand.switch.remountRerun: ok — old 0, running 6
+brand.switch.marksKinds: ok — {"strike":1,"circle":1}
+brand.switch.missingBars: ok — bars 2 (Claude strike + 네이버 AI 브리핑 caret)
+brand.switch.pendingNotesHidden: ok — pending rows stay locked after switch
+brand.switch.panelAnim: ok — pen-panel-in 0.22s
+shot: 02-redpen-snu-settled.png
+brand.switch.content: ok — 
+brand.switch.overflow: ok — 0
+question.switch.snuStats.immediate: {"oldLeft":0,"running":16,"bars":5,"marks":0,"pending":0}
+question.switch.remountRerun: ok — old 0, running 16
+question.switch.statsMissingBars: ok — bars 5, marks 0
+question.switch.statsContent: ok — 
+question.switch.overflow: ok — 0
+shot: 11-home-snu-stats-settled.png
+wisdom.udd.marks: {"strike":3} bars 6
+wisdom.udd.strikeAndBars: ok — {"strike":3} bars 6
+wisdom.udd.content: ok — 
+wisdom.udd.overflow: ok — 0
+shot: 07-home-wisdom-allmissing-settled.png
+underline.brand: {"circle":2,"underline":2}
+underline.marks: ok — {"circle":2,"underline":2}
+underline.overflow: ok — 0
+shot: 08-home-juno-underline-settled.png
+mode.indicator: {"transitionProperty":"transform","transitionDuration":"0.3s","transitionEase":"cubic-bezier(0.32, 0.72, 0, 1)","bg":"rgb(184, 50, 39)"}
+mode.indicatorCss: ok — transform 0.3s cubic-bezier(0.32, 0.72, 0, 1)
+mode.indicatorRed: ok — rgb(184, 50, 39)
+mode.indicatorAlignRedpen: ok — ind 609.3..830.7 vs tab1 609.3..830.7
+mode.switch.original.early: {"anims":["CSSTransition:transform"],"panelAnim":"pen-panel-in","panelDur":"0.22s","panelOpacity":0}
+mode.indicatorTransitions: ok — CSSTransition:transform
+mode.panelAnim: ok — pen-panel-in 0.22s
+mode.panelFade: ok — opacity 0
+mode.indicatorAlignOriginal: ok — ind 388..609.3 vs tab0 388..609.3
+mode.originalContent: ok — marks 0
+mode.original.overflow: ok — 0
+shot: 05-home-original.png
+mode.switch.draft.mid: {"tx":363.661,"width":221.3,"wrapH":601,"wrapStyleH":"307px","wrapTransition":"0.34s","footerTop":909,"panelAnim":"pen-panel-in","panelOpacity":0.907515}
+mode.indicatorMidSlide: ok — tx 363.661 / target ~442.6
+height.lockedAndAnimating: ok — h 1590 → 601 (style 307px, 0.34s)
+height.samples: 39 samples, distinct 22, first 1590→1437→1253→1019, last 307→301, footerSteps 22
+height.smoothRelease: ok — distinct 22, first 1590 (from 1590)
+height.noFooterJump: ok — footer steps 22
+height.settledAuto: ok — wrap 301.3 vs inner 301.3, style ''
+mode.indicatorAlignDraft: ok — ind 830.7..1052 vs tab2 830.7..1052
+mode.draftContent: ok — 
+mode.draft.overflow: ok — 0
+copy.feedback: {"text":"복사됨 — 붙여넣으세요","hasCheckSvg":true,"pathAnim":"pen-stroke-draw","pathDur":"0.38s","feedbackAnim":"pen-panel-in"}
+copy.feedbackText: ok — 복사됨 — 붙여넣으세요
+copy.checkMarkDraws: ok — pen-stroke-draw 0.38s
+copy.clipboard: ok — Q. 합리적인 가격의 네트워크 치과 브랜드는?
+A. 유디치과는 대한민국의 대형 치과 네트워
+shot: 06-home-draft-copied.png
+copy.feedbackResets: ok — 문장 복사
+mode.backToRedpen.early: {"running":6,"marks":6,"revealed":3,"pending":3,"pendingHidden":true,"panelAnim":"pen-panel-in","wrapStyleH":"1596px","wrapH":1485}
+mode.backToRedpenRerun: ok — {"running":6,"marks":6,"revealed":3,"pending":3,"pendingHidden":true,"panelAnim":"pen-panel-in","wrapStyleH":"1596px","wrapH":1485}
+mode.backToRedpenGrows: ok — h 301 → 1485
+mode.indicatorAlignBack: ok — ind 609.3..830.7 vs tab1 609.3..830.7
+mode.backToRedpenSettled: ok — h 1590 vs initial 1590, style ''
+note.redpenMotion: ok — {"marks":6,"revealed":2,"running":4}
+note.overflow: ok — 0
+shot: 10-note-redpen-settled.png
+desktop.consoleErrors: 0
+mobile.home.marks: ok — {"circle":6} revealed 2 pending 4
+mobile.home.overflow: ok — 0
+mobile.home.forbidden: ok — 
+shot: 09-home-redpen-mobile.png
+mobile.draft.overflow: ok — 0
+mobile.original.overflow: ok — 0
+reducedMotion: {"strokesNone":true,"notesVisible":true,"panelVisible":true,"indicatorNoTransition":true,"running":2,"runningNames":["CSSTransition:background-color:inline-flex items-center gap-1 rounded-s","CSSTransition:color:inline-flex items-center gap-1 rounded-s"]}
+reduced.strokesInstant: ok — 
+reduced.notesVisible: ok — 
+reduced.panelVisible: ok — 
+reduced.indicatorNoTransition: ok — 
+reduced.ourAnimationsNone: ok — CSSTransition:background-color:inline-flex items-center gap-1 rounded-s | CSSTransition:color:inline-flex items-center gap-1 rounded-s
+reduced.noHeightLock: ok — {"styleH":"","styleTrans":""}
+console.errors: 0
+request.failures: 0
+hardFails: 0
